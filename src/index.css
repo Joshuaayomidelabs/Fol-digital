@@ -1,47 +1,48 @@
 @import "tailwindcss";
 
 :root {
-  --ink: #0E0E0E;
-  --surface: #181818;
-  --cream: #F5F0E6;
-  --cream-soft: #E6DFD0;
-  --muted: #B8B3A9;
-  --border: rgba(245, 240, 230, 0.16);
+  --yellow: #FFD451;
+  --yellow-mid: #FFC03F;
+  --amber: #FFA431;
+  --ink: #0E0D1C;
+  --white: #FFFFFF;
+  --ink-soft: rgba(14, 13, 28, 0.72);
+  --border-ink: rgba(14, 13, 28, 0.12);
 
   /* Typography */
-  --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-heading: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-body: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
-  /* Motion */
-  --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
-  --duration-fade: 550ms;
-  --duration-ui: 180ms;
+  /* Motion Tokens */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 180ms;
+  --dur-base: 450ms;
+  --dur-slow: 800ms;
 
   /* Layout */
-  --nav-height: 72px;
+  --nav-height: 76px;
 }
 
 @media (min-width: 768px) {
   :root {
-    --nav-height: 80px;
+    --nav-height: 84px;
   }
 }
 
 @theme inline {
-  --font-serif: var(--font-serif);
-  --font-sans: var(--font-sans);
+  --font-heading: var(--font-heading);
+  --font-sans: var(--font-body);
+  --color-yellow: var(--yellow);
+  --color-yellow-mid: var(--yellow-mid);
+  --color-amber: var(--amber);
   --color-ink: var(--ink);
-  --color-surface: var(--surface);
-  --color-cream: var(--cream);
-  --color-cream-soft: var(--cream-soft);
-  --color-muted: var(--muted);
-  --color-border: var(--border);
+  --color-white: var(--white);
 }
 
 html {
-  background-color: var(--ink);
-  color: var(--cream);
-  font-family: var(--font-sans);
+  background-color: var(--yellow);
+  color: var(--ink);
+  font-family: var(--font-body);
   overflow-x: clip;
   max-width: 100%;
   -webkit-font-smoothing: antialiased;
@@ -52,57 +53,58 @@ body {
   margin: 0;
   min-height: 100vh;
   max-width: 100%;
-  background-color: var(--ink);
-  color: var(--cream);
+  background-color: var(--yellow);
+  color: var(--ink);
   overflow-x: clip;
 }
 
-/* Visible keyboard focus ring across all interactive elements */
+/* Visible keyboard focus ring (2px ink outline with 3px offset) across interactive elements */
 :focus-visible {
-  outline: 2px solid var(--cream);
+  outline: 2px solid var(--ink);
   outline-offset: 3px;
 }
 
-/* Soft radial glow in cream at 6% opacity in the top-left corner */
-.hero-top-left-glow {
-  background: radial-gradient(
-    circle at 0% 0%,
-    color-mix(in srgb, var(--cream) 6%, transparent) 0%,
-    transparent 52%
-  );
+/* White 20px-radius card with soft shadow, no border, hover lift */
+.brand-card {
+  background-color: var(--white);
+  border-radius: 20px;
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--ink) 8%, transparent);
+  transition: transform var(--dur-fast) var(--ease-out);
 }
 
-/* Soft centered cream radial glow at 6% opacity for Coming Soon pages */
-.coming-soon-glow {
-  background: radial-gradient(
-    circle at 50% 45%,
-    color-mix(in srgb, var(--cream) 6%, transparent) 0%,
-    transparent 56%
-  );
+.brand-card:hover {
+  transform: translateY(-4px);
+}
+
+.brand-card-lift-6 {
+  background-color: var(--white);
+  border-radius: 20px;
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--ink) 8%, transparent);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.brand-card-lift-6:hover {
+  transform: translateY(-6px);
 }
 
 /* Soft shadow strictly under the phone frames */
 .phone-shadow {
-  box-shadow: 0 28px 64px -14px color-mix(in srgb, var(--ink) 92%, transparent);
+  box-shadow: 0 24px 48px -12px color-mix(in srgb, var(--ink) 24%, transparent);
 }
 
-.feature-phone-shadow {
-  box-shadow: 0 24px 48px -16px color-mix(in srgb, var(--ink) 22%, transparent);
+/* Keyframes (transform & opacity only) */
+@keyframes rise-fade-24 {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
 }
 
-.feature-light-card {
-  background-color: rgba(255, 255, 255, 0.7);
-  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
-  box-shadow: 0 8px 24px -10px color-mix(in srgb, var(--ink) 8%, transparent);
-  transition: transform var(--duration-ui) var(--ease-editorial);
-}
-
-.feature-light-card:hover {
-  transform: translateY(-4px);
-}
-
-/* Subtle editorial fade-in only */
-@keyframes editorial-fade-in {
+@keyframes route-fade {
   from {
     opacity: 0;
   }
@@ -111,74 +113,127 @@ body {
   }
 }
 
-.fade-in-editorial {
-  animation: editorial-fade-in var(--duration-fade) var(--ease-editorial) both;
+@keyframes drift-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(8px, -8px, 0);
+  }
 }
 
-.fade-in-delay-1 {
-  animation-delay: 80ms;
+@keyframes drift-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(-9px, 7px, 0);
+  }
 }
 
-.fade-in-delay-2 {
-  animation-delay: 160ms;
+@keyframes drift-c {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(6px, 8px, 0);
+  }
 }
 
-.fade-in-delay-3 {
-  animation-delay: 240ms;
+@keyframes phone-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
 }
 
-/* Restrained glass navigation (transparent at top, frosted on scroll > 24px) */
-.nav-glass-top {
+.anim-rise-24 {
+  animation: rise-fade-24 var(--dur-base) var(--ease-out) both;
+}
+
+.anim-route-fade {
+  animation: route-fade 200ms var(--ease-out) both;
+}
+
+.anim-drift-a {
+  animation: drift-a 12s ease-in-out infinite;
+}
+
+.anim-drift-b {
+  animation: drift-b 12s ease-in-out -4s infinite;
+}
+
+.anim-drift-c {
+  animation: drift-c 12s ease-in-out -7s infinite;
+}
+
+.anim-phone-float {
+  animation: phone-float 6s ease-in-out infinite;
+}
+
+.anim-phone-float-offset {
+  animation: phone-float 6s ease-in-out -2.8s infinite;
+}
+
+/* Scroll reveal helper classes (transform & opacity only) */
+.reveal-fade-up-28 {
+  transition:
+    opacity var(--dur-base) var(--ease-out),
+    transform var(--dur-base) var(--ease-out);
+}
+
+.reveal-slide-x-40 {
+  transition:
+    opacity var(--dur-slow) var(--ease-out),
+    transform var(--dur-slow) var(--ease-out);
+}
+
+.reveal-pop-96 {
+  transition:
+    opacity var(--dur-base) var(--ease-out),
+    transform var(--dur-base) var(--ease-out);
+}
+
+/* Navigation: transparent at top, compact yellow with soft shadow after scrolling 24px */
+.nav-bar-top {
   background-color: transparent;
   border-bottom: 1px solid transparent;
+  box-shadow: none;
   transition:
-    background-color var(--duration-ui) var(--ease-editorial),
-    border-color var(--duration-ui) var(--ease-editorial);
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
 }
 
-.nav-glass-scrolled {
-  background-color: color-mix(in srgb, var(--ink) 88%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(120%);
-  backdrop-filter: blur(16px) saturate(120%);
-  border-bottom: 1px solid color-mix(in srgb, var(--cream) 12%, transparent);
+.nav-bar-scrolled {
+  background-color: var(--yellow);
+  border-bottom: 1px solid var(--border-ink);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--ink) 8%, transparent);
   transition:
-    background-color var(--duration-ui) var(--ease-editorial),
-    border-color var(--duration-ui) var(--ease-editorial);
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
 }
 
-/* Soft cream radial glow behind the library category card grid */
-.library-grid-glow {
-  background: radial-gradient(
-    ellipse 70% 60% at 50% 50%,
-    color-mix(in srgb, var(--cream) 8%, transparent) 0%,
-    transparent 72%
-  );
+.nav-inner-height {
+  height: var(--nav-height);
+  transition: height var(--dur-fast) var(--ease-out);
 }
 
-/* Glass category cards */
-.library-glass-card {
-  background-color: color-mix(in srgb, var(--cream) 5%, transparent);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  border: 1px solid var(--border);
-  box-shadow: inset 0 1px 0 0 color-mix(in srgb, var(--cream) 14%, transparent);
-  transition:
-    border-color var(--duration-ui) var(--ease-editorial),
-    transform var(--duration-ui) var(--ease-editorial);
+.nav-inner-height-scrolled {
+  height: 64px;
+  transition: height var(--dur-fast) var(--ease-out);
 }
 
-.library-glass-card:hover {
-  border-color: color-mix(in srgb, var(--cream) 35%, transparent);
-  transform: translateY(-4px);
-}
-
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .nav-glass-scrolled {
-    background-color: var(--ink);
-  }
-
-  .library-glass-card {
-    background-color: var(--ink);
+@media (min-width: 768px) {
+  .nav-inner-height-scrolled {
+    height: 70px;
   }
 }
 
@@ -187,15 +242,15 @@ body {
   -webkit-mask-image: linear-gradient(
     to right,
     transparent 0%,
-    black 8%,
-    black 92%,
+    var(--ink) 8%,
+    var(--ink) 92%,
     transparent 100%
   );
   mask-image: linear-gradient(
     to right,
     transparent 0%,
-    black 8%,
-    black 92%,
+    var(--ink) 8%,
+    var(--ink) 92%,
     transparent 100%
   );
 }
@@ -221,16 +276,28 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fade-in-editorial,
-  .fade-in-delay-1,
-  .fade-in-delay-2,
-  .fade-in-delay-3 {
+  .anim-rise-24,
+  .anim-route-fade,
+  .anim-drift-a,
+  .anim-drift-b,
+  .anim-drift-c,
+  .anim-phone-float,
+  .anim-phone-float-offset {
     animation: none !important;
     opacity: 1 !important;
+    transform: none !important;
   }
 
-  .library-glass-card:hover,
-  .feature-light-card:hover {
+  .reveal-fade-up-28,
+  .reveal-slide-x-40,
+  .reveal-pop-96 {
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .brand-card:hover,
+  .brand-card-lift-6:hover {
     transform: none !important;
   }
 

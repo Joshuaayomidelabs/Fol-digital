@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   BookOpen,
@@ -6,8 +8,9 @@ import {
   Headphones,
   Play,
 } from 'lucide-react';
-import { Button } from './Button';
 import { Container } from './Container';
+
+const HEADLINE_WORDS = ['Timeless', 'Wisdom', 'for', 'the', 'Modern'];
 
 const PHONE_CATEGORIES = [
   { label: 'Books', icon: BookOpen },
@@ -19,174 +22,261 @@ const PHONE_CATEGORIES = [
 const COVER_SLOTS = ['01', '02', '03'];
 
 export function HeroSection() {
+  const [mouseOffset, setMouseOffset] = useState({ x: 0, y: 0 });
+
+  const handleMouseMove = (event: React.MouseEvent<HTMLElement>) => {
+    if (
+      typeof window === 'undefined' ||
+      window.innerWidth < 1024 ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      !window.matchMedia('(pointer: fine)').matches
+    ) {
+      return;
+    }
+
+    const rect = event.currentTarget.getBoundingClientRect();
+    const nx = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
+    const ny = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
+
+    setMouseOffset({
+      x: Math.max(-10, Math.min(10, nx * 10)),
+      y: Math.max(-10, Math.min(10, ny * 10)),
+    });
+  };
+
+  const handleMouseLeave = () => {
+    setMouseOffset({ x: 0, y: 0 });
+  };
+
   return (
     <section
       aria-labelledby="hero-headline"
-      className="relative flex min-h-[calc(100vh-var(--nav-height))] lg:h-[calc(100vh-var(--nav-height))] items-center bg-[var(--ink)] text-[var(--cream)]"
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      className="relative flex min-h-[calc(100vh-var(--nav-height))] items-center overflow-hidden bg-[var(--yellow)] text-[var(--ink)]"
     >
-      {/* Subtle 6% cream radial glow in the top-left corner */}
+      {/* Decorative soft overlapping circles and quarter-circles drifting slowly */}
       <div
         aria-hidden="true"
-        className="hero-top-left-glow pointer-events-none absolute inset-0"
-      />
+        className="pointer-events-none absolute inset-0 overflow-hidden"
+      >
+        <div className="anim-drift-a absolute -right-24 top-8 h-[280px] w-[280px] sm:h-[360px] sm:w-[360px] rounded-tl-[160px] rounded-bl-[160px] rounded-tr-[40px] bg-[var(--yellow-mid)]" />
+        <div className="anim-drift-b absolute -right-12 -bottom-24 h-[300px] w-[300px] sm:h-[420px] sm:w-[420px] rounded-tl-[200px] rounded-tr-[200px] rounded-bl-[200px] bg-[var(--amber)] opacity-85" />
+        <div className="anim-drift-c hidden sm:block absolute right-[24%] lg:right-[29%] bottom-[22%] h-[108px] w-[108px] rounded-full bg-[var(--white)]" />
+      </div>
 
-      <Container className="relative z-10 py-8 pb-6 sm:py-10 sm:pb-8 lg:py-6">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center lg:gap-6 xl:gap-8">
-          {/* Left Column: Editorial Headline & Primary Actions */}
+      <Container className="relative z-10 py-10 sm:py-12 lg:py-8">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center lg:gap-8">
+          {/* Left Column: Staggered Rising Headline & Two Side-by-Side Action Cards */}
           <div className="min-w-0 lg:col-span-7">
-            <span className="fade-in-editorial inline-flex items-center rounded-full border border-[var(--border)] px-4 py-1.5 font-sans text-[12px] font-medium uppercase tracking-[0.22em] text-[var(--muted)]">
+            <p className="anim-rise-24 inline-flex items-center font-sans text-[13px] font-bold uppercase tracking-[0.16em] text-[var(--ink)]">
               FOL DIGITAL LIBRARY
-            </span>
+            </p>
 
             <h1
               id="hero-headline"
-              className="fade-in-editorial fade-in-delay-1 mt-5 sm:mt-6 font-serif text-[clamp(44px,4.6vw,68px)] leading-[1.06] font-normal tracking-[-0.01em] text-[var(--cream)]"
+              className="mt-4 sm:mt-5 max-w-[640px] font-heading text-[clamp(38px,4.4vw,60px)] leading-[1.04] font-extrabold tracking-[-0.03em] text-[var(--ink)] text-balance"
             >
-              <span className="block lg:whitespace-nowrap">Timeless Wisdom</span>
-              <span className="block lg:whitespace-nowrap">
-                for the <span className="italic">Modern Mind.</span>
+              {HEADLINE_WORDS.map((word, index) => (
+                <span key={word}>
+                  <span
+                    className="anim-rise-24 inline-block"
+                    style={{ animationDelay: `${index * 60}ms` }}
+                  >
+                    {word}
+                  </span>{' '}
+                </span>
+              ))}
+              <span
+                className="anim-rise-24 inline-block"
+                style={{ animationDelay: `${HEADLINE_WORDS.length * 60}ms` }}
+              >
+                Mind<span className="text-[var(--white)]">.</span>
               </span>
             </h1>
 
-            {/* 48px cream accent line under headline */}
-            <div
-              aria-hidden="true"
-              className="fade-in-editorial fade-in-delay-1 mt-5 h-[2px] w-12 bg-[var(--cream)]"
-            />
-
-            <p className="fade-in-editorial fade-in-delay-2 mt-5 font-sans text-[17px] sm:text-[18px] leading-[1.65] text-[var(--cream-soft)] max-w-[460px]">
+            <p
+              className="anim-rise-24 mt-5 font-sans text-[17px] sm:text-[19px] font-normal leading-[1.6] text-[color-mix(in_srgb,var(--ink)_85%,transparent)] max-w-[490px]"
+              style={{ animationDelay: '360ms' }}
+            >
               A curated place to read, listen, study and grow.
             </p>
 
-            {/* Primary & Secondary Pill Buttons */}
-            <div className="fade-in-editorial fade-in-delay-3 mt-8 flex w-full flex-col items-stretch gap-3.5 sm:w-auto sm:flex-row sm:items-center sm:gap-4">
-              <Button
-                variant="primary"
-                size="lg"
-                to="/library"
-                className="w-full min-h-[48px] sm:w-auto"
+            {/* Two Large White Cards Side by Side */}
+            <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 max-w-[580px]">
+              <div
+                className="anim-rise-24"
+                style={{ animationDelay: '440ms' }}
               >
-                <span>Explore the Library</span>
-                <ArrowRight className="h-4 w-4 stroke-[1.75]" aria-hidden="true" />
-              </Button>
+                <Link
+                  to="/library"
+                  className="brand-card group flex h-full min-h-[132px] flex-col justify-between p-6 text-left active:scale-[0.98] motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ink)]"
+                >
+                  <div>
+                    <h2 className="font-heading text-[20px] font-bold tracking-[-0.02em] text-[var(--ink)]">
+                      Start reading
+                    </h2>
+                    <p className="mt-1.5 font-sans text-[15px] leading-[1.45] text-[var(--ink-soft)]">
+                      Browse books and teachings
+                    </p>
+                  </div>
 
-              <Button
-                variant="outline"
-                size="lg"
-                to="/signup"
-                className="w-full min-h-[48px] sm:w-auto"
+                  <div className="mt-5 flex items-center justify-between">
+                    <ArrowRight
+                      className="h-5 w-5 stroke-[2] text-[var(--ink)] transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)] group-hover:translate-x-1 motion-reduce:transform-none"
+                      aria-hidden="true"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--yellow)] text-[var(--ink)]"
+                    >
+                      <BookOpen className="h-5 w-5 stroke-[1.75]" />
+                    </span>
+                  </div>
+                </Link>
+              </div>
+
+              <div
+                className="anim-rise-24"
+                style={{ animationDelay: '520ms' }}
               >
-                Get Started
-              </Button>
+                <Link
+                  to="/courses"
+                  className="brand-card group flex h-full min-h-[132px] flex-col justify-between p-6 text-left active:scale-[0.98] motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ink)]"
+                >
+                  <div>
+                    <h2 className="font-heading text-[20px] font-bold tracking-[-0.02em] text-[var(--ink)]">
+                      Explore courses
+                    </h2>
+                    <p className="mt-1.5 font-sans text-[15px] leading-[1.45] text-[var(--ink-soft)]">
+                      Learn step by step
+                    </p>
+                  </div>
+
+                  <div className="mt-5 flex items-center justify-between">
+                    <ArrowRight
+                      className="h-5 w-5 stroke-[2] text-[var(--ink)] transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)] group-hover:translate-x-1 motion-reduce:transform-none"
+                      aria-hidden="true"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--yellow)] text-[var(--ink)]"
+                    >
+                      <GraduationCap className="h-5 w-5 stroke-[1.75]" />
+                    </span>
+                  </div>
+                </Link>
+              </div>
             </div>
           </div>
 
-          {/* Right Column: Bright Cream-Screen Phones in Surface Bodies */}
-          <div className="fade-in-editorial fade-in-delay-2 relative flex items-center justify-center lg:col-span-5 lg:justify-end min-w-0">
+          {/* Right Column: Dual Floating Phone Mockups + Mouse Parallax on Back Phone */}
+          <div
+            className="anim-rise-24 relative flex items-center justify-center lg:col-span-5 lg:justify-end min-w-0"
+            style={{ animationDelay: '220ms' }}
+          >
             <div className="relative w-full max-w-[310px] sm:max-w-[460px] xl:max-w-[485px] sm:pb-10">
-              {/* Secondary Phone (Recessed Reader screen, clearly visible with no clipped words) */}
+              {/* Secondary Phone Wrapper (Desktop Mouse Shift up to 10px) */}
               <div
                 aria-hidden="true"
-                className="hidden sm:block absolute right-0 top-10 z-0 w-[60%] rounded-[32px] border border-[var(--border)] bg-[var(--surface)] p-2 phone-shadow"
+                className="hidden sm:block absolute right-0 top-10 z-0 w-[60%] transition-transform duration-[var(--dur-base)] ease-[var(--ease-out)] motion-reduce:transform-none"
+                style={{
+                  transform: `translate3d(${mouseOffset.x}px, ${mouseOffset.y}px, 0)`,
+                }}
               >
-                <div className="mx-auto mb-1.5 h-1 w-12 rounded-full bg-[var(--border)]" />
-                <div className="rounded-[24px] bg-[var(--cream)] p-3.5 text-[var(--ink)]">
-                  {/* Reader Top Bar aligned in unobstructed right side */}
-                  <div className="flex items-center justify-end gap-3 border-b border-[color-mix(in_srgb,var(--ink)_14%,transparent)] pb-2.5">
-                    <span className="font-sans text-[12px] font-medium uppercase tracking-[0.14em] text-[var(--ink)]">
-                      Reader
-                    </span>
-                    <span className="font-serif text-sm text-[color-mix(in_srgb,var(--ink)_75%,transparent)]">
-                      Aa
-                    </span>
-                  </div>
-
-                  {/* Reader Screen Content positioned cleanly in visible right column */}
-                  <div className="mt-3 pl-[48%]">
-                    <p className="font-sans text-[12px] font-medium text-[color-mix(in_srgb,var(--ink)_75%,transparent)]">
-                      Chapter I
-                    </p>
-                    <p className="mt-1 font-serif text-[16px] leading-snug text-[var(--ink)]">
-                      Reader
-                    </p>
-
-                    <div className="mt-3 space-y-2">
-                      <div className="h-1.5 w-full rounded-full bg-[color-mix(in_srgb,var(--ink)_20%,transparent)]" />
-                      <div className="h-1.5 w-11/12 rounded-full bg-[color-mix(in_srgb,var(--ink)_15%,transparent)]" />
-                      <div className="h-1.5 w-full rounded-full bg-[color-mix(in_srgb,var(--ink)_20%,transparent)]" />
-                      <div className="h-1.5 w-9/12 rounded-full bg-[color-mix(in_srgb,var(--ink)_15%,transparent)]" />
+                <div className="anim-phone-float-offset rounded-[32px] bg-[var(--ink)] p-2 phone-shadow">
+                  <div className="mx-auto mb-1.5 h-1 w-12 rounded-full bg-[color-mix(in_srgb,var(--white)_20%,transparent)]" />
+                  <div className="rounded-[24px] bg-[var(--white)] p-3.5 text-[var(--ink)]">
+                    <div className="flex items-center justify-end gap-3 border-b border-[var(--border-ink)] pb-2.5">
+                      <span className="font-sans text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--ink)]">
+                        Reader
+                      </span>
+                      <span className="font-heading text-xs font-bold text-[var(--ink-soft)]">
+                        Aa
+                      </span>
                     </div>
 
-                    <div className="mt-3 space-y-2">
-                      <div className="h-1.5 w-full rounded-full bg-[color-mix(in_srgb,var(--ink)_20%,transparent)]" />
-                      <div className="h-1.5 w-10/12 rounded-full bg-[color-mix(in_srgb,var(--ink)_15%,transparent)]" />
-                      <div className="h-1.5 w-full rounded-full bg-[color-mix(in_srgb,var(--ink)_20%,transparent)]" />
-                      <div className="h-1.5 w-8/12 rounded-full bg-[color-mix(in_srgb,var(--ink)_15%,transparent)]" />
+                    <div className="mt-3 pl-[48%]">
+                      <p className="font-sans text-[12px] font-semibold text-[var(--ink-soft)]">
+                        Chapter I
+                      </p>
+                      <p className="mt-1 font-heading text-[15px] font-bold leading-snug text-[var(--ink)]">
+                        Reader
+                      </p>
+
+                      <div className="mt-3 space-y-2">
+                        <div className="h-1.5 w-full rounded-full bg-[var(--border-ink)]" />
+                        <div className="h-1.5 w-11/12 rounded-full bg-[var(--border-ink)]" />
+                        <div className="h-1.5 w-full rounded-full bg-[var(--border-ink)]" />
+                        <div className="h-1.5 w-9/12 rounded-full bg-[var(--border-ink)]" />
+                      </div>
+
+                      <div className="mt-3 space-y-2">
+                        <div className="h-1.5 w-full rounded-full bg-[var(--border-ink)]" />
+                        <div className="h-1.5 w-10/12 rounded-full bg-[var(--border-ink)]" />
+                        <div className="h-1.5 w-full rounded-full bg-[var(--border-ink)]" />
+                        <div className="h-1.5 w-8/12 rounded-full bg-[var(--border-ink)]" />
+                      </div>
+
+                      <div className="mt-3 space-y-2">
+                        <div className="h-1.5 w-full rounded-full bg-[var(--border-ink)]" />
+                        <div className="h-1.5 w-10/12 rounded-full bg-[var(--border-ink)]" />
+                      </div>
                     </div>
 
-                    <div className="mt-3 space-y-2">
-                      <div className="h-1.5 w-full rounded-full bg-[color-mix(in_srgb,var(--ink)_20%,transparent)]" />
-                      <div className="h-1.5 w-10/12 rounded-full bg-[color-mix(in_srgb,var(--ink)_15%,transparent)]" />
-                    </div>
-                  </div>
-
-                  {/* Unobstructed Bottom Progress */}
-                  <div className="mt-4 border-t border-[color-mix(in_srgb,var(--ink)_14%,transparent)] pt-3 pl-[48%]">
-                    <p className="mb-1.5 font-sans text-[12px] text-[color-mix(in_srgb,var(--ink)_75%,transparent)]">
-                      Page 14
-                    </p>
-                    <div className="h-1.5 w-full rounded-full bg-[color-mix(in_srgb,var(--ink)_15%,transparent)]">
-                      <div className="h-1.5 w-1/2 rounded-full bg-[var(--ink)]" />
+                    <div className="mt-4 border-t border-[var(--border-ink)] pt-3 pl-[48%]">
+                      <p className="mb-1.5 font-sans text-[12px] text-[var(--ink-soft)]">
+                        Page 14
+                      </p>
+                      <div className="h-1.5 w-full rounded-full bg-[var(--border-ink)]">
+                        <div className="h-1.5 w-1/2 rounded-full bg-[var(--ink)]" />
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* Primary Phone (Foreground: Bright Cream App Home Screen) */}
+              {/* Primary Phone (Foreground: Gentle Float 8px over 6s) */}
               <div
                 aria-label="FOL Digital Library mobile app preview"
-                className="relative z-10 w-full sm:w-[62%] rounded-[34px] border border-[var(--border)] bg-[var(--surface)] p-2.5 phone-shadow"
+                className="anim-phone-float relative z-10 w-full sm:w-[62%] rounded-[34px] bg-[var(--ink)] p-2.5 phone-shadow"
               >
-                <div className="mx-auto mb-2 h-1.5 w-14 rounded-full bg-[var(--border)]" />
-                <div className="rounded-[26px] bg-[var(--cream)] p-3.5 sm:p-4 text-[var(--ink)]">
+                <div className="mx-auto mb-2 h-1.5 w-14 rounded-full bg-[color-mix(in_srgb,var(--white)_20%,transparent)]" />
+                <div className="rounded-[26px] bg-[var(--white)] p-3.5 sm:p-4 text-[var(--ink)]">
                   {/* App Greeting */}
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="font-sans text-[12px] font-medium uppercase tracking-[0.14em] text-[color-mix(in_srgb,var(--ink)_75%,transparent)]">
+                      <p className="font-sans text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--ink-soft)]">
                         FOL Library
                       </p>
-                      <p className="mt-0.5 font-serif text-[18px] leading-tight text-[var(--ink)]">
+                      <p className="mt-0.5 font-heading text-[17px] font-bold leading-tight text-[var(--ink)]">
                         Welcome back
                       </p>
                     </div>
-                    <img
-                      src="/assets/aistudio/fol-logo-transparent_fdd00e78.png"
-                      alt=""
-                      aria-hidden="true"
-                      className="mt-0.5 h-6 w-auto shrink-0 object-contain brightness-0 select-none"
-                      referrerPolicy="no-referrer"
-                    />
+                    <span className="inline-flex h-8 min-w-[44px] shrink-0 items-center justify-center rounded-full bg-[var(--ink)] px-2.5 font-heading text-[12px] font-extrabold tracking-[0.06em] text-[var(--white)]">
+                      FOL
+                    </span>
                   </div>
 
                   {/* Featured Teaching Card */}
-                  <div className="mt-3 rounded-xl border border-[color-mix(in_srgb,var(--ink)_14%,transparent)] bg-[var(--cream-soft)] p-3">
+                  <div className="mt-3 rounded-xl bg-[var(--yellow)] p-3">
                     <div className="flex items-center justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="font-sans text-[12px] font-medium uppercase tracking-[0.12em] text-[color-mix(in_srgb,var(--ink)_75%,transparent)]">
+                        <p className="font-sans text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-soft)]">
                           Featured Teaching
                         </p>
-                        <p className="mt-0.5 truncate font-serif text-[15px] text-[var(--ink)]">
+                        <p className="mt-0.5 truncate font-heading text-[14px] font-bold text-[var(--ink)]">
                           Teaching Placeholder
                         </p>
-                        <p className="mt-0.5 font-sans text-[12px] text-[color-mix(in_srgb,var(--ink)_75%,transparent)]">
+                        <p className="mt-0.5 font-sans text-[12px] text-[var(--ink-soft)]">
                           Audio &amp; Study Notes
                         </p>
                       </div>
                       <span
                         aria-hidden="true"
-                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--ink)] text-[var(--cream)]"
+                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--ink)] text-[var(--white)]"
                       >
-                        <Play className="h-3.5 w-3.5 stroke-[1.75] ml-0.5" />
+                        <Play className="h-3.5 w-3.5 stroke-[2] ml-0.5" />
                       </span>
                     </div>
                   </div>
@@ -198,10 +288,10 @@ export function HeroSection() {
                         key={label}
                         className="flex flex-col items-center gap-1 text-center"
                       >
-                        <span className="inline-flex h-9 w-full items-center justify-center rounded-lg border border-[color-mix(in_srgb,var(--ink)_14%,transparent)] bg-[var(--cream-soft)]">
-                          <Icon className="h-4 w-4 stroke-[1.5] text-[var(--ink)]" aria-hidden="true" />
+                        <span className="inline-flex h-9 w-full items-center justify-center rounded-lg bg-[var(--yellow)]">
+                          <Icon className="h-4 w-4 stroke-[1.75] text-[var(--ink)]" aria-hidden="true" />
                         </span>
-                        <span className="font-sans text-[12px] font-medium leading-tight text-[var(--ink)]">
+                        <span className="font-sans text-[11px] font-semibold leading-tight text-[var(--ink)]">
                           {label}
                         </span>
                       </div>
@@ -209,17 +299,17 @@ export function HeroSection() {
                   </div>
 
                   {/* Three Placeholder Book-Cover Slots */}
-                  <div className="mt-3 border-t border-[color-mix(in_srgb,var(--ink)_14%,transparent)] pt-3">
-                    <p className="font-sans text-[12px] font-medium uppercase tracking-[0.12em] text-[color-mix(in_srgb,var(--ink)_75%,transparent)]">
+                  <div className="mt-3 border-t border-[var(--border-ink)] pt-3">
+                    <p className="font-sans text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-soft)]">
                       Library Shelf
                     </p>
                     <div className="mt-2 grid grid-cols-3 gap-2">
                       {COVER_SLOTS.map((slot) => (
                         <div
                           key={slot}
-                          className="aspect-[3/4] rounded-md border border-[color-mix(in_srgb,var(--ink)_16%,transparent)] bg-[var(--cream-soft)] flex items-center justify-center p-1 text-center"
+                          className="aspect-[3/4] rounded-md bg-[var(--yellow)] flex items-center justify-center p-1 text-center"
                         >
-                          <span className="font-sans text-[12px] font-medium leading-tight text-[var(--ink)]">
+                          <span className="font-sans text-[11px] font-semibold leading-tight text-[var(--ink)]">
                             Cover coming soon
                           </span>
                         </div>

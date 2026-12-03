@@ -20,9 +20,9 @@ function StripeMark({ isTrailing = false }: { isTrailing?: boolean }) {
         isTrailing ? 'marquee-trailing-mark' : ''
       }`.trim()}
     >
-      <span className="h-[1px] w-full bg-[var(--muted)]" />
-      <span className="h-[1px] w-full bg-[var(--muted)]" />
-      <span className="h-[1px] w-full bg-[var(--muted)]" />
+      <span className="h-[1px] w-full bg-[color-mix(in_srgb,var(--white)_45%,transparent)]" />
+      <span className="h-[1px] w-full bg-[color-mix(in_srgb,var(--white)_45%,transparent)]" />
+      <span className="h-[1px] w-full bg-[color-mix(in_srgb,var(--white)_45%,transparent)]" />
     </span>
   );
 }
@@ -35,7 +35,7 @@ function MarqueeSequence({ isDuplicate = false }: { isDuplicate?: boolean }) {
       }`.trim()}
     >
       {MARQUEE_WORDS.map((word, index) => {
-        const isSerif = index % 2 === 0;
+        const isItalicYellow = index % 2 === 0;
         const isLast = index === MARQUEE_WORDS.length - 1;
 
         return (
@@ -43,12 +43,12 @@ function MarqueeSequence({ isDuplicate = false }: { isDuplicate?: boolean }) {
             key={`${isDuplicate ? 'dup' : 'main'}-${word}`}
             className="flex shrink-0 items-center gap-7 sm:gap-9"
           >
-            {isSerif ? (
-              <span className="font-serif italic text-[26px] sm:text-[28px] leading-none text-[var(--cream)] whitespace-nowrap">
+            {isItalicYellow ? (
+              <span className="font-heading italic font-bold text-[24px] sm:text-[26px] leading-none text-[var(--yellow)] whitespace-nowrap">
                 {word}
               </span>
             ) : (
-              <span className="font-sans text-[13px] sm:text-[14px] font-medium uppercase tracking-[0.2em] leading-none text-[var(--muted)] whitespace-nowrap">
+              <span className="font-sans text-[13px] sm:text-[14px] font-semibold uppercase tracking-[0.2em] leading-none text-[color-mix(in_srgb,var(--white)_80%,transparent)] whitespace-nowrap">
                 {word}
               </span>
             )}
@@ -65,7 +65,7 @@ export function WordMarqueeBand() {
   return (
     <div
       aria-hidden="true"
-      className="marquee-wrapper w-full max-w-full overflow-hidden border-y border-[var(--border)] bg-[var(--ink)] py-[20px]"
+      className="marquee-wrapper w-full max-w-full overflow-hidden border-y border-[var(--border-ink)] bg-[var(--ink)] py-[20px]"
     >
       <Container>
         <div className="marquee-mask w-full overflow-hidden">

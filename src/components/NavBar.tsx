@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { ArrowRight, Menu, X } from 'lucide-react';
 import { Button } from './Button';
 import { Container } from './Container';
 
@@ -72,25 +72,33 @@ export function NavBar() {
     <>
       <header
         className={`fixed top-0 inset-x-0 z-40 ${
-          isScrolled ? 'nav-glass-scrolled' : 'nav-glass-top'
+          isScrolled ? 'nav-bar-scrolled' : 'nav-bar-top'
         }`}
       >
-        <Container className="flex h-[var(--nav-height)] items-center justify-between gap-4">
-          {/* Zone 1: Uploaded FOL Logo (left) */}
+        <Container
+          className={`flex items-center justify-between gap-4 ${
+            isScrolled ? 'nav-inner-height-scrolled' : 'nav-inner-height'
+          }`}
+        >
+          {/* Zone 1: White FOL Logo inside a rounded #0E0D1C badge */}
           <Link
             to="/"
             aria-label="FOL Digital Library — Home"
-            className="inline-flex min-h-[44px] shrink-0 items-center focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--cream)]"
+            className={`inline-flex shrink-0 items-center justify-center rounded-full bg-[var(--ink)] px-3.5 md:px-4 transition-[height,transform] duration-[var(--dur-fast)] ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ink)] ${
+              isScrolled ? 'h-[44px] md:h-[50px]' : 'h-[48px] md:h-[56px]'
+            }`}
           >
             <img
               src={LOGO_SRC}
               alt="FOL Digital Library"
-              className="h-[40px] md:h-[48px] w-auto object-contain select-none"
+              className={`w-auto object-contain select-none transition-[height] duration-[var(--dur-fast)] ease-[var(--ease-out)] ${
+                isScrolled ? 'h-[26px] md:h-[32px]' : 'h-[30px] md:h-[36px]'
+              }`}
               referrerPolicy="no-referrer"
             />
           </Link>
 
-          {/* Zone 2: Wide-tracked Desktop Navigation Links (center) */}
+          {/* Zone 2: Desktop Navigation Links with underline sliding from left on hover */}
           <nav
             aria-label="Primary navigation"
             className="hidden lg:flex items-center gap-6 xl:gap-8"
@@ -102,10 +110,10 @@ export function NavBar() {
                   key={item.label}
                   to={item.to}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`relative inline-flex min-h-[44px] items-center whitespace-nowrap shrink-0 font-sans text-[12px] lg:text-[13px] font-medium uppercase tracking-[0.14em] transition-colors duration-[180ms] ease-[var(--ease-editorial)] after:absolute after:bottom-2.5 after:left-0 after:h-[1px] after:w-full after:bg-[var(--cream)] after:transition-opacity after:duration-[180ms] ${
+                  className={`relative inline-flex min-h-[44px] items-center whitespace-nowrap shrink-0 font-sans text-[13px] uppercase tracking-[0.12em] transition-colors duration-[var(--dur-fast)] ease-[var(--ease-out)] after:absolute after:bottom-2.5 after:left-0 after:h-[2px] after:w-full after:origin-left after:bg-[var(--ink)] after:transition-transform after:duration-[var(--dur-fast)] after:ease-[var(--ease-out)] motion-reduce:after:transition-none ${
                     isActive
-                      ? 'text-[var(--cream)] after:opacity-100'
-                      : 'text-[color-mix(in_srgb,var(--cream)_85%,transparent)] hover:text-[var(--cream)] after:opacity-0 hover:after:opacity-60'
+                      ? 'font-bold text-[var(--ink)] after:scale-x-100'
+                      : 'font-semibold text-[color-mix(in_srgb,var(--ink)_85%,transparent)] hover:text-[var(--ink)] after:scale-x-0 hover:after:scale-x-100'
                   }`}
                 >
                   {item.label}
@@ -114,14 +122,16 @@ export function NavBar() {
             })}
           </nav>
 
-          {/* Zone 3: Login & Sign Up pills (desktop) / Menu trigger (mobile & tablet) */}
+          {/* Zone 3: Login (white pill) & Sign Up (ink pill) / Mobile Menu trigger */}
           <div className="flex items-center gap-2.5 shrink-0">
             <div className="hidden lg:flex items-center gap-2.5">
-              <Button variant="outline" size="md" to="/login">
-                Login
+              <Button variant="secondary" size="md" to="/login">
+                <span>Login</span>
+                <ArrowRight className="h-3.5 w-3.5 stroke-[2.25]" aria-hidden="true" />
               </Button>
               <Button variant="primary" size="md" to="/signup">
-                Sign Up
+                <span>Sign Up</span>
+                <ArrowRight className="h-3.5 w-3.5 stroke-[2.25]" aria-hidden="true" />
               </Button>
             </div>
 
@@ -132,10 +142,10 @@ export function NavBar() {
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-navigation-menu"
               aria-label="Open navigation menu"
-              className="inline-flex lg:hidden min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full border border-[color-mix(in_srgb,var(--cream)_40%,transparent)] px-3.5 text-[13px] font-medium text-[var(--cream)] hover:bg-[var(--surface)] transition-colors duration-[180ms] cursor-pointer"
+              className="inline-flex lg:hidden min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full bg-[var(--ink)] px-3.5 text-[13px] font-heading font-bold text-[var(--white)] transition-[transform,opacity] duration-[var(--dur-fast)] ease-[var(--ease-out)] hover:-translate-y-0.5 active:scale-[0.97] motion-reduce:transform-none cursor-pointer"
             >
               <span>Menu</span>
-              <Menu className="h-4 w-4 stroke-[1.75]" aria-hidden="true" />
+              <Menu className="h-4 w-4 stroke-[2]" aria-hidden="true" />
             </button>
           </div>
         </Container>
@@ -148,20 +158,20 @@ export function NavBar() {
           role="dialog"
           aria-modal="true"
           aria-label="Site navigation"
-          className="fixed inset-0 z-50 flex flex-col bg-[var(--ink)] text-[var(--cream)] lg:hidden fade-in-editorial"
+          className="fixed inset-0 z-50 flex flex-col bg-[var(--yellow)] text-[var(--ink)] lg:hidden anim-route-fade"
         >
-          <div className="border-b border-[var(--border)]">
+          <div className="border-b border-[var(--border-ink)]">
             <Container className="flex h-[var(--nav-height)] items-center justify-between">
               <Link
                 to="/"
                 onClick={() => setMobileMenuOpen(false)}
                 aria-label="FOL Digital Library — Home"
-                className="inline-flex min-h-[44px] shrink-0 items-center"
+                className="inline-flex h-[48px] shrink-0 items-center justify-center rounded-full bg-[var(--ink)] px-3.5"
               >
                 <img
                   src={LOGO_SRC}
                   alt="FOL Digital Library"
-                  className="h-[40px] w-auto object-contain select-none"
+                  className="h-[30px] w-auto object-contain select-none"
                   referrerPolicy="no-referrer"
                 />
               </Link>
@@ -171,32 +181,32 @@ export function NavBar() {
                 type="button"
                 onClick={handleCloseMenu}
                 aria-label="Close navigation menu"
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-full border border-[color-mix(in_srgb,var(--cream)_40%,transparent)] px-3.5 text-[13px] font-medium text-[var(--cream)] hover:bg-[var(--surface)] transition-colors cursor-pointer"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-full bg-[var(--ink)] px-3.5 text-[13px] font-heading font-bold text-[var(--white)] transition-[transform,opacity] duration-[var(--dur-fast)] ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:transform-none cursor-pointer"
               >
                 <span>Close</span>
-                <X className="h-4 w-4 stroke-[1.75]" aria-hidden="true" />
+                <X className="h-4 w-4 stroke-[2]" aria-hidden="true" />
               </button>
             </Container>
           </div>
 
           <Container className="flex flex-1 flex-col justify-between overflow-y-auto py-8">
             <nav aria-label="Mobile navigation">
-              <ul className="flex flex-col border-t border-[var(--border)]">
+              <ul className="flex flex-col border-t border-[var(--border-ink)]">
                 {NAV_ITEMS.map((item) => {
                   const isActive = pathname === item.to;
                   return (
                     <li
                       key={item.label}
-                      className="border-b border-[var(--border)]"
+                      className="border-b border-[var(--border-ink)]"
                     >
                       <Link
                         to={item.to}
                         onClick={() => setMobileMenuOpen(false)}
                         aria-current={isActive ? 'page' : undefined}
-                        className={`flex min-h-[52px] w-full items-center justify-between px-2 py-3 font-serif text-[1.75rem] leading-tight transition-colors ${
+                        className={`flex min-h-[52px] w-full items-center justify-between px-2 py-3 font-heading text-[1.5rem] leading-tight transition-colors ${
                           isActive
-                            ? 'text-[var(--cream)] underline decoration-[var(--cream)] underline-offset-8 decoration-1'
-                            : 'text-[var(--muted)] hover:text-[var(--cream)]'
+                            ? 'font-extrabold text-[var(--ink)] underline decoration-[var(--ink)] underline-offset-8 decoration-2'
+                            : 'font-bold text-[color-mix(in_srgb,var(--ink)_85%,transparent)] hover:text-[var(--ink)]'
                         }`}
                       >
                         <span>{item.label}</span>
@@ -215,16 +225,18 @@ export function NavBar() {
                 onClick={() => setMobileMenuOpen(false)}
                 className="w-full"
               >
-                Sign Up
+                <span>Sign Up</span>
+                <ArrowRight className="h-4 w-4 stroke-[2.25]" aria-hidden="true" />
               </Button>
               <Button
-                variant="outline"
+                variant="secondary"
                 size="lg"
                 to="/login"
                 onClick={() => setMobileMenuOpen(false)}
                 className="w-full"
               >
-                Login
+                <span>Login</span>
+                <ArrowRight className="h-4 w-4 stroke-[2.25]" aria-hidden="true" />
               </Button>
             </div>
           </Container>

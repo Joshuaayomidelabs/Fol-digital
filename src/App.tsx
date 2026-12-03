@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import { ComingSoonPage } from './components/ComingSoonPage';
+import { FeaturedShelfSection } from './components/FeaturedShelfSection';
 import { FeaturesSection } from './components/FeaturesSection';
 import { HeroSection } from './components/HeroSection';
 import { LibraryOverviewSection } from './components/LibraryOverviewSection';
@@ -35,41 +36,46 @@ function HomePage() {
       <HeroSection />
       <WordMarqueeBand />
       <LibraryOverviewSection />
+      <FeaturedShelfSection />
       <FeaturesSection />
     </>
   );
 }
 
 export default function App() {
+  const location = useLocation();
+
   return (
-    <div id="top" className="min-h-screen overflow-x-clip bg-[var(--ink)] text-[var(--cream)]">
+    <div id="top" className="min-h-screen overflow-x-clip bg-[var(--yellow)] text-[var(--ink)]">
       <ScrollToTop />
       <NavBar />
 
       <main className="pt-[var(--nav-height)]">
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/library" element={<ComingSoonPage title="Library" />} />
-          <Route path="/books" element={<ComingSoonPage title="Books" />} />
-          <Route path="/media" element={<ComingSoonPage title="Media" />} />
-          <Route path="/courses" element={<ComingSoonPage title="Courses" />} />
-          <Route path="/about" element={<ComingSoonPage title="About" />} />
-          <Route path="/login" element={<ComingSoonPage title="Sign In" />} />
-          <Route
-            path="/signup"
-            element={<ComingSoonPage title="Create Account" />}
-          />
-          <Route
-            path="*"
-            element={
-              <ComingSoonPage
-                title="Page not found"
-                message="This page doesn't exist."
-                isNotFound
-              />
-            }
-          />
-        </Routes>
+        <div key={location.pathname} className="anim-route-fade">
+          <Routes location={location}>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/library" element={<ComingSoonPage title="Library" />} />
+            <Route path="/books" element={<ComingSoonPage title="Books" />} />
+            <Route path="/media" element={<ComingSoonPage title="Media" />} />
+            <Route path="/courses" element={<ComingSoonPage title="Courses" />} />
+            <Route path="/about" element={<ComingSoonPage title="About" />} />
+            <Route path="/login" element={<ComingSoonPage title="Sign In" />} />
+            <Route
+              path="/signup"
+              element={<ComingSoonPage title="Create Account" />}
+            />
+            <Route
+              path="*"
+              element={
+                <ComingSoonPage
+                  title="Page not found"
+                  message="This page doesn't exist."
+                  isNotFound
+                />
+              }
+            />
+          </Routes>
+        </div>
       </main>
     </div>
   );
