@@ -14,7 +14,7 @@ export function Container({
 }: ContainerProps) {
   return (
     <Component
-      className={`mx-auto w-full max-w-[1360px] px-5 sm:px-8 lg:px-10 xl:px-12 ${className}`.trim()}
+      className={`mx-auto w-full max-w-[1200px] px-[24px] lg:px-[40px] ${className}`.trim()}
       {...props}
     >
       {children}

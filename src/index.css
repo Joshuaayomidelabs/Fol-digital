@@ -103,6 +103,99 @@ body {
   animation-delay: 240ms;
 }
 
+/* Restrained glass navigation (transparent at top, frosted on scroll > 24px) */
+.nav-glass-top {
+  background-color: transparent;
+  border-bottom: 1px solid transparent;
+  transition:
+    background-color var(--duration-ui) var(--ease-editorial),
+    border-color var(--duration-ui) var(--ease-editorial);
+}
+
+.nav-glass-scrolled {
+  background-color: color-mix(in srgb, var(--ink) 55%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(120%);
+  backdrop-filter: blur(16px) saturate(120%);
+  border-bottom: 1px solid color-mix(in srgb, var(--cream) 12%, transparent);
+  transition:
+    background-color var(--duration-ui) var(--ease-editorial),
+    border-color var(--duration-ui) var(--ease-editorial);
+}
+
+/* Soft cream radial glow behind the library category card grid */
+.library-grid-glow {
+  background: radial-gradient(
+    ellipse 70% 60% at 50% 50%,
+    color-mix(in srgb, var(--cream) 8%, transparent) 0%,
+    transparent 72%
+  );
+}
+
+/* Glass category cards */
+.library-glass-card {
+  background-color: color-mix(in srgb, var(--cream) 5%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px 0 0 color-mix(in srgb, var(--cream) 14%, transparent);
+  transition:
+    border-color var(--duration-ui) var(--ease-editorial),
+    transform var(--duration-ui) var(--ease-editorial);
+}
+
+.library-glass-card:hover {
+  border-color: color-mix(in srgb, var(--cream) 35%, transparent);
+  transform: translateY(-4px);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .nav-glass-scrolled {
+    background-color: var(--ink);
+  }
+
+  .library-glass-card {
+    background-color: var(--ink);
+  }
+}
+
+/* Word band marquee */
+.marquee-mask {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 8%,
+    black 92%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 8%,
+    black 92%,
+    transparent 100%
+  );
+}
+
+@keyframes marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 40s linear infinite;
+  will-change: transform;
+}
+
+.marquee-wrapper:hover .marquee-track {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .fade-in-editorial,
   .fade-in-delay-1,
@@ -110,6 +203,34 @@ body {
   .fade-in-delay-3 {
     animation: none !important;
     opacity: 1 !important;
+  }
+
+  .library-glass-card:hover {
+    transform: none !important;
+  }
+
+  .marquee-mask {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .marquee-track {
+    width: 100%;
+    justify-content: center;
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .marquee-group {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding-right: 0 !important;
+    row-gap: 0.75rem;
+  }
+
+  .marquee-duplicate,
+  .marquee-trailing-mark {
+    display: none !important;
   }
 
   *,

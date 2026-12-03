@@ -17,7 +17,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'About', href: '#about' },
 ];
 
-const LOGO_SRC = '/assets/aistudio/WhatsApp_Image_2026-11-29_at_7.18.25_PM_285f8da6.jpeg';
+const LOGO_SRC = '/assets/aistudio/fol-logo-transparent_fdd00e78.png';
 
 interface NavBarProps {
   activeSection?: string;
@@ -31,8 +31,19 @@ export function NavBar({
   onAuthClick,
 }: NavBarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 24);
+    };
+
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -81,7 +92,11 @@ export function NavBar({
 
   return (
     <>
-      <header className="relative z-30 border-b border-[var(--border)] bg-[var(--ink)]">
+      <header
+        className={`fixed top-0 inset-x-0 z-40 ${
+          isScrolled ? 'nav-glass-scrolled' : 'nav-glass-top'
+        }`}
+      >
         <Container className="flex h-[var(--nav-height)] items-center justify-between gap-4">
           {/* Zone 1: Uploaded FOL Logo (left) */}
           <a
@@ -91,12 +106,12 @@ export function NavBar({
               onSelectSection?.('Home', '#home');
             }}
             aria-label="FOL Digital Library — Home"
-            className="inline-flex min-h-[44px] shrink-0 items-center py-1 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--cream)]"
+            className="inline-flex min-h-[44px] shrink-0 items-center focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--cream)]"
           >
             <img
               src={LOGO_SRC}
               alt="FOL Digital Library"
-              className="h-[40px] md:h-[48px] w-auto object-contain mix-blend-lighten select-none"
+              className="h-[40px] md:h-[48px] w-auto object-contain select-none"
               referrerPolicy="no-referrer"
             />
           </a>
@@ -104,7 +119,7 @@ export function NavBar({
           {/* Zone 2: Wide-tracked Desktop Navigation Links (center) */}
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-5 lg:gap-7 xl:gap-8"
+            className="hidden lg:flex items-center gap-6 xl:gap-8"
           >
             {NAV_ITEMS.map((item) => {
               const isActive = activeSection === item.label;
@@ -126,9 +141,9 @@ export function NavBar({
             })}
           </nav>
 
-          {/* Zone 3: Login & Sign Up pills (desktop) / Menu trigger (mobile) */}
+          {/* Zone 3: Login & Sign Up pills (desktop) / Menu trigger (mobile & tablet) */}
           <div className="flex items-center gap-2.5 shrink-0">
-            <div className="hidden md:flex items-center gap-2.5">
+            <div className="hidden lg:flex items-center gap-2.5">
               <Button variant="outline" size="md" onClick={() => handleAuth('login')}>
                 Login
               </Button>
@@ -144,7 +159,7 @@ export function NavBar({
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-navigation-menu"
               aria-label="Open navigation menu"
-              className="inline-flex md:hidden min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full border border-[color-mix(in_srgb,var(--cream)_40%,transparent)] px-3.5 text-[13px] font-medium text-[var(--cream)] hover:bg-[var(--surface)] transition-colors duration-[180ms] cursor-pointer"
+              className="inline-flex lg:hidden min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full border border-[color-mix(in_srgb,var(--cream)_40%,transparent)] px-3.5 text-[13px] font-medium text-[var(--cream)] hover:bg-[var(--surface)] transition-colors duration-[180ms] cursor-pointer"
             >
               <span>Menu</span>
               <Menu className="h-4 w-4 stroke-[1.75]" aria-hidden="true" />
@@ -160,7 +175,7 @@ export function NavBar({
           role="dialog"
           aria-modal="true"
           aria-label="Site navigation"
-          className="fixed inset-0 z-50 flex flex-col bg-[var(--ink)] text-[var(--cream)] md:hidden fade-in-editorial"
+          className="fixed inset-0 z-50 flex flex-col bg-[var(--ink)] text-[var(--cream)] lg:hidden fade-in-editorial"
         >
           <div className="border-b border-[var(--border)]">
             <Container className="flex h-[var(--nav-height)] items-center justify-between">
@@ -172,12 +187,12 @@ export function NavBar({
                   setMobileMenuOpen(false);
                 }}
                 aria-label="FOL Digital Library — Home"
-                className="inline-flex min-h-[44px] shrink-0 items-center py-1"
+                className="inline-flex min-h-[44px] shrink-0 items-center"
               >
                 <img
                   src={LOGO_SRC}
                   alt="FOL Digital Library"
-                  className="h-[40px] w-auto object-contain mix-blend-lighten select-none"
+                  className="h-[40px] w-auto object-contain select-none"
                   referrerPolicy="no-referrer"
                 />
               </a>
