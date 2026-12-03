@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+:root {
+  --ink: #0E0E0E;
+  --surface: #181818;
+  --cream: #F5F0E6;
+  --cream-soft: #E6DFD0;
+  --muted: #B8B3A9;
+  --border: rgba(245, 240, 230, 0.16);
+
+  /* Typography */
+  --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* Motion */
+  --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fade: 550ms;
+  --duration-ui: 180ms;
+
+  /* Layout */
+  --nav-height: 72px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --nav-height: 80px;
+  }
+}
+
+@theme inline {
+  --font-serif: var(--font-serif);
+  --font-sans: var(--font-sans);
+  --color-ink: var(--ink);
+  --color-surface: var(--surface);
+  --color-cream: var(--cream);
+  --color-cream-soft: var(--cream-soft);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+}
+
+html {
+  background-color: var(--ink);
+  color: var(--cream);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+  max-width: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  max-width: 100%;
+  background-color: var(--ink);
+  color: var(--cream);
+  overflow-x: clip;
+}
+
+/* Visible keyboard focus ring across all interactive elements */
+:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 3px;
+}
+
+/* Soft radial glow in cream at 6% opacity in the top-left corner */
+.hero-top-left-glow {
+  background: radial-gradient(
+    circle at 0% 0%,
+    color-mix(in srgb, var(--cream) 6%, transparent) 0%,
+    transparent 52%
+  );
+}
+
+/* Soft shadow strictly under the phone frames */
+.phone-shadow {
+  box-shadow: 0 28px 64px -14px color-mix(in srgb, var(--ink) 92%, transparent);
+}
+
+/* Subtle editorial fade-in only */
+@keyframes editorial-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.fade-in-editorial {
+  animation: editorial-fade-in var(--duration-fade) var(--ease-editorial) both;
+}
+
+.fade-in-delay-1 {
+  animation-delay: 80ms;
+}
+
+.fade-in-delay-2 {
+  animation-delay: 160ms;
+}
+
+.fade-in-delay-3 {
+  animation-delay: 240ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-in-editorial,
+  .fade-in-delay-1,
+  .fade-in-delay-2,
+  .fade-in-delay-3 {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

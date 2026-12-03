@@ -1,11 +1,42 @@
-<div align="center">
+# FOL Digital Library
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Standard Vite + React + TypeScript frontend for the FOL Digital Library.
 
-  <h1>Built with AI Studio</h2>
+## Prerequisites
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+- Node.js 18+ and npm
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## Local Development
 
-</div>
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+
+2. Start the development server:
+   ```bash
+   npm run dev
+   ```
+
+## Build for Production
+
+```bash
+npm run build
+```
+
+The compiled static site is output to the `dist/` directory.
+
+To preview the production build locally:
+
+```bash
+npm run preview
+```
+
+## Deploying on Vercel
+
+1. Connect the repository to Vercel.
+2. `vercel.json` configures:
+   - **Framework**: `vite`
+   - **Build Command**: `npm run build`
+   - **Output Directory**: `dist`
+   - **Rewrites**: All routes rewrite to `/index.html` for SPA navigation and refreshes.
