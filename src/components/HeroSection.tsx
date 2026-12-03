@@ -9,11 +9,6 @@ import {
 import { Button } from './Button';
 import { Container } from './Container';
 
-interface HeroSectionProps {
-  onExploreLibrary?: () => void;
-  onGetStarted?: () => void;
-}
-
 const PHONE_CATEGORIES = [
   { label: 'Books', icon: BookOpen },
   { label: 'Teachings', icon: FileText },
@@ -23,10 +18,7 @@ const PHONE_CATEGORIES = [
 
 const COVER_SLOTS = ['01', '02', '03'];
 
-export function HeroSection({
-  onExploreLibrary,
-  onGetStarted,
-}: HeroSectionProps) {
+export function HeroSection() {
   return (
     <section
       aria-labelledby="hero-headline"
@@ -71,7 +63,7 @@ export function HeroSection({
               <Button
                 variant="primary"
                 size="lg"
-                onClick={onExploreLibrary}
+                to="/library"
                 className="w-full min-h-[48px] sm:w-auto"
               >
                 <span>Explore the Library</span>
@@ -81,7 +73,7 @@ export function HeroSection({
               <Button
                 variant="outline"
                 size="lg"
-                onClick={onGetStarted}
+                to="/signup"
                 className="w-full min-h-[48px] sm:w-auto"
               >
                 Get Started

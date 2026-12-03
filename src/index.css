@@ -72,9 +72,33 @@ body {
   );
 }
 
+/* Soft centered cream radial glow at 6% opacity for Coming Soon pages */
+.coming-soon-glow {
+  background: radial-gradient(
+    circle at 50% 45%,
+    color-mix(in srgb, var(--cream) 6%, transparent) 0%,
+    transparent 56%
+  );
+}
+
 /* Soft shadow strictly under the phone frames */
 .phone-shadow {
   box-shadow: 0 28px 64px -14px color-mix(in srgb, var(--ink) 92%, transparent);
+}
+
+.feature-phone-shadow {
+  box-shadow: 0 24px 48px -16px color-mix(in srgb, var(--ink) 22%, transparent);
+}
+
+.feature-light-card {
+  background-color: rgba(255, 255, 255, 0.7);
+  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  box-shadow: 0 8px 24px -10px color-mix(in srgb, var(--ink) 8%, transparent);
+  transition: transform var(--duration-ui) var(--ease-editorial);
+}
+
+.feature-light-card:hover {
+  transform: translateY(-4px);
 }
 
 /* Subtle editorial fade-in only */
@@ -113,7 +137,7 @@ body {
 }
 
 .nav-glass-scrolled {
-  background-color: color-mix(in srgb, var(--ink) 55%, transparent);
+  background-color: color-mix(in srgb, var(--ink) 88%, transparent);
   -webkit-backdrop-filter: blur(16px) saturate(120%);
   backdrop-filter: blur(16px) saturate(120%);
   border-bottom: 1px solid color-mix(in srgb, var(--cream) 12%, transparent);
@@ -205,7 +229,8 @@ body {
     opacity: 1 !important;
   }
 
-  .library-glass-card:hover {
+  .library-glass-card:hover,
+  .feature-light-card:hover {
     transform: none !important;
   }
 

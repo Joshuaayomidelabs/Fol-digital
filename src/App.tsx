@@ -1,53 +1,76 @@
-import { useState } from 'react';
+import { useEffect } from 'react';
+import { Route, Routes, useLocation } from 'react-router-dom';
+import { ComingSoonPage } from './components/ComingSoonPage';
+import { FeaturesSection } from './components/FeaturesSection';
 import { HeroSection } from './components/HeroSection';
 import { LibraryOverviewSection } from './components/LibraryOverviewSection';
 import { NavBar } from './components/NavBar';
-import { SignInDialog } from './components/SignInDialog';
 import { WordMarqueeBand } from './components/WordMarqueeBand';
 
-export default function App() {
-  const [activeSection, setActiveSection] = useState<string>('Home');
-  const [authDialog, setAuthDialog] = useState<{
-    open: boolean;
-    mode: 'login' | 'signup';
-  }>({ open: false, mode: 'login' });
+const HOME_TITLE = 'FOL Digital Library — Timeless Wisdom for the Modern Mind';
 
-  const handleSelectSection = (label: string) => {
-    setActiveSection(label);
-  };
+function ScrollToTop() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [pathname]);
+
+  return null;
+}
+
+function HomePage() {
+  useEffect(() => {
+    document.title = HOME_TITLE;
+    const robotsMeta = document.querySelector<HTMLMetaElement>(
+      'meta[name="robots"]'
+    );
+    if (robotsMeta?.getAttribute('content') === 'noindex') {
+      robotsMeta.remove();
+    }
+  }, []);
 
   return (
+    <>
+      <HeroSection />
+      <WordMarqueeBand />
+      <LibraryOverviewSection />
+      <FeaturesSection />
+    </>
+  );
+}
+
+export default function App() {
+  return (
     <div id="top" className="min-h-screen overflow-x-clip bg-[var(--ink)] text-[var(--cream)]">
-      <NavBar
-        activeSection={activeSection}
-        onSelectSection={handleSelectSection}
-        onAuthClick={(mode) => setAuthDialog({ open: true, mode })}
-      />
+      <ScrollToTop />
+      <NavBar />
 
       <main className="pt-[var(--nav-height)]">
-        <HeroSection
-          onExploreLibrary={() => {
-            setActiveSection('Library');
-            const prefersReducedMotion = window.matchMedia(
-              '(prefers-reduced-motion: reduce)'
-            ).matches;
-            document
-              .getElementById('library-overview')
-              ?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
-          }}
-          onGetStarted={() => setAuthDialog({ open: true, mode: 'signup' })}
-        />
-        <WordMarqueeBand />
-        <LibraryOverviewSection
-          onSelectCategory={(category) => setActiveSection(category)}
-        />
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/library" element={<ComingSoonPage title="Library" />} />
+          <Route path="/books" element={<ComingSoonPage title="Books" />} />
+          <Route path="/media" element={<ComingSoonPage title="Media" />} />
+          <Route path="/courses" element={<ComingSoonPage title="Courses" />} />
+          <Route path="/about" element={<ComingSoonPage title="About" />} />
+          <Route path="/login" element={<ComingSoonPage title="Sign In" />} />
+          <Route
+            path="/signup"
+            element={<ComingSoonPage title="Create Account" />}
+          />
+          <Route
+            path="*"
+            element={
+              <ComingSoonPage
+                title="Page not found"
+                message="This page doesn't exist."
+                isNotFound
+              />
+            }
+          />
+        </Routes>
       </main>
-
-      <SignInDialog
-        open={authDialog.open}
-        mode={authDialog.mode}
-        onClose={() => setAuthDialog((prev) => ({ ...prev, open: false }))}
-      />
     </div>
   );
 }

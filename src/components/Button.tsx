@@ -1,4 +1,5 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react';
+import { Link, type LinkProps } from 'react-router-dom';
 
 type ButtonVariant = 'primary' | 'outline';
 type ButtonSize = 'md' | 'lg';
@@ -13,14 +14,22 @@ interface BaseProps {
 type ButtonAsButton = BaseProps &
   ButtonHTMLAttributes<HTMLButtonElement> & {
     href?: undefined;
+    to?: undefined;
   };
 
 type ButtonAsLink = BaseProps &
   AnchorHTMLAttributes<HTMLAnchorElement> & {
     href: string;
+    to?: undefined;
   };
 
-export type ButtonProps = ButtonAsButton | ButtonAsLink;
+type ButtonAsRouterLink = BaseProps &
+  Omit<LinkProps, 'to' | 'className' | 'children'> & {
+    to: string;
+    href?: undefined;
+  };
+
+export type ButtonProps = ButtonAsButton | ButtonAsLink | ButtonAsRouterLink;
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
@@ -51,6 +60,15 @@ export function Button({
     'inline-flex items-center justify-center gap-2.5 rounded-full font-sans font-medium tracking-[0.02em] whitespace-nowrap shrink-0 transition-colors duration-[180ms] ease-[var(--ease-editorial)] cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--cream)]';
 
   const combinedClasses = `${baseClasses} ${variantClasses[variant]} ${sizeClasses[variant][size]} ${className}`.trim();
+
+  if ('to' in props && props.to !== undefined) {
+    const { to, ...routerLinkProps } = props;
+    return (
+      <Link to={to} className={combinedClasses} {...routerLinkProps}>
+        {children}
+      </Link>
+    );
+  }
 
   if ('href' in props && props.href !== undefined) {
     const { href, ...anchorProps } = props;

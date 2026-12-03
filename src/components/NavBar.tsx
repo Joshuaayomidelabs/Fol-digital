@@ -1,39 +1,35 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { Button } from './Button';
 import { Container } from './Container';
 
 export interface NavItem {
   label: string;
-  href: string;
+  to: string;
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { label: 'Home', href: '#home' },
-  { label: 'Library', href: '#library' },
-  { label: 'Books', href: '#books' },
-  { label: 'Media', href: '#media' },
-  { label: 'Courses', href: '#courses' },
-  { label: 'About', href: '#about' },
+  { label: 'Home', to: '/' },
+  { label: 'Library', to: '/library' },
+  { label: 'Books', to: '/books' },
+  { label: 'Media', to: '/media' },
+  { label: 'Courses', to: '/courses' },
+  { label: 'About', to: '/about' },
 ];
 
 const LOGO_SRC = '/assets/aistudio/fol-logo-transparent_fdd00e78.png';
 
-interface NavBarProps {
-  activeSection?: string;
-  onSelectSection?: (label: string, href: string) => void;
-  onAuthClick?: (mode: 'login' | 'signup') => void;
-}
-
-export function NavBar({
-  activeSection,
-  onSelectSection,
-  onAuthClick,
-}: NavBarProps) {
+export function NavBar() {
+  const { pathname } = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -72,24 +68,6 @@ export function NavBar({
     menuButtonRef.current?.focus();
   };
 
-  const handleLinkClick = (
-    event: React.MouseEvent<HTMLAnchorElement>,
-    item: NavItem
-  ) => {
-    event.preventDefault();
-    onSelectSection?.(item.label, item.href);
-    if (mobileMenuOpen) {
-      setMobileMenuOpen(false);
-    }
-  };
-
-  const handleAuth = (mode: 'login' | 'signup') => {
-    if (mobileMenuOpen) {
-      setMobileMenuOpen(false);
-    }
-    onAuthClick?.(mode);
-  };
-
   return (
     <>
       <header
@@ -99,12 +77,8 @@ export function NavBar({
       >
         <Container className="flex h-[var(--nav-height)] items-center justify-between gap-4">
           {/* Zone 1: Uploaded FOL Logo (left) */}
-          <a
-            href="#home"
-            onClick={(e) => {
-              e.preventDefault();
-              onSelectSection?.('Home', '#home');
-            }}
+          <Link
+            to="/"
             aria-label="FOL Digital Library — Home"
             className="inline-flex min-h-[44px] shrink-0 items-center focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--cream)]"
           >
@@ -114,7 +88,7 @@ export function NavBar({
               className="h-[40px] md:h-[48px] w-auto object-contain select-none"
               referrerPolicy="no-referrer"
             />
-          </a>
+          </Link>
 
           {/* Zone 2: Wide-tracked Desktop Navigation Links (center) */}
           <nav
@@ -122,21 +96,20 @@ export function NavBar({
             className="hidden lg:flex items-center gap-6 xl:gap-8"
           >
             {NAV_ITEMS.map((item) => {
-              const isActive = activeSection === item.label;
+              const isActive = pathname === item.to;
               return (
-                <a
+                <Link
                   key={item.label}
-                  href={item.href}
-                  onClick={(e) => handleLinkClick(e, item)}
+                  to={item.to}
                   aria-current={isActive ? 'page' : undefined}
                   className={`relative inline-flex min-h-[44px] items-center whitespace-nowrap shrink-0 font-sans text-[12px] lg:text-[13px] font-medium uppercase tracking-[0.14em] transition-colors duration-[180ms] ease-[var(--ease-editorial)] after:absolute after:bottom-2.5 after:left-0 after:h-[1px] after:w-full after:bg-[var(--cream)] after:transition-opacity after:duration-[180ms] ${
                     isActive
                       ? 'text-[var(--cream)] after:opacity-100'
-                      : 'text-[var(--muted)] hover:text-[var(--cream)] after:opacity-0 hover:after:opacity-60'
+                      : 'text-[color-mix(in_srgb,var(--cream)_85%,transparent)] hover:text-[var(--cream)] after:opacity-0 hover:after:opacity-60'
                   }`}
                 >
                   {item.label}
-                </a>
+                </Link>
               );
             })}
           </nav>
@@ -144,10 +117,10 @@ export function NavBar({
           {/* Zone 3: Login & Sign Up pills (desktop) / Menu trigger (mobile & tablet) */}
           <div className="flex items-center gap-2.5 shrink-0">
             <div className="hidden lg:flex items-center gap-2.5">
-              <Button variant="outline" size="md" onClick={() => handleAuth('login')}>
+              <Button variant="outline" size="md" to="/login">
                 Login
               </Button>
-              <Button variant="primary" size="md" onClick={() => handleAuth('signup')}>
+              <Button variant="primary" size="md" to="/signup">
                 Sign Up
               </Button>
             </div>
@@ -179,13 +152,9 @@ export function NavBar({
         >
           <div className="border-b border-[var(--border)]">
             <Container className="flex h-[var(--nav-height)] items-center justify-between">
-              <a
-                href="#home"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onSelectSection?.('Home', '#home');
-                  setMobileMenuOpen(false);
-                }}
+              <Link
+                to="/"
+                onClick={() => setMobileMenuOpen(false)}
                 aria-label="FOL Digital Library — Home"
                 className="inline-flex min-h-[44px] shrink-0 items-center"
               >
@@ -195,7 +164,7 @@ export function NavBar({
                   className="h-[40px] w-auto object-contain select-none"
                   referrerPolicy="no-referrer"
                 />
-              </a>
+              </Link>
 
               <button
                 ref={closeButtonRef}
@@ -214,15 +183,15 @@ export function NavBar({
             <nav aria-label="Mobile navigation">
               <ul className="flex flex-col border-t border-[var(--border)]">
                 {NAV_ITEMS.map((item) => {
-                  const isActive = activeSection === item.label;
+                  const isActive = pathname === item.to;
                   return (
                     <li
                       key={item.label}
                       className="border-b border-[var(--border)]"
                     >
-                      <a
-                        href={item.href}
-                        onClick={(e) => handleLinkClick(e, item)}
+                      <Link
+                        to={item.to}
+                        onClick={() => setMobileMenuOpen(false)}
                         aria-current={isActive ? 'page' : undefined}
                         className={`flex min-h-[52px] w-full items-center justify-between px-2 py-3 font-serif text-[1.75rem] leading-tight transition-colors ${
                           isActive
@@ -231,7 +200,7 @@ export function NavBar({
                         }`}
                       >
                         <span>{item.label}</span>
-                      </a>
+                      </Link>
                     </li>
                   );
                 })}
@@ -242,7 +211,8 @@ export function NavBar({
               <Button
                 variant="primary"
                 size="lg"
-                onClick={() => handleAuth('signup')}
+                to="/signup"
+                onClick={() => setMobileMenuOpen(false)}
                 className="w-full"
               >
                 Sign Up
@@ -250,7 +220,8 @@ export function NavBar({
               <Button
                 variant="outline"
                 size="lg"
-                onClick={() => handleAuth('login')}
+                to="/login"
+                onClick={() => setMobileMenuOpen(false)}
                 className="w-full"
               >
                 Login

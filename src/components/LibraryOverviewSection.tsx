@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   BookOpen,
@@ -8,44 +9,34 @@ import {
 } from 'lucide-react';
 import { Container } from './Container';
 
-interface LibraryOverviewSectionProps {
-  onSelectCategory?: (category: string) => void;
-}
-
 const LIBRARY_ITEMS = [
   {
     title: 'Books',
     description: 'Read and study at your own pace.',
-    href: '#books',
-    navLabel: 'Books',
+    to: '/books',
     icon: BookOpen,
   },
   {
     title: 'Teachings',
     description: 'Messages and study notes in one place.',
-    href: '#teachings',
-    navLabel: 'Library',
+    to: '/library',
     icon: FileText,
   },
   {
     title: 'Audio',
     description: 'Listen wherever you are.',
-    href: '#audio',
-    navLabel: 'Media',
+    to: '/media',
     icon: Headphones,
   },
   {
     title: 'Courses',
     description: 'Structured learning, step by step.',
-    href: '#courses',
-    navLabel: 'Courses',
+    to: '/courses',
     icon: GraduationCap,
   },
 ];
 
-export function LibraryOverviewSection({
-  onSelectCategory,
-}: LibraryOverviewSectionProps) {
+export function LibraryOverviewSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const [isVisible, setIsVisible] = useState<boolean>(() => {
     if (typeof window === 'undefined') return true;
@@ -107,7 +98,7 @@ export function LibraryOverviewSection({
           />
 
           <div className="relative z-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
-            {LIBRARY_ITEMS.map(({ title, description, href, navLabel, icon: Icon }) => (
+            {LIBRARY_ITEMS.map(({ title, description, to, icon: Icon }) => (
               <article
                 key={title}
                 className="library-glass-card group flex min-w-0 flex-col justify-between rounded-xl p-7 sm:p-8"
@@ -128,12 +119,8 @@ export function LibraryOverviewSection({
                 </div>
 
                 <div className="mt-7">
-                  <a
-                    href={href}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onSelectCategory?.(navLabel);
-                    }}
+                  <Link
+                    to={to}
                     className="inline-flex min-h-[44px] items-center gap-2 font-sans text-sm font-medium text-[var(--cream)] transition-colors duration-[180ms] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--cream)]"
                   >
                     <span>Explore</span>
@@ -141,7 +128,7 @@ export function LibraryOverviewSection({
                       className="h-4 w-4 stroke-[1.75] transition-transform duration-[180ms] ease-[var(--ease-editorial)] group-hover:translate-x-1 motion-reduce:transform-none"
                       aria-hidden="true"
                     />
-                  </a>
+                  </Link>
                 </div>
               </article>
             ))}
