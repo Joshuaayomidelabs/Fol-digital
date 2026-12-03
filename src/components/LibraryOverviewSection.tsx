@@ -44,15 +44,15 @@ export function LibraryOverviewSection() {
       ref={sectionRef}
       id="library-overview"
       aria-labelledby="library-overview-heading"
-      className="relative scroll-mt-[var(--nav-height)] overflow-hidden bg-[var(--yellow-mid)] text-[var(--ink)]"
+      className="relative scroll-mt-[var(--nav-height)] overflow-hidden bg-[var(--mint-tint)] text-[var(--ink)]"
     >
-      {/* Decorative soft shapes cropped along outer edges */}
+      {/* Decorative soft circles cropped along outer edges */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
-        <div className="anim-drift-a absolute -right-24 -top-24 h-[260px] w-[260px] rounded-full bg-[var(--yellow)] opacity-70" />
-        <div className="anim-drift-b absolute -left-20 -bottom-24 h-[220px] w-[220px] rounded-tr-[140px] rounded-br-[140px] bg-[var(--amber)] opacity-75" />
+        <div className="anim-drift-a absolute -right-24 -top-24 h-[260px] w-[260px] rounded-full bg-[var(--white)] opacity-75" />
+        <div className="anim-drift-b absolute -left-20 -bottom-24 h-[240px] w-[240px] rounded-full bg-[color-mix(in_srgb,var(--mint)_20%,transparent)]" />
       </div>
 
       <Container className="relative z-10 py-16 sm:py-20 lg:py-28">
@@ -68,13 +68,13 @@ export function LibraryOverviewSection() {
 
           <h2
             id="library-overview-heading"
-            className="mt-4 font-heading text-[2rem] leading-[1.08] sm:text-[2.5rem] lg:text-[2.85rem] font-extrabold tracking-[-0.03em] text-[var(--ink)] text-balance"
+            className="mt-4 font-heading text-[2rem] leading-[1.08] sm:text-[2.5rem] lg:text-[2.85rem] font-bold tracking-[-0.025em] text-[var(--ink)] text-balance"
           >
             Everything you need to read, listen and grow.
           </h2>
         </div>
 
-        {/* Category cards fade up 28px with 80ms stagger; hover lifts 6px, fills icon circle ink, shifts arrow 4px */}
+        {/* Four white cards */}
         <div className="mt-12 sm:mt-14 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
           {LIBRARY_ITEMS.map(({ title, description, to, icon: Icon }, index) => (
             <div
@@ -86,11 +86,11 @@ export function LibraryOverviewSection() {
                 transitionDelay: isVisible ? `${(index + 1) * 80}ms` : '0ms',
               }}
             >
-              <article className="brand-card-lift-6 group flex h-full min-w-0 flex-col justify-between p-7 sm:p-8">
+              <article className="brand-card group flex h-full min-w-0 flex-col justify-between p-7 sm:p-8">
                 <div>
                   <span
                     aria-hidden="true"
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[var(--yellow)] text-[var(--ink)] transition-colors duration-[var(--dur-fast)] ease-[var(--ease-out)] group-hover:bg-[var(--ink)] group-hover:text-[var(--white)]"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[var(--mint-tint)] text-[var(--mint-deep)] transition-colors duration-[var(--dur-fast)] ease-[var(--ease-out)] group-hover:bg-[var(--ink)] group-hover:text-[var(--white)]"
                   >
                     <Icon className="h-5 w-5 stroke-[1.75]" />
                   </span>
@@ -99,7 +99,7 @@ export function LibraryOverviewSection() {
                     {title}
                   </h3>
 
-                  <p className="mt-2.5 font-sans text-[15px] leading-[1.55] text-[var(--ink-soft)]">
+                  <p className="mt-2.5 font-sans text-[15px] leading-[1.5] text-[color-mix(in_srgb,var(--ink)_85%,transparent)]">
                     {description}
                   </p>
                 </div>
@@ -107,7 +107,7 @@ export function LibraryOverviewSection() {
                 <div className="mt-7">
                   <Link
                     to={to}
-                    className="inline-flex min-h-[44px] items-center gap-2 font-heading text-sm font-bold text-[var(--ink)] transition-colors duration-[var(--dur-fast)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ink)]"
+                    className="inline-flex min-h-[44px] items-center gap-2 font-heading text-[14px] font-bold text-[var(--mint-deep)] transition-colors duration-[var(--dur-fast)] hover:text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ink)]"
                   >
                     <span>Explore</span>
                     <ArrowRight

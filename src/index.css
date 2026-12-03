@@ -1,12 +1,13 @@
 @import "tailwindcss";
 
 :root {
-  --yellow: #FFD451;
-  --yellow-mid: #FFC03F;
-  --amber: #FFA431;
-  --ink: #0E0D1C;
+  --mint: #27C393;
+  --mint-deep: #0B7A5A;
+  --mint-tint: #D7F0EA;
   --white: #FFFFFF;
-  --ink-soft: rgba(14, 13, 28, 0.72);
+  --page: #FDFDFD;
+  --ink: #0E0D1C;
+  --ink-soft: rgba(14, 13, 28, 0.78);
   --border-ink: rgba(14, 13, 28, 0.12);
 
   /* Typography */
@@ -32,15 +33,16 @@
 @theme inline {
   --font-heading: var(--font-heading);
   --font-sans: var(--font-body);
-  --color-yellow: var(--yellow);
-  --color-yellow-mid: var(--yellow-mid);
-  --color-amber: var(--amber);
-  --color-ink: var(--ink);
+  --color-mint: var(--mint);
+  --color-mint-deep: var(--mint-deep);
+  --color-mint-tint: var(--mint-tint);
   --color-white: var(--white);
+  --color-page: var(--page);
+  --color-ink: var(--ink);
 }
 
 html {
-  background-color: var(--yellow);
+  background-color: var(--page);
   color: var(--ink);
   font-family: var(--font-body);
   overflow-x: clip;
@@ -53,7 +55,7 @@ body {
   margin: 0;
   min-height: 100vh;
   max-width: 100%;
-  background-color: var(--yellow);
+  background-color: var(--page);
   color: var(--ink);
   overflow-x: clip;
 }
@@ -64,10 +66,11 @@ body {
   outline-offset: 3px;
 }
 
-/* White 20px-radius card with soft shadow, no border, hover lift */
+/* White 20px-radius card with soft shadow, 1px --border-ink, 4px hover lift */
 .brand-card {
   background-color: var(--white);
   border-radius: 20px;
+  border: 1px solid var(--border-ink);
   box-shadow: 0 8px 24px color-mix(in srgb, var(--ink) 8%, transparent);
   transition: transform var(--dur-fast) var(--ease-out);
 }
@@ -76,20 +79,9 @@ body {
   transform: translateY(-4px);
 }
 
-.brand-card-lift-6 {
-  background-color: var(--white);
-  border-radius: 20px;
-  box-shadow: 0 8px 24px color-mix(in srgb, var(--ink) 8%, transparent);
-  transition: transform var(--dur-fast) var(--ease-out);
-}
-
-.brand-card-lift-6:hover {
-  transform: translateY(-6px);
-}
-
 /* Soft shadow strictly under the phone frames */
 .phone-shadow {
-  box-shadow: 0 24px 48px -12px color-mix(in srgb, var(--ink) 24%, transparent);
+  box-shadow: 0 24px 48px -12px color-mix(in srgb, var(--ink) 22%, transparent);
 }
 
 /* Keyframes (transform & opacity only) */
@@ -200,24 +192,20 @@ body {
     transform var(--dur-base) var(--ease-out);
 }
 
-/* Navigation: transparent at top, compact yellow with soft shadow after scrolling 24px */
+/* White Navigation Bar with 1px --border-ink bottom border */
 .nav-bar-top {
-  background-color: transparent;
-  border-bottom: 1px solid transparent;
+  background-color: var(--white);
+  border-bottom: 1px solid var(--border-ink);
   box-shadow: none;
   transition:
-    background-color var(--dur-fast) var(--ease-out),
-    border-color var(--dur-fast) var(--ease-out),
     box-shadow var(--dur-fast) var(--ease-out);
 }
 
 .nav-bar-scrolled {
-  background-color: var(--yellow);
+  background-color: var(--white);
   border-bottom: 1px solid var(--border-ink);
   box-shadow: 0 8px 24px color-mix(in srgb, var(--ink) 8%, transparent);
   transition:
-    background-color var(--dur-fast) var(--ease-out),
-    border-color var(--dur-fast) var(--ease-out),
     box-shadow var(--dur-fast) var(--ease-out);
 }
 
@@ -296,8 +284,7 @@ body {
     transform: none !important;
   }
 
-  .brand-card:hover,
-  .brand-card-lift-6:hover {
+  .brand-card:hover {
     transform: none !important;
   }
 

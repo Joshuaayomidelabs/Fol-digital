@@ -47,15 +47,15 @@ export function FeaturesSection() {
       ref={sectionRef}
       id="features"
       aria-labelledby="features-heading"
-      className="relative scroll-mt-[var(--nav-height)] overflow-hidden bg-[var(--yellow)] text-[var(--ink)]"
+      className="relative scroll-mt-[var(--nav-height)] overflow-hidden bg-[var(--white)] text-[var(--ink)]"
     >
-      {/* Decorative overlapping circles and quarter-circles drifting slowly */}
+      {/* Decorative soft circles in --mint-tint and 20% --mint */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
-        <div className="anim-drift-a absolute -left-24 top-12 h-[260px] w-[260px] rounded-tr-[140px] rounded-br-[140px] bg-[var(--yellow-mid)]" />
-        <div className="anim-drift-b absolute -left-12 -bottom-24 h-[280px] w-[280px] rounded-full bg-[var(--amber)] opacity-80" />
+        <div className="anim-drift-a absolute -left-24 top-12 h-[260px] w-[260px] rounded-full bg-[var(--mint-tint)]" />
+        <div className="anim-drift-b absolute -left-12 -bottom-24 h-[260px] w-[260px] rounded-full bg-[color-mix(in_srgb,var(--mint)_20%,transparent)]" />
       </div>
 
       <Container className="relative z-10 py-16 sm:py-20 lg:py-28">
@@ -73,17 +73,17 @@ export function FeaturesSection() {
 
               <h2
                 id="features-heading"
-                className="mt-4 font-heading text-[2rem] leading-[1.08] sm:text-[2.5rem] lg:text-[2.85rem] font-extrabold tracking-[-0.03em] text-[var(--ink)] text-balance"
+                className="mt-4 font-heading text-[2rem] leading-[1.08] sm:text-[2.5rem] lg:text-[2.85rem] font-bold tracking-[-0.025em] text-[var(--ink)] text-balance"
               >
                 Built for the way you read and learn.
               </h2>
 
-              <p className="mt-4 font-sans text-[16px] sm:text-[17px] leading-[1.6] text-[color-mix(in_srgb,var(--ink)_85%,transparent)] max-w-[490px]">
+              <p className="mt-4 font-sans text-[16px] sm:text-[17px] leading-[1.6] text-[var(--ink-soft)] max-w-[490px]">
                 Read, listen and study in one calm place, designed to help you return to it every day.
               </p>
             </div>
 
-            {/* 2x2 Grid of Feature Cards popping in sequentially (scale 0.96 to 1) */}
+            {/* 2x2 Grid of White Bordered Feature Cards */}
             <div className="mt-8 grid grid-cols-2 gap-3.5 sm:gap-4">
               {FEATURES_LIST.map(({ title, icon: Icon }, index) => (
                 <div
@@ -100,7 +100,7 @@ export function FeaturesSection() {
                   <div className="brand-card flex h-full min-w-0 flex-col items-start gap-3.5 p-4 sm:p-5">
                     <span
                       aria-hidden="true"
-                      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--yellow)] text-[var(--ink)]"
+                      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--mint-tint)] text-[var(--mint-deep)]"
                     >
                       <Icon className="h-[18px] w-[18px] stroke-[1.75]" />
                     </span>
@@ -113,7 +113,7 @@ export function FeaturesSection() {
               ))}
             </div>
 
-            {/* Primary Dark Pill CTA */}
+            {/* Primary Mint Pill CTA with Ink Text */}
             <div
               className={`mt-8 reveal-fade-up-28 ${
                 isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-7'
@@ -133,11 +133,11 @@ export function FeaturesSection() {
             className="order-2 lg:order-1 lg:col-span-6 min-w-0"
           >
             <div className="relative mx-auto max-w-[520px]">
-              {/* Decorative white circle (~120px) partly cropped at top-right edge behind the phones */}
-              <div className="anim-drift-c pointer-events-none absolute -right-4 -top-6 sm:-right-7 sm:-top-7 z-0 h-[120px] w-[120px] rounded-full bg-[var(--white)]" />
+              {/* Decorative --mint-tint circle (~120px) partly cropped at top-right edge behind phones */}
+              <div className="anim-drift-c pointer-events-none absolute -right-4 -top-6 sm:-right-7 sm:-top-7 z-0 h-[120px] w-[120px] rounded-full bg-[var(--mint-tint)]" />
 
               <div className="relative z-10 grid grid-cols-2 items-start gap-2.5 sm:gap-5">
-                {/* Left Phone: Slides in 40px from left with fade */}
+                {/* Left Phone: Ink Body, White Screen, Mint Accents */}
                 <div
                   className={`reveal-slide-x-40 w-full rounded-[24px] sm:rounded-[32px] bg-[var(--ink)] p-1.5 sm:p-2.5 phone-shadow ${
                     isVisible
@@ -150,14 +150,14 @@ export function FeaturesSection() {
                     {/* Greeting Header */}
                     <div className="flex items-start justify-between gap-1.5">
                       <div className="min-w-0">
-                        <p className="font-sans text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--ink-soft)] truncate">
+                        <p className="font-sans text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--mint-deep)] truncate">
                           FOL Library
                         </p>
                         <p className="mt-0.5 font-heading text-[12px] sm:text-[15px] font-bold leading-tight text-[var(--ink)] truncate">
                           Good morning
                         </p>
                       </div>
-                      <span className="inline-flex h-6 sm:h-7 min-w-[44px] shrink-0 items-center justify-center rounded-full bg-[var(--ink)] px-2 font-heading text-[11px] font-extrabold tracking-[0.06em] text-[var(--white)]">
+                      <span className="inline-flex h-6 sm:h-7 min-w-[44px] shrink-0 items-center justify-center rounded-full bg-[var(--mint)] px-2 font-heading text-[11px] font-bold tracking-[0.06em] text-[var(--ink)]">
                         FOL
                       </span>
                     </div>
@@ -177,8 +177,8 @@ export function FeaturesSection() {
                           key={label}
                           className="flex flex-col items-center gap-1 text-center"
                         >
-                          <span className="inline-flex h-7 sm:h-8 w-full items-center justify-center rounded-lg bg-[var(--yellow)]">
-                            <Icon className="h-3.5 w-3.5 stroke-[1.75] text-[var(--ink)]" />
+                          <span className="inline-flex h-7 sm:h-8 w-full items-center justify-center rounded-lg bg-[var(--mint-tint)]">
+                            <Icon className="h-3.5 w-3.5 stroke-[1.75] text-[var(--mint-deep)]" />
                           </span>
                           <span className="font-sans text-[9px] sm:text-[10px] font-semibold leading-tight text-[var(--ink)]">
                             {label}
@@ -196,7 +196,7 @@ export function FeaturesSection() {
                         {MINI_COVER_SLOTS.map((slot) => (
                           <div
                             key={slot}
-                            className="aspect-[3/4] rounded-[5px] sm:rounded-md bg-[var(--yellow)] flex items-center justify-center p-0.5 sm:p-1 text-center"
+                            className="aspect-[3/4] rounded-[5px] sm:rounded-md bg-[var(--mint-tint)] flex items-center justify-center p-0.5 sm:p-1 text-center"
                           >
                             <span className="font-sans text-[8.5px] sm:text-[10px] font-semibold leading-[1.15] text-[var(--ink)]">
                               Cover coming soon
@@ -208,7 +208,7 @@ export function FeaturesSection() {
                   </div>
                 </div>
 
-                {/* Right Phone: Slides in 40px from right with fade */}
+                {/* Right Phone: Reader Screen (Ink Body, White Screen, Mint Progress Bar) */}
                 <div
                   className={`reveal-slide-x-40 mt-6 sm:mt-8 w-full rounded-[24px] sm:rounded-[32px] bg-[var(--ink)] p-1.5 sm:p-2.5 phone-shadow ${
                     isVisible
@@ -224,14 +224,14 @@ export function FeaturesSection() {
                       <span className="font-sans text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--ink)]">
                         Reader
                       </span>
-                      <span className="font-heading text-[10px] sm:text-xs font-bold text-[var(--ink-soft)]">
+                      <span className="font-heading text-[10px] sm:text-xs font-bold text-[var(--mint-deep)]">
                         Aa
                       </span>
                     </div>
 
                     {/* Chapter Heading & Text Lines */}
                     <div className="mt-2.5 sm:mt-3">
-                      <p className="font-sans text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--ink-soft)]">
+                      <p className="font-sans text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--mint-deep)]">
                         Chapter I
                       </p>
                       <p className="mt-0.5 font-heading text-[12px] sm:text-[15px] font-bold leading-snug text-[var(--ink)]">
@@ -264,7 +264,7 @@ export function FeaturesSection() {
                         Reading Progress
                       </p>
                       <div className="h-1.5 w-full rounded-full bg-[var(--border-ink)]">
-                        <div className="h-1.5 w-3/5 rounded-full bg-[var(--ink)]" />
+                        <div className="h-1.5 w-3/5 rounded-full bg-[var(--mint)]" />
                       </div>
                     </div>
                   </div>

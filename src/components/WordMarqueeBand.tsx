@@ -35,7 +35,7 @@ function MarqueeSequence({ isDuplicate = false }: { isDuplicate?: boolean }) {
       }`.trim()}
     >
       {MARQUEE_WORDS.map((word, index) => {
-        const isItalicYellow = index % 2 === 0;
+        const isItalicMint = index % 2 === 0;
         const isLast = index === MARQUEE_WORDS.length - 1;
 
         return (
@@ -43,12 +43,12 @@ function MarqueeSequence({ isDuplicate = false }: { isDuplicate?: boolean }) {
             key={`${isDuplicate ? 'dup' : 'main'}-${word}`}
             className="flex shrink-0 items-center gap-7 sm:gap-9"
           >
-            {isItalicYellow ? (
-              <span className="font-heading italic font-bold text-[24px] sm:text-[26px] leading-none text-[var(--yellow)] whitespace-nowrap">
+            {isItalicMint ? (
+              <span className="font-heading italic font-bold text-[24px] sm:text-[26px] leading-none text-[var(--mint)] whitespace-nowrap">
                 {word}
               </span>
             ) : (
-              <span className="font-sans text-[13px] sm:text-[14px] font-semibold uppercase tracking-[0.2em] leading-none text-[color-mix(in_srgb,var(--white)_80%,transparent)] whitespace-nowrap">
+              <span className="font-sans text-[13px] sm:text-[14px] font-semibold uppercase tracking-[0.2em] leading-none text-[var(--white)] whitespace-nowrap">
                 {word}
               </span>
             )}

@@ -1,7 +1,7 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react';
 import { Link, type LinkProps } from 'react-router-dom';
 
-type ButtonVariant = 'primary' | 'secondary' | 'outline';
+type ButtonVariant = 'primary' | 'secondary' | 'secondaryOnInk' | 'outline';
 type ButtonSize = 'md' | 'lg';
 
 interface BaseProps {
@@ -33,11 +33,13 @@ export type ButtonProps = ButtonAsButton | ButtonAsLink | ButtonAsRouterLink;
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    'bg-[var(--ink)] text-[var(--white)] border border-[var(--ink)] hover:bg-[color-mix(in_srgb,var(--ink)_88%,transparent)]',
+    'bg-[var(--mint)] text-[var(--ink)] border border-[var(--mint)] hover:bg-[color-mix(in_srgb,var(--mint)_88%,var(--white))]',
   secondary:
-    'bg-[var(--white)] text-[var(--ink)] border border-[var(--border-ink)] hover:bg-[color-mix(in_srgb,var(--white)_92%,var(--yellow))]',
+    'bg-transparent text-[var(--ink)] border border-[var(--ink)] hover:bg-[var(--mint-tint)]',
+  secondaryOnInk:
+    'bg-transparent text-[var(--white)] border border-[var(--white)] hover:bg-[color-mix(in_srgb,var(--white)_12%,transparent)]',
   outline:
-    'bg-[var(--white)] text-[var(--ink)] border border-[var(--border-ink)] hover:bg-[color-mix(in_srgb,var(--white)_92%,var(--yellow))]',
+    'bg-transparent text-[var(--ink)] border border-[var(--ink)] hover:bg-[var(--mint-tint)]',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {

@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { Container } from './Container';
 
-const HEADLINE_WORDS = ['Timeless', 'Wisdom', 'for', 'the', 'Modern'];
+const BASE_WORDS = ['Timeless', 'Wisdom', 'for', 'the'];
 
 const PHONE_CATEGORIES = [
   { label: 'Books', icon: BookOpen },
@@ -53,16 +53,16 @@ export function HeroSection() {
       aria-labelledby="hero-headline"
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative flex min-h-[calc(100vh-var(--nav-height))] items-center overflow-hidden bg-[var(--yellow)] text-[var(--ink)]"
+      className="relative flex min-h-[calc(100vh-var(--nav-height))] items-center overflow-hidden bg-[var(--white)] text-[var(--ink)]"
     >
-      {/* Decorative soft overlapping circles and quarter-circles drifting slowly */}
+      {/* Decorative soft circles in --mint-tint and 20% --mint cropped at edges */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
-        <div className="anim-drift-a absolute -right-24 top-8 h-[280px] w-[280px] sm:h-[360px] sm:w-[360px] rounded-tl-[160px] rounded-bl-[160px] rounded-tr-[40px] bg-[var(--yellow-mid)]" />
-        <div className="anim-drift-b absolute -right-12 -bottom-24 h-[300px] w-[300px] sm:h-[420px] sm:w-[420px] rounded-tl-[200px] rounded-tr-[200px] rounded-bl-[200px] bg-[var(--amber)] opacity-85" />
-        <div className="anim-drift-c hidden sm:block absolute right-[24%] lg:right-[29%] bottom-[22%] h-[108px] w-[108px] rounded-full bg-[var(--white)]" />
+        <div className="anim-drift-a absolute -right-24 -top-16 h-[320px] w-[320px] sm:h-[420px] sm:w-[420px] rounded-full bg-[var(--mint-tint)]" />
+        <div className="anim-drift-b absolute -right-12 -bottom-24 h-[280px] w-[280px] sm:h-[360px] sm:w-[360px] rounded-full bg-[color-mix(in_srgb,var(--mint)_20%,transparent)]" />
+        <div className="anim-drift-c hidden sm:block absolute -left-36 -bottom-28 h-[160px] w-[160px] rounded-full bg-[var(--mint-tint)]" />
       </div>
 
       <Container className="relative z-10 py-10 sm:py-12 lg:py-8">
@@ -75,9 +75,9 @@ export function HeroSection() {
 
             <h1
               id="hero-headline"
-              className="mt-4 sm:mt-5 max-w-[640px] font-heading text-[clamp(38px,4.4vw,60px)] leading-[1.04] font-extrabold tracking-[-0.03em] text-[var(--ink)] text-balance"
+              className="mt-4 sm:mt-5 max-w-[640px] font-heading text-[clamp(38px,4.4vw,60px)] leading-[1.06] font-bold tracking-[-0.025em] text-[var(--ink)] text-balance"
             >
-              {HEADLINE_WORDS.map((word, index) => (
+              {BASE_WORDS.map((word, index) => (
                 <span key={word}>
                   <span
                     className="anim-rise-24 inline-block"
@@ -88,16 +88,29 @@ export function HeroSection() {
                 </span>
               ))}
               <span
-                className="anim-rise-24 inline-block"
-                style={{ animationDelay: `${HEADLINE_WORDS.length * 60}ms` }}
+                className="anim-rise-24 inline-block text-[var(--mint-deep)]"
+                style={{ animationDelay: `${BASE_WORDS.length * 60}ms` }}
               >
-                Mind<span className="text-[var(--white)]">.</span>
+                Modern
+              </span>{' '}
+              <span
+                className="anim-rise-24 inline-block text-[var(--mint-deep)]"
+                style={{ animationDelay: `${(BASE_WORDS.length + 1) * 60}ms` }}
+              >
+                Mind.
               </span>
             </h1>
 
+            {/* 48px wide, 3px tall mint accent underline under hero headline */}
+            <div
+              aria-hidden="true"
+              className="anim-rise-24 mt-5 h-[3px] w-12 bg-[var(--mint)]"
+              style={{ animationDelay: '340ms' }}
+            />
+
             <p
-              className="anim-rise-24 mt-5 font-sans text-[17px] sm:text-[19px] font-normal leading-[1.6] text-[color-mix(in_srgb,var(--ink)_85%,transparent)] max-w-[490px]"
-              style={{ animationDelay: '360ms' }}
+              className="anim-rise-24 mt-5 font-sans text-[17px] sm:text-[19px] font-normal leading-[1.6] text-[var(--ink-soft)] max-w-[490px]"
+              style={{ animationDelay: '380ms' }}
             >
               A curated place to read, listen, study and grow.
             </p>
@@ -123,12 +136,12 @@ export function HeroSection() {
 
                   <div className="mt-5 flex items-center justify-between">
                     <ArrowRight
-                      className="h-5 w-5 stroke-[2] text-[var(--ink)] transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)] group-hover:translate-x-1 motion-reduce:transform-none"
+                      className="h-5 w-5 stroke-[2] text-[var(--mint-deep)] transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)] group-hover:translate-x-1 motion-reduce:transform-none"
                       aria-hidden="true"
                     />
                     <span
                       aria-hidden="true"
-                      className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--yellow)] text-[var(--ink)]"
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--mint-tint)] text-[var(--mint-deep)] transition-colors duration-[var(--dur-fast)] ease-[var(--ease-out)] group-hover:bg-[var(--mint)] group-hover:text-[var(--ink)]"
                     >
                       <BookOpen className="h-5 w-5 stroke-[1.75]" />
                     </span>
@@ -155,12 +168,12 @@ export function HeroSection() {
 
                   <div className="mt-5 flex items-center justify-between">
                     <ArrowRight
-                      className="h-5 w-5 stroke-[2] text-[var(--ink)] transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)] group-hover:translate-x-1 motion-reduce:transform-none"
+                      className="h-5 w-5 stroke-[2] text-[var(--mint-deep)] transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)] group-hover:translate-x-1 motion-reduce:transform-none"
                       aria-hidden="true"
                     />
                     <span
                       aria-hidden="true"
-                      className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--yellow)] text-[var(--ink)]"
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--mint-tint)] text-[var(--mint-deep)] transition-colors duration-[var(--dur-fast)] ease-[var(--ease-out)] group-hover:bg-[var(--mint)] group-hover:text-[var(--ink)]"
                     >
                       <GraduationCap className="h-5 w-5 stroke-[1.75]" />
                     </span>
@@ -170,16 +183,16 @@ export function HeroSection() {
             </div>
           </div>
 
-          {/* Right Column: Dual Floating Phone Mockups + Mouse Parallax on Back Phone */}
+          {/* Right Column: Dual Floating Phone Mockups (Ink Bodies, White Screens, Mint Accents) */}
           <div
             className="anim-rise-24 relative flex items-center justify-center lg:col-span-5 lg:justify-end min-w-0"
             style={{ animationDelay: '220ms' }}
           >
             <div className="relative w-full max-w-[310px] sm:max-w-[460px] xl:max-w-[485px] sm:pb-10">
-              {/* Secondary Phone Wrapper (Desktop Mouse Shift up to 10px) */}
+              {/* Secondary Phone Wrapper (24px further right + Desktop Mouse Shift up to 10px) */}
               <div
                 aria-hidden="true"
-                className="hidden sm:block absolute right-0 top-10 z-0 w-[60%] transition-transform duration-[var(--dur-base)] ease-[var(--ease-out)] motion-reduce:transform-none"
+                className="hidden sm:block absolute -right-6 top-10 z-0 w-[60%] transition-transform duration-[var(--dur-base)] ease-[var(--ease-out)] motion-reduce:transform-none"
                 style={{
                   transform: `translate3d(${mouseOffset.x}px, ${mouseOffset.y}px, 0)`,
                 }}
@@ -191,13 +204,13 @@ export function HeroSection() {
                       <span className="font-sans text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--ink)]">
                         Reader
                       </span>
-                      <span className="font-heading text-xs font-bold text-[var(--ink-soft)]">
+                      <span className="font-heading text-xs font-bold text-[var(--mint-deep)]">
                         Aa
                       </span>
                     </div>
 
                     <div className="mt-3 pl-[48%]">
-                      <p className="font-sans text-[12px] font-semibold text-[var(--ink-soft)]">
+                      <p className="font-sans text-[12px] font-semibold text-[var(--mint-deep)]">
                         Chapter I
                       </p>
                       <p className="mt-1 font-heading text-[15px] font-bold leading-snug text-[var(--ink)]">
@@ -229,7 +242,7 @@ export function HeroSection() {
                         Page 14
                       </p>
                       <div className="h-1.5 w-full rounded-full bg-[var(--border-ink)]">
-                        <div className="h-1.5 w-1/2 rounded-full bg-[var(--ink)]" />
+                        <div className="h-1.5 w-1/2 rounded-full bg-[var(--mint)]" />
                       </div>
                     </div>
                   </div>
@@ -246,27 +259,27 @@ export function HeroSection() {
                   {/* App Greeting */}
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="font-sans text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--ink-soft)]">
+                      <p className="font-sans text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--mint-deep)]">
                         FOL Library
                       </p>
                       <p className="mt-0.5 font-heading text-[17px] font-bold leading-tight text-[var(--ink)]">
                         Welcome back
                       </p>
                     </div>
-                    <span className="inline-flex h-8 min-w-[44px] shrink-0 items-center justify-center rounded-full bg-[var(--ink)] px-2.5 font-heading text-[12px] font-extrabold tracking-[0.06em] text-[var(--white)]">
+                    <span className="inline-flex h-8 min-w-[44px] shrink-0 items-center justify-center rounded-full bg-[var(--mint)] px-2.5 font-heading text-[12px] font-bold tracking-[0.06em] text-[var(--ink)]">
                       FOL
                     </span>
                   </div>
 
                   {/* Featured Teaching Card */}
-                  <div className="mt-3 rounded-xl bg-[var(--yellow)] p-3">
+                  <div className="mt-3 rounded-xl bg-[var(--mint-tint)] p-3">
                     <div className="flex items-center justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="font-sans text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-soft)]">
+                        <p className="font-sans text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--ink)]">
                           Featured Teaching
                         </p>
-                        <p className="mt-0.5 truncate font-heading text-[14px] font-bold text-[var(--ink)]">
-                          Teaching Placeholder
+                        <p className="mt-0.5 font-heading text-[14px] font-bold text-[var(--ink)]">
+                          Teaching title
                         </p>
                         <p className="mt-0.5 font-sans text-[12px] text-[var(--ink-soft)]">
                           Audio &amp; Study Notes
@@ -274,7 +287,7 @@ export function HeroSection() {
                       </div>
                       <span
                         aria-hidden="true"
-                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--ink)] text-[var(--white)]"
+                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--mint)] text-[var(--ink)]"
                       >
                         <Play className="h-3.5 w-3.5 stroke-[2] ml-0.5" />
                       </span>
@@ -288,8 +301,8 @@ export function HeroSection() {
                         key={label}
                         className="flex flex-col items-center gap-1 text-center"
                       >
-                        <span className="inline-flex h-9 w-full items-center justify-center rounded-lg bg-[var(--yellow)]">
-                          <Icon className="h-4 w-4 stroke-[1.75] text-[var(--ink)]" aria-hidden="true" />
+                        <span className="inline-flex h-9 w-full items-center justify-center rounded-lg bg-[var(--mint-tint)]">
+                          <Icon className="h-4 w-4 stroke-[1.75] text-[var(--mint-deep)]" aria-hidden="true" />
                         </span>
                         <span className="font-sans text-[11px] font-semibold leading-tight text-[var(--ink)]">
                           {label}
@@ -307,7 +320,7 @@ export function HeroSection() {
                       {COVER_SLOTS.map((slot) => (
                         <div
                           key={slot}
-                          className="aspect-[3/4] rounded-md bg-[var(--yellow)] flex items-center justify-center p-1 text-center"
+                          className="aspect-[3/4] rounded-md bg-[var(--mint-tint)] flex items-center justify-center p-1 text-center"
                         >
                           <span className="font-sans text-[11px] font-semibold leading-tight text-[var(--ink)]">
                             Cover coming soon

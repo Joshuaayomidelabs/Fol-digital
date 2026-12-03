@@ -48,17 +48,15 @@ export function ComingSoonPage({
   return (
     <section
       aria-labelledby="coming-soon-heading"
-      className="relative flex min-h-[calc(100vh-var(--nav-height))] flex-col justify-between overflow-hidden bg-[var(--yellow)] text-[var(--ink)]"
+      className="relative flex min-h-[calc(100vh-var(--nav-height))] flex-col justify-center overflow-hidden bg-[var(--white)] text-[var(--ink)]"
     >
-      {/* Decorative overlapping circles and quarter-circles drifting slowly */}
+      {/* Decorative soft --mint-tint circle and 20% --mint accent circle */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
-        <div className="anim-drift-a absolute -right-20 top-10 h-[240px] w-[240px] rounded-tl-[130px] rounded-bl-[130px] bg-[var(--yellow-mid)]" />
-        <div className="anim-drift-b absolute -right-12 -bottom-24 h-[260px] w-[260px] rounded-full bg-[var(--amber)] opacity-80" />
-        <div className="anim-drift-c hidden sm:block absolute -left-16 bottom-16 h-[160px] w-[160px] rounded-full bg-[var(--yellow-mid)] opacity-85" />
-        <div className="anim-drift-a hidden sm:block absolute right-[12%] bottom-[18%] h-[76px] w-[76px] rounded-full bg-[var(--white)]" />
+        <div className="anim-drift-a absolute -right-20 top-8 h-[280px] w-[280px] sm:h-[360px] sm:w-[360px] rounded-full bg-[var(--mint-tint)]" />
+        <div className="anim-drift-b hidden sm:block absolute -left-20 -bottom-20 h-[220px] w-[220px] rounded-full bg-[color-mix(in_srgb,var(--mint)_20%,transparent)]" />
       </div>
 
       <Container className="relative z-10 flex flex-1 flex-col items-center justify-center py-16 text-center">
@@ -69,17 +67,19 @@ export function ComingSoonPage({
 
           <h1
             id="coming-soon-heading"
-            className="anim-rise-24 mt-5 font-heading text-[clamp(38px,5vw,60px)] leading-[1.06] font-extrabold tracking-[-0.03em] text-[var(--ink)] text-balance"
+            className="anim-rise-24 mt-5 font-heading text-[clamp(38px,5vw,60px)] leading-[1.06] font-bold tracking-[-0.025em] text-[var(--ink)] text-balance"
             style={{ animationDelay: '80ms' }}
           >
             <span className="block">{title}</span>
             {!isNotFound && (
-              <span className="mt-1 block italic font-bold">is coming soon.</span>
+              <span className="mt-1 block italic text-[var(--mint-deep)]">
+                is coming soon.
+              </span>
             )}
           </h1>
 
           <p
-            className="anim-rise-24 mt-6 max-w-[460px] font-sans text-[16px] sm:text-[17px] leading-[1.6] text-[color-mix(in_srgb,var(--ink)_85%,transparent)]"
+            className="anim-rise-24 mt-6 max-w-[460px] font-sans text-[16px] sm:text-[17px] leading-[1.6] text-[var(--ink-soft)]"
             style={{ animationDelay: '160ms' }}
           >
             {message}
@@ -98,14 +98,6 @@ export function ComingSoonPage({
           </div>
         </div>
       </Container>
-
-      <footer className="relative z-10 pb-8 pt-4 text-center">
-        <Container>
-          <p className="font-sans text-[13px] font-semibold tracking-[0.02em] text-[color-mix(in_srgb,var(--ink)_85%,transparent)]">
-            © 2026 FOL Digital Library
-          </p>
-        </Container>
-      </footer>
     </section>
   );
 }
