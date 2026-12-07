@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import { ComingSoonPage } from './components/ComingSoonPage';
+import { FaqSection } from './components/FaqSection';
 import { FeaturedShelfSection } from './components/FeaturedShelfSection';
 import { FeaturesSection } from './components/FeaturesSection';
 import { Footer } from './components/Footer';
@@ -39,6 +40,7 @@ function HomePage() {
       <LibraryOverviewSection />
       <FeaturedShelfSection />
       <FeaturesSection />
+      <FaqSection />
     </>
   );
 }
