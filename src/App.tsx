@@ -12,6 +12,7 @@ import { Footer } from './components/Footer';
 import { ForgotPasswordPage } from './components/ForgotPasswordPage';
 import { HeroSection } from './components/HeroSection';
 import { LibraryOverviewSection } from './components/LibraryOverviewSection';
+import { MentorshipPage } from './components/MentorshipPage';
 import { NavBar } from './components/NavBar';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { ResetPasswordPage } from './components/ResetPasswordPage';
@@ -71,6 +72,7 @@ export default function App() {
             <Route path="/media" element={<ComingSoonPage title="Media" />} />
             <Route path="/courses" element={<ComingSoonPage title="Courses" />} />
             <Route path="/about" element={<ComingSoonPage title="About" />} />
+            <Route path="/mentorship" element={<MentorshipPage />} />
             <Route path="/terms" element={<ComingSoonPage title="Terms" />} />
             <Route
               path="/privacy"

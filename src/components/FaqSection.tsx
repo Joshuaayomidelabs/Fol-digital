@@ -55,10 +55,9 @@ const FAQ_ITEMS: FaqItem[] = [
     id: 'mentorship',
     question: 'How do I ask about mentorship?',
     answer: 'Send us a mentorship request using the request form.',
-    // TODO: Replace /about with the dedicated mentorship request form page route once built.
     link: {
       label: 'Open the request form →',
-      to: '/about',
+      to: '/mentorship',
     },
   },
   {
@@ -267,7 +266,6 @@ export function FaqSection() {
                                 {item.link && (
                                   <>
                                     {' '}
-                                    {/* TODO: Replace /about with the dedicated mentorship request form page route once built. */}
                                     <Link
                                       to={item.link.to}
                                       tabIndex={isOpen ? undefined : -1}

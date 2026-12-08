@@ -23,7 +23,7 @@ export function Footer() {
           </Link>
 
           <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            {NAV_ITEMS.map((item) => (
+            {[...NAV_ITEMS, { label: 'Mentorship', to: '/mentorship' }].map((item) => (
               <Link
                 key={item.label}
                 to={item.to}
