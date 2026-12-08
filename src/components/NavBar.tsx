@@ -1,12 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { ArrowRight, Menu, X } from 'lucide-react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { ArrowRight, ChevronDown, Menu, User, X } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 import { Button } from './Button';
 import { Container } from './Container';
 
 export interface NavItem {
   label: string;
   to: string;
+  hideOnCompactSignedIn?: boolean;
 }
 
 export const NAV_ITEMS: NavItem[] = [
@@ -18,18 +20,54 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'About', to: '/about' },
 ];
 
+const SIGNED_IN_NAV_ITEMS: NavItem[] = [
+  { label: 'Dashboard', to: '/dashboard' },
+  { label: 'Home', to: '/', hideOnCompactSignedIn: true },
+  { label: 'Library', to: '/library' },
+  { label: 'Books', to: '/books' },
+  { label: 'Media', to: '/media' },
+  { label: 'Courses', to: '/courses' },
+  { label: 'About', to: '/about', hideOnCompactSignedIn: true },
+];
+
 // TODO: Swap this white transparent logo file with a dedicated dark transparent FOL logo asset once provided.
 const LOGO_SRC = '/assets/aistudio/fol-logo-transparent_fdd00e78.png';
 
 export function NavBar() {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const { user, isAdmin, loading, signOut } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const accountContainerRef = useRef<HTMLDivElement>(null);
+  const accountTriggerRef = useRef<HTMLButtonElement>(null);
+  const accountMenuRef = useRef<HTMLDivElement>(null);
+
+  const accountTriggerId = useId();
+  const accountMenuId = useId();
+
+  const activeNavItems = user ? SIGNED_IN_NAV_ITEMS : NAV_ITEMS;
+
+  const handleSignOut = async () => {
+    setSigningOut(true);
+    try {
+      await signOut();
+      setAccountMenuOpen(false);
+      setMobileMenuOpen(false);
+      navigate('/', { replace: true });
+    } finally {
+      setSigningOut(false);
+    }
+  };
 
   useEffect(() => {
     setMobileMenuOpen(false);
+    setAccountMenuOpen(false);
   }, [pathname]);
 
   useEffect(() => {
@@ -64,6 +102,96 @@ export function NavBar() {
     };
   }, [mobileMenuOpen]);
 
+  useEffect(() => {
+    if (!accountMenuOpen) return;
+
+    const handlePointerDown = (event: MouseEvent) => {
+      if (
+        accountContainerRef.current &&
+        !accountContainerRef.current.contains(event.target as Node)
+      ) {
+        setAccountMenuOpen(false);
+      }
+    };
+
+    const handleWindowKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setAccountMenuOpen(false);
+        accountTriggerRef.current?.focus();
+      }
+    };
+
+    document.addEventListener('mousedown', handlePointerDown);
+    window.addEventListener('keydown', handleWindowKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      window.removeEventListener('keydown', handleWindowKeyDown);
+    };
+  }, [accountMenuOpen]);
+
+  const focusAccountMenuItem = (target: 'first' | 'last') => {
+    requestAnimationFrame(() => {
+      const items = accountMenuRef.current?.querySelectorAll<HTMLElement>(
+        '[role="menuitem"]'
+      );
+      if (!items || items.length === 0) return;
+      const el = target === 'first' ? items[0] : items[items.length - 1];
+      el?.focus();
+    });
+  };
+
+  const handleAccountTriggerKeyDown = (
+    event: ReactKeyboardEvent<HTMLButtonElement>
+  ) => {
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      if (!accountMenuOpen) {
+        setAccountMenuOpen(true);
+      }
+      focusAccountMenuItem('first');
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (!accountMenuOpen) {
+        setAccountMenuOpen(true);
+      }
+      focusAccountMenuItem('last');
+    }
+  };
+
+  const handleAccountMenuKeyDown = (
+    event: ReactKeyboardEvent<HTMLDivElement>
+  ) => {
+    const items = Array.from(
+      accountMenuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ??
+        []
+    );
+    if (items.length === 0) return;
+
+    const currentIndex = items.indexOf(document.activeElement as HTMLElement);
+
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      const nextIndex = currentIndex >= 0 ? (currentIndex + 1) % items.length : 0;
+      items[nextIndex]?.focus();
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      const prevIndex =
+        currentIndex >= 0
+          ? (currentIndex - 1 + items.length) % items.length
+          : items.length - 1;
+      items[prevIndex]?.focus();
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      items[0]?.focus();
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      items[items.length - 1]?.focus();
+    } else if (event.key === 'Tab') {
+      setAccountMenuOpen(false);
+    }
+  };
+
   const handleCloseMenu = () => {
     setMobileMenuOpen(false);
     menuButtonRef.current?.focus();
@@ -81,7 +209,7 @@ export function NavBar() {
             isScrolled ? 'nav-inner-height-scrolled' : 'nav-inner-height'
           }`}
         >
-          {/* Zone 1: Dark FOL Logo on transparent, 52px tall on desktop, 40px on mobile, no badge */}
+          {/* Zone 1: Dark FOL Logo on transparent, 52px tall on desktop, 40px on mobile */}
           <Link
             to="/"
             aria-label="FOL Digital Library — Home"
@@ -96,19 +224,22 @@ export function NavBar() {
             />
           </Link>
 
-          {/* Zone 2: Desktop Navigation Links — ink text, active in --mint-deep with --mint underline */}
+          {/* Zone 2: Desktop Navigation Links */}
           <nav
             aria-label="Primary navigation"
-            className="hidden lg:flex items-center gap-6 xl:gap-8"
+            className="hidden lg:flex items-center gap-5 xl:gap-7"
           >
-            {NAV_ITEMS.map((item) => {
+            {activeNavItems.map((item) => {
               const isActive = pathname === item.to;
+              const visibilityClass = item.hideOnCompactSignedIn
+                ? 'hidden xl:inline-flex'
+                : 'inline-flex';
               return (
                 <Link
                   key={item.label}
                   to={item.to}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`relative inline-flex min-h-[44px] items-center whitespace-nowrap shrink-0 font-sans text-[14px] uppercase tracking-[0.12em] transition-colors duration-[var(--dur-fast)] ease-[var(--ease-out)] after:absolute after:bottom-2.5 after:left-0 after:h-[2px] after:w-full after:origin-left after:bg-[var(--mint)] after:transition-transform after:duration-[var(--dur-fast)] after:ease-[var(--ease-out)] motion-reduce:after:transition-none ${
+                  className={`relative ${visibilityClass} min-h-[44px] items-center whitespace-nowrap shrink-0 font-sans text-[14px] uppercase tracking-[0.12em] transition-colors duration-[var(--dur-fast)] ease-[var(--ease-out)] after:absolute after:bottom-2.5 after:left-0 after:h-[2px] after:w-full after:origin-left after:bg-[var(--mint)] after:transition-transform after:duration-[var(--dur-fast)] after:ease-[var(--ease-out)] motion-reduce:after:transition-none focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ink)] ${
                     isActive
                       ? 'font-bold text-[var(--mint-deep)] after:scale-x-100'
                       : 'font-semibold text-[var(--ink)] hover:text-[var(--mint-deep)] after:scale-x-0 hover:after:scale-x-100'
@@ -120,17 +251,108 @@ export function NavBar() {
             })}
           </nav>
 
-          {/* Zone 3: Login (outlined pill) & Sign Up (mint pill with ink text) / Mobile Menu trigger */}
+          {/* Zone 3: Auth actions (loading placeholder / Account dropdown / Login + Sign Up) & Mobile Menu trigger */}
           <div className="flex items-center gap-2.5 shrink-0">
             <div className="hidden lg:flex items-center gap-2.5">
-              <Button variant="secondary" size="md" to="/login">
-                <span>Login</span>
-                <ArrowRight className="h-3.5 w-3.5 stroke-[2]" aria-hidden="true" />
-              </Button>
-              <Button variant="primary" size="md" to="/signup">
-                <span>Sign Up</span>
-                <ArrowRight className="h-3.5 w-3.5 stroke-[2]" aria-hidden="true" />
-              </Button>
+              {loading ? (
+                <div aria-hidden="true" className="flex items-center gap-2.5">
+                  <span className="h-[44px] w-[112px] rounded-full bg-[var(--mint-surface)] animate-pulse motion-reduce:animate-none" />
+                </div>
+              ) : user ? (
+                <div ref={accountContainerRef} className="relative">
+                  <button
+                    ref={accountTriggerRef}
+                    id={accountTriggerId}
+                    type="button"
+                    aria-expanded={accountMenuOpen}
+                    aria-haspopup="menu"
+                    aria-controls={accountMenuId}
+                    onClick={() => setAccountMenuOpen((prev) => !prev)}
+                    onKeyDown={handleAccountTriggerKeyDown}
+                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-[var(--ink)] bg-transparent px-4 py-2 font-heading text-[13px] font-bold tracking-[0.02em] text-[var(--ink)] whitespace-nowrap shrink-0 transition-[transform,background-color] duration-[var(--dur-fast)] ease-[var(--ease-out)] hover:bg-[var(--mint-tint)] active:scale-[0.97] motion-reduce:transform-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ink)]"
+                  >
+                    <User className="h-3.5 w-3.5 stroke-[2]" aria-hidden="true" />
+                    <span>Account</span>
+                    <ChevronDown
+                      className={`h-3.5 w-3.5 stroke-[2.25] transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)] motion-reduce:transition-none ${
+                        accountMenuOpen ? 'rotate-180' : 'rotate-0'
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </button>
+
+                  {accountMenuOpen && (
+                    <div
+                      ref={accountMenuRef}
+                      id={accountMenuId}
+                      role="menu"
+                      aria-labelledby={accountTriggerId}
+                      onKeyDown={handleAccountMenuKeyDown}
+                      className="absolute right-0 top-[calc(100%+8px)] z-50 min-w-[210px] rounded-[16px] border border-[var(--border-ink)] bg-[var(--white)] p-2 shadow-[0_12px_32px_color-mix(in_srgb,var(--ink)_12%,transparent)]"
+                    >
+                      <Link
+                        role="menuitem"
+                        to="/dashboard"
+                        onClick={() => setAccountMenuOpen(false)}
+                        className={`flex min-h-[44px] w-full items-center rounded-[10px] px-3.5 py-2 font-sans text-[14px] whitespace-nowrap transition-colors duration-[var(--dur-fast)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)] ${
+                          pathname === '/dashboard'
+                            ? 'bg-[var(--mint-tint)] font-bold text-[var(--ink)]'
+                            : 'font-semibold text-[var(--ink)] hover:bg-[var(--mint-surface)]'
+                        }`}
+                      >
+                        Dashboard
+                      </Link>
+                      <Link
+                        role="menuitem"
+                        to="/account"
+                        onClick={() => setAccountMenuOpen(false)}
+                        className={`flex min-h-[44px] w-full items-center rounded-[10px] px-3.5 py-2 font-sans text-[14px] whitespace-nowrap transition-colors duration-[var(--dur-fast)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)] ${
+                          pathname === '/account'
+                            ? 'bg-[var(--mint-tint)] font-bold text-[var(--ink)]'
+                            : 'font-semibold text-[var(--ink)] hover:bg-[var(--mint-surface)]'
+                        }`}
+                      >
+                        Account settings
+                      </Link>
+                      {isAdmin && (
+                        <Link
+                          role="menuitem"
+                          to="/admin"
+                          onClick={() => setAccountMenuOpen(false)}
+                          className={`flex min-h-[44px] w-full items-center rounded-[10px] px-3.5 py-2 font-sans text-[14px] whitespace-nowrap transition-colors duration-[var(--dur-fast)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)] ${
+                            pathname === '/admin'
+                              ? 'bg-[var(--mint-tint)] font-bold text-[var(--ink)]'
+                              : 'font-semibold text-[var(--ink)] hover:bg-[var(--mint-surface)]'
+                          }`}
+                        >
+                          Admin
+                        </Link>
+                      )}
+                      <div className="my-1 border-t border-[var(--border-ink)]" />
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={handleSignOut}
+                        disabled={signingOut}
+                        className="flex min-h-[44px] w-full items-center rounded-[10px] px-3.5 py-2 text-left font-sans text-[14px] font-semibold text-[var(--ink)] whitespace-nowrap transition-colors duration-[var(--dur-fast)] hover:bg-[var(--mint-surface)] cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]"
+                      >
+                        Sign out
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <>
+                  <Button variant="secondary" size="md" to="/login">
+                    <span>Login</span>
+                    <ArrowRight className="h-3.5 w-3.5 stroke-[2]" aria-hidden="true" />
+                  </Button>
+                  <Button variant="primary" size="md" to="/signup">
+                    <span>Sign Up</span>
+                    <ArrowRight className="h-3.5 w-3.5 stroke-[2]" aria-hidden="true" />
+                  </Button>
+                </>
+              )}
             </div>
 
             <button
@@ -140,7 +362,7 @@ export function NavBar() {
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-navigation-menu"
               aria-label="Open navigation menu"
-              className="inline-flex lg:hidden min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full border border-[var(--ink)] bg-transparent px-3.5 text-[13px] font-heading font-semibold text-[var(--ink)] transition-[transform,background-color] duration-[var(--dur-fast)] ease-[var(--ease-out)] hover:bg-[var(--mint-tint)] active:scale-[0.97] motion-reduce:transform-none cursor-pointer"
+              className="inline-flex lg:hidden min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full border border-[var(--ink)] bg-transparent px-3.5 text-[13px] font-heading font-semibold text-[var(--ink)] transition-[transform,background-color] duration-[var(--dur-fast)] ease-[var(--ease-out)] hover:bg-[var(--mint-tint)] active:scale-[0.97] motion-reduce:transform-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ink)]"
             >
               <span>Menu</span>
               <Menu className="h-4 w-4 stroke-[2]" aria-hidden="true" />
@@ -164,7 +386,7 @@ export function NavBar() {
                 to="/"
                 onClick={() => setMobileMenuOpen(false)}
                 aria-label="FOL Digital Library — Home"
-                className="inline-flex min-h-[44px] shrink-0 items-center"
+                className="inline-flex min-h-[44px] shrink-0 items-center focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ink)]"
               >
                 <img
                   src={LOGO_SRC}
@@ -179,7 +401,7 @@ export function NavBar() {
                 type="button"
                 onClick={handleCloseMenu}
                 aria-label="Close navigation menu"
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-full border border-[var(--ink)] bg-transparent px-3.5 text-[13px] font-heading font-semibold text-[var(--ink)] transition-[transform,background-color] duration-[var(--dur-fast)] ease-[var(--ease-out)] hover:bg-[var(--mint-tint)] active:scale-[0.97] motion-reduce:transform-none cursor-pointer"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-full border border-[var(--ink)] bg-transparent px-3.5 text-[13px] font-heading font-semibold text-[var(--ink)] transition-[transform,background-color] duration-[var(--dur-fast)] ease-[var(--ease-out)] hover:bg-[var(--mint-tint)] active:scale-[0.97] motion-reduce:transform-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ink)]"
               >
                 <span>Close</span>
                 <X className="h-4 w-4 stroke-[2]" aria-hidden="true" />
@@ -190,7 +412,7 @@ export function NavBar() {
           <Container className="flex flex-1 flex-col justify-between overflow-y-auto py-8">
             <nav aria-label="Mobile navigation">
               <ul className="flex flex-col border-t border-[var(--border-ink)]">
-                {NAV_ITEMS.map((item) => {
+                {activeNavItems.map((item) => {
                   const isActive = pathname === item.to;
                   return (
                     <li
@@ -201,7 +423,7 @@ export function NavBar() {
                         to={item.to}
                         onClick={() => setMobileMenuOpen(false)}
                         aria-current={isActive ? 'page' : undefined}
-                        className={`flex min-h-[52px] w-full items-center justify-between px-2 py-3 font-heading text-[1.5rem] leading-tight transition-colors ${
+                        className={`flex min-h-[52px] w-full items-center justify-between px-2 py-3 font-heading text-[1.5rem] leading-tight transition-colors focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ink)] ${
                           isActive
                             ? 'font-bold text-[var(--mint-deep)] underline decoration-[var(--mint)] underline-offset-8 decoration-2'
                             : 'font-semibold text-[var(--ink)] hover:text-[var(--mint-deep)]'
@@ -216,26 +438,75 @@ export function NavBar() {
             </nav>
 
             <div className="flex flex-col gap-3 pt-8">
-              <Button
-                variant="primary"
-                size="lg"
-                to="/signup"
-                onClick={() => setMobileMenuOpen(false)}
-                className="w-full"
-              >
-                <span>Sign Up</span>
-                <ArrowRight className="h-4 w-4 stroke-[2]" aria-hidden="true" />
-              </Button>
-              <Button
-                variant="secondary"
-                size="lg"
-                to="/login"
-                onClick={() => setMobileMenuOpen(false)}
-                className="w-full"
-              >
-                <span>Login</span>
-                <ArrowRight className="h-4 w-4 stroke-[2]" aria-hidden="true" />
-              </Button>
+              {loading ? (
+                <div aria-hidden="true" className="flex flex-col gap-3">
+                  <div className="h-[48px] w-full rounded-full bg-[var(--mint-surface)] animate-pulse motion-reduce:animate-none" />
+                  <div className="h-[48px] w-full rounded-full bg-[var(--mint-surface)] animate-pulse motion-reduce:animate-none" />
+                </div>
+              ) : user ? (
+                <>
+                  <Button
+                    variant={pathname === '/dashboard' ? 'primary' : 'secondary'}
+                    size="lg"
+                    to="/dashboard"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full"
+                  >
+                    <span>Dashboard</span>
+                  </Button>
+                  <Button
+                    variant={pathname === '/account' ? 'primary' : 'secondary'}
+                    size="lg"
+                    to="/account"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full"
+                  >
+                    <span>Account settings</span>
+                  </Button>
+                  {isAdmin && (
+                    <Button
+                      variant={pathname === '/admin' ? 'primary' : 'secondary'}
+                      size="lg"
+                      to="/admin"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="w-full"
+                    >
+                      <span>Admin</span>
+                    </Button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleSignOut}
+                    disabled={signingOut}
+                    className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full px-4 font-heading text-sm font-bold text-[var(--ink)] transition-colors duration-[var(--dur-fast)] hover:text-[var(--mint-deep)] cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ink)]"
+                  >
+                    Sign out
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Button
+                    variant="primary"
+                    size="lg"
+                    to="/signup"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full"
+                  >
+                    <span>Sign Up</span>
+                    <ArrowRight className="h-4 w-4 stroke-[2]" aria-hidden="true" />
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="lg"
+                    to="/login"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full"
+                  >
+                    <span>Login</span>
+                    <ArrowRight className="h-4 w-4 stroke-[2]" aria-hidden="true" />
+                  </Button>
+                </>
+              )}
             </div>
           </Container>
         </div>
