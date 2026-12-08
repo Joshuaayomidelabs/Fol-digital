@@ -320,7 +320,7 @@ export function NavBar() {
                           to="/admin"
                           onClick={() => setAccountMenuOpen(false)}
                           className={`flex min-h-[44px] w-full items-center rounded-[10px] px-3.5 py-2 font-sans text-[14px] whitespace-nowrap transition-colors duration-[var(--dur-fast)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)] ${
-                            pathname === '/admin'
+                            pathname === '/admin' || pathname.startsWith('/admin/')
                               ? 'bg-[var(--mint-tint)] font-bold text-[var(--ink)]'
                               : 'font-semibold text-[var(--ink)] hover:bg-[var(--mint-surface)]'
                           }`}
@@ -465,7 +465,11 @@ export function NavBar() {
                   </Button>
                   {isAdmin && (
                     <Button
-                      variant={pathname === '/admin' ? 'primary' : 'secondary'}
+                      variant={
+                        pathname === '/admin' || pathname.startsWith('/admin/')
+                          ? 'primary'
+                          : 'secondary'
+                      }
                       size="lg"
                       to="/admin"
                       onClick={() => setMobileMenuOpen(false)}

@@ -13,25 +13,25 @@ const LIBRARY_ITEMS = [
   {
     title: 'Books',
     description: 'Read and study at your own pace.',
-    to: '/books',
+    to: '/library?type=book',
     icon: BookOpen,
   },
   {
     title: 'Teachings',
     description: 'Messages and study notes in one place.',
-    to: '/library',
+    to: '/library?type=teaching',
     icon: FileText,
   },
   {
     title: 'Audio',
     description: 'Listen wherever you are.',
-    to: '/media',
+    to: '/library?type=audio',
     icon: Headphones,
   },
   {
     title: 'Courses',
     description: 'Structured learning, step by step.',
-    to: '/courses',
+    to: '/library?type=course',
     icon: GraduationCap,
   },
 ];

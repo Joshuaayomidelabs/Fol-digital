@@ -12,13 +12,18 @@ import { Footer } from './components/Footer';
 import { ForgotPasswordPage } from './components/ForgotPasswordPage';
 import { HeroSection } from './components/HeroSection';
 import { LibraryOverviewSection } from './components/LibraryOverviewSection';
+import { LibraryPage } from './components/LibraryPage';
 import { MentorshipPage } from './components/MentorshipPage';
 import { NavBar } from './components/NavBar';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { ResetPasswordPage } from './components/ResetPasswordPage';
 import { SignInPage } from './components/SignInPage';
 import { SignUpPage } from './components/SignUpPage';
+import { TitleDetailPage } from './components/TitleDetailPage';
 import { WordMarqueeBand } from './components/WordMarqueeBand';
+import { AdminGuard } from './components/admin/AdminGuard';
+import { AdminPage } from './components/admin/AdminPage';
+import { AdminTitleFormPage } from './components/admin/AdminTitleFormPage';
 
 const HOME_TITLE = 'FOL Digital Library — Timeless Wisdom for the Modern Mind';
 
@@ -67,10 +72,41 @@ export default function App() {
         <div key={location.pathname} className="anim-route-fade">
           <Routes location={location}>
             <Route path="/" element={<HomePage />} />
-            <Route path="/library" element={<ComingSoonPage title="Library" />} />
-            <Route path="/books" element={<ComingSoonPage title="Books" />} />
-            <Route path="/media" element={<ComingSoonPage title="Media" />} />
-            <Route path="/courses" element={<ComingSoonPage title="Courses" />} />
+            <Route path="/library" element={<LibraryPage />} />
+            <Route path="/library/:slug" element={<TitleDetailPage />} />
+            <Route
+              path="/books"
+              element={
+                <LibraryPage
+                  fixedType="book"
+                  heading="Ebooks"
+                  subtitle="Read and study ebooks at your own pace."
+                  pageTitle="Ebooks | FOL Digital Library"
+                />
+              }
+            />
+            <Route
+              path="/media"
+              element={
+                <LibraryPage
+                  fixedType="audio"
+                  heading="Audio"
+                  subtitle="Listen wherever you are."
+                  pageTitle="Audio | FOL Digital Library"
+                />
+              }
+            />
+            <Route
+              path="/courses"
+              element={
+                <LibraryPage
+                  fixedType="course"
+                  heading="Courses"
+                  subtitle="Structured learning, step by step."
+                  pageTitle="Courses | FOL Digital Library"
+                />
+              }
+            />
             <Route path="/about" element={<ComingSoonPage title="About" />} />
             <Route path="/mentorship" element={<MentorshipPage />} />
             <Route path="/terms" element={<ComingSoonPage title="Terms" />} />
@@ -98,7 +134,30 @@ export default function App() {
                 </ProtectedRoute>
               }
             />
-            <Route path="/admin" element={<ComingSoonPage title="Admin" />} />
+            <Route
+              path="/admin"
+              element={
+                <AdminGuard>
+                  <AdminPage />
+                </AdminGuard>
+              }
+            />
+            <Route
+              path="/admin/titles/new"
+              element={
+                <AdminGuard>
+                  <AdminTitleFormPage />
+                </AdminGuard>
+              }
+            />
+            <Route
+              path="/admin/titles/:id"
+              element={
+                <AdminGuard>
+                  <AdminTitleFormPage />
+                </AdminGuard>
+              }
+            />
             {/* TEMPORARY: delete this page and its route before launch. */}
             <Route path="/debug-supabase" element={<DebugSupabasePage />} />
             <Route

@@ -1,0 +1,665 @@
+import type { AccessLevel, Category, ContentType } from './content';
+import { isSupabaseConfigured, supabase } from './supabase';
+
+export type AdminContentStatus = 'draft' | 'published' | 'archived';
+export type EditableContentStatus = 'draft' | 'published';
+
+export interface AdminContentItem {
+  id: string;
+  type: ContentType;
+  title: string;
+  slug: string;
+  author: string | null;
+  summary: string | null;
+  description: string | null;
+  category_id: string | null;
+  cover_path: string | null;
+  file_path: string | null;
+  access_level: AccessLevel;
+  allow_download: boolean;
+  status: AdminContentStatus;
+  featured: boolean;
+  published_at: string | null;
+  updated_at: string | null;
+  created_at: string | null;
+}
+
+export type MentorshipStatus = 'new' | 'in_progress' | 'closed';
+
+export interface MentorshipRequestItem {
+  id: string;
+  full_name: string;
+  email: string;
+  phone: string | null;
+  message: string;
+  status: MentorshipStatus;
+  created_at: string;
+}
+
+export type AdminErrorKind =
+  | 'not_configured'
+  | 'permission'
+  | 'unique'
+  | 'not_found'
+  | 'generic';
+
+export interface AdminResult<T> {
+  data: T;
+  errorKind: AdminErrorKind | null;
+}
+
+const ADMIN_CONTENT_COLUMNS =
+  'id, type, title, slug, author, summary, description, category_id, cover_path, file_path, access_level, allow_download, status, featured, published_at, updated_at, created_at';
+
+const CATEGORY_COLUMNS = 'id, name, slug';
+
+const MENTORSHIP_COLUMNS =
+  'id, full_name, email, phone, message, status, created_at';
+
+export const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+export function slugify(input: string): string {
+  return input
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+function sanitizeSearchTerm(raw: string): string {
+  return raw
+    .trim()
+    .replace(/[%_\\]/g, '')
+    .replace(/[(),."']/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 100);
+}
+
+export function classifySupabaseError(err: unknown): AdminErrorKind {
+  if (!err || typeof err !== 'object') return 'generic';
+  const record = err as {
+    code?: unknown;
+    status?: unknown;
+    statusCode?: unknown;
+    message?: unknown;
+  };
+
+  const code = typeof record.code === 'string' ? record.code : '';
+  const status = Number(record.statusCode ?? record.status);
+  const message =
+    typeof record.message === 'string' ? record.message.toLowerCase() : '';
+
+  if (code === '23505') {
+    return 'unique';
+  }
+
+  if (
+    code === '42501' ||
+    status === 401 ||
+    status === 403 ||
+    message.includes('permission denied') ||
+    message.includes('row-level security') ||
+    message.includes('insufficient_privilege') ||
+    message.includes('policy') ||
+    message.includes('unauthorized') ||
+    message.includes('forbidden') ||
+    message.includes('not allowed')
+  ) {
+    return 'permission';
+  }
+
+  return 'generic';
+}
+
+export function getAdminErrorMessage(
+  kind: AdminErrorKind | null,
+  options?: { uniqueMessage?: string; notFoundMessage?: string }
+): string {
+  if (kind === 'not_configured') {
+    return 'The database is not connected.';
+  }
+  if (kind === 'permission') {
+    return "You don't have permission to do that.";
+  }
+  if (kind === 'unique') {
+    return options?.uniqueMessage ?? 'That value already exists.';
+  }
+  if (kind === 'not_found') {
+    return options?.notFoundMessage ?? 'This item could not be found.';
+  }
+  return 'Something went wrong. Please try again.';
+}
+
+export function formatAdminDate(value: string | null | undefined): string {
+  if (!value) return '—';
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return '—';
+  return new Intl.DateTimeFormat('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  }).format(parsed);
+}
+
+export function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+export const MAX_COVER_BYTES = 5 * 1024 * 1024;
+const ALLOWED_COVER_TYPES: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+};
+const ALLOWED_COVER_EXTS = new Set(['jpg', 'jpeg', 'png', 'webp']);
+
+export function validateCoverFile(file: File): {
+  valid: boolean;
+  ext: string | null;
+  error: string | null;
+} {
+  const nameParts = file.name.toLowerCase().split('.');
+  const rawExt = nameParts.length > 1 ? nameParts[nameParts.length - 1] : '';
+  const mimeExt = ALLOWED_COVER_TYPES[file.type];
+
+  if (!mimeExt || !ALLOWED_COVER_EXTS.has(rawExt)) {
+    return {
+      valid: false,
+      ext: null,
+      error: 'Please choose a JPG, PNG or WebP image.',
+    };
+  }
+
+  if (file.size <= 0 || file.size > MAX_COVER_BYTES) {
+    return {
+      valid: false,
+      ext: null,
+      error: 'Cover image must be 5 MB or smaller.',
+    };
+  }
+
+  return { valid: true, ext: mimeExt, error: null };
+}
+
+const ALLOWED_CONTENT_EXTS = new Set([
+  'pdf',
+  'epub',
+  'mp3',
+  'm4a',
+  'wav',
+  'zip',
+]);
+
+const DISALLOWED_CONTENT_MIME_PREFIXES = ['text/html', 'image/', 'video/'];
+
+export function validateContentFile(file: File): {
+  valid: boolean;
+  ext: string | null;
+  error: string | null;
+} {
+  const nameParts = file.name.toLowerCase().split('.');
+  const rawExt = nameParts.length > 1 ? nameParts[nameParts.length - 1] : '';
+
+  if (!ALLOWED_CONTENT_EXTS.has(rawExt)) {
+    return {
+      valid: false,
+      ext: null,
+      error: 'Please choose a PDF, EPUB, MP3, M4A, WAV or ZIP file.',
+    };
+  }
+
+  const mimeLower = file.type.toLowerCase();
+  if (
+    mimeLower &&
+    DISALLOWED_CONTENT_MIME_PREFIXES.some((prefix) =>
+      mimeLower.startsWith(prefix)
+    )
+  ) {
+    return {
+      valid: false,
+      ext: null,
+      error: 'Please choose a valid PDF, EPUB, MP3, M4A, WAV or ZIP file.',
+    };
+  }
+
+  if (file.size <= 0) {
+    return {
+      valid: false,
+      ext: null,
+      error: 'The selected file is empty.',
+    };
+  }
+
+  return { valid: true, ext: rawExt, error: null };
+}
+
+export async function fetchAdminTitles(options: {
+  search?: string;
+  status?: '' | AdminContentStatus;
+  type?: '' | ContentType;
+  limit: number;
+  offset: number;
+}): Promise<AdminResult<AdminContentItem[]>> {
+  if (!supabase || !isSupabaseConfigured) {
+    return { data: [], errorKind: 'not_configured' };
+  }
+
+  try {
+    let query = supabase.from('content_items').select(ADMIN_CONTENT_COLUMNS);
+
+    if (options.status) {
+      query = query.eq('status', options.status);
+    }
+
+    if (options.type) {
+      query = query.eq('type', options.type);
+    }
+
+    if (options.search && options.search.trim()) {
+      const clean = sanitizeSearchTerm(options.search);
+      if (clean) {
+        query = query.ilike('title', `%${clean}%`);
+      }
+    }
+
+    query = query
+      .order('updated_at', { ascending: false, nullsFirst: false })
+      .order('created_at', { ascending: false, nullsFirst: false })
+      .range(options.offset, options.offset + options.limit - 1);
+
+    const { data, error } = await query;
+
+    if (error) {
+      return { data: [], errorKind: classifySupabaseError(error) };
+    }
+
+    return {
+      data: (data ?? []) as AdminContentItem[],
+      errorKind: null,
+    };
+  } catch {
+    return { data: [], errorKind: 'generic' };
+  }
+}
+
+export async function fetchAdminTitleById(
+  id: string
+): Promise<AdminResult<AdminContentItem | null>> {
+  if (!supabase || !isSupabaseConfigured) {
+    return { data: null, errorKind: 'not_configured' };
+  }
+
+  const cleanId = id.trim();
+  if (!cleanId) {
+    return { data: null, errorKind: 'not_found' };
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from('content_items')
+      .select(ADMIN_CONTENT_COLUMNS)
+      .eq('id', cleanId)
+      .maybeSingle();
+
+    if (error) {
+      return { data: null, errorKind: classifySupabaseError(error) };
+    }
+
+    if (!data) {
+      return { data: null, errorKind: 'not_found' };
+    }
+
+    return { data: data as AdminContentItem, errorKind: null };
+  } catch {
+    return { data: null, errorKind: 'generic' };
+  }
+}
+
+export async function updateAdminTitleStatus(
+  id: string,
+  nextStatus: AdminContentStatus
+): Promise<AdminResult<AdminContentItem | null>> {
+  if (!supabase || !isSupabaseConfigured) {
+    return { data: null, errorKind: 'not_configured' };
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from('content_items')
+      .update({ status: nextStatus })
+      .eq('id', id)
+      .select(ADMIN_CONTENT_COLUMNS)
+      .maybeSingle();
+
+    if (error) {
+      return { data: null, errorKind: classifySupabaseError(error) };
+    }
+
+    if (!data) {
+      return { data: null, errorKind: 'permission' };
+    }
+
+    return { data: data as AdminContentItem, errorKind: null };
+  } catch {
+    return { data: null, errorKind: 'generic' };
+  }
+}
+
+export async function deleteAdminTitleRow(
+  id: string
+): Promise<AdminResult<boolean>> {
+  if (!supabase || !isSupabaseConfigured) {
+    return { data: false, errorKind: 'not_configured' };
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from('content_items')
+      .delete()
+      .eq('id', id)
+      .select('id')
+      .maybeSingle();
+
+    if (error) {
+      return { data: false, errorKind: classifySupabaseError(error) };
+    }
+
+    if (!data) {
+      return { data: false, errorKind: 'permission' };
+    }
+
+    return { data: true, errorKind: null };
+  } catch {
+    return { data: false, errorKind: 'generic' };
+  }
+}
+
+export async function removeStorageObject(
+  bucket: 'covers' | 'content-files',
+  path: string | null | undefined
+): Promise<boolean> {
+  if (!supabase || !path || !path.trim()) return true;
+  try {
+    const { error } = await supabase.storage
+      .from(bucket)
+      .remove([path.trim()]);
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
+export async function uploadStorageObject(
+  bucket: 'covers' | 'content-files',
+  path: string,
+  file: File
+): Promise<{ path: string | null; errorKind: AdminErrorKind | null }> {
+  if (!supabase || !isSupabaseConfigured) {
+    return { path: null, errorKind: 'not_configured' };
+  }
+
+  try {
+    const { data, error } = await supabase.storage
+      .from(bucket)
+      .upload(path, file, {
+        cacheControl: bucket === 'covers' ? '3600' : '0',
+        upsert: false,
+      });
+
+    if (error || !data?.path) {
+      return { path: null, errorKind: classifySupabaseError(error) };
+    }
+
+    return { path: data.path, errorKind: null };
+  } catch {
+    return { path: null, errorKind: 'generic' };
+  }
+}
+
+export interface SaveTitlePayload {
+  id: string;
+  type: ContentType;
+  title: string;
+  slug: string;
+  author: string | null;
+  summary: string | null;
+  description: string | null;
+  category_id: string | null;
+  cover_path: string | null;
+  file_path: string | null;
+  access_level: AccessLevel;
+  allow_download: boolean;
+  featured: boolean;
+  status: AdminContentStatus;
+}
+
+export async function insertAdminTitle(
+  payload: SaveTitlePayload & { created_by: string }
+): Promise<AdminResult<AdminContentItem | null>> {
+  if (!supabase || !isSupabaseConfigured) {
+    return { data: null, errorKind: 'not_configured' };
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from('content_items')
+      .insert(payload)
+      .select(ADMIN_CONTENT_COLUMNS)
+      .maybeSingle();
+
+    if (error) {
+      return { data: null, errorKind: classifySupabaseError(error) };
+    }
+
+    if (!data) {
+      return { data: null, errorKind: 'permission' };
+    }
+
+    return { data: data as AdminContentItem, errorKind: null };
+  } catch {
+    return { data: null, errorKind: 'generic' };
+  }
+}
+
+export async function updateAdminTitle(
+  id: string,
+  payload: Omit<SaveTitlePayload, 'id'>
+): Promise<AdminResult<AdminContentItem | null>> {
+  if (!supabase || !isSupabaseConfigured) {
+    return { data: null, errorKind: 'not_configured' };
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from('content_items')
+      .update(payload)
+      .eq('id', id)
+      .select(ADMIN_CONTENT_COLUMNS)
+      .maybeSingle();
+
+    if (error) {
+      return { data: null, errorKind: classifySupabaseError(error) };
+    }
+
+    if (!data) {
+      return { data: null, errorKind: 'permission' };
+    }
+
+    return { data: data as AdminContentItem, errorKind: null };
+  } catch {
+    return { data: null, errorKind: 'generic' };
+  }
+}
+
+export async function fetchAdminCategories(): Promise<AdminResult<Category[]>> {
+  if (!supabase || !isSupabaseConfigured) {
+    return { data: [], errorKind: 'not_configured' };
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from('categories')
+      .select(CATEGORY_COLUMNS)
+      .order('name', { ascending: true });
+
+    if (error) {
+      return { data: [], errorKind: classifySupabaseError(error) };
+    }
+
+    return { data: (data ?? []) as Category[], errorKind: null };
+  } catch {
+    return { data: [], errorKind: 'generic' };
+  }
+}
+
+export async function createAdminCategory(
+  name: string,
+  slug: string
+): Promise<AdminResult<Category | null>> {
+  if (!supabase || !isSupabaseConfigured) {
+    return { data: null, errorKind: 'not_configured' };
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from('categories')
+      .insert({ name, slug })
+      .select(CATEGORY_COLUMNS)
+      .maybeSingle();
+
+    if (error) {
+      return { data: null, errorKind: classifySupabaseError(error) };
+    }
+
+    if (!data) {
+      return { data: null, errorKind: 'permission' };
+    }
+
+    return { data: data as Category, errorKind: null };
+  } catch {
+    return { data: null, errorKind: 'generic' };
+  }
+}
+
+export async function updateAdminCategory(
+  id: string,
+  name: string,
+  slug: string
+): Promise<AdminResult<Category | null>> {
+  if (!supabase || !isSupabaseConfigured) {
+    return { data: null, errorKind: 'not_configured' };
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from('categories')
+      .update({ name, slug })
+      .eq('id', id)
+      .select(CATEGORY_COLUMNS)
+      .maybeSingle();
+
+    if (error) {
+      return { data: null, errorKind: classifySupabaseError(error) };
+    }
+
+    if (!data) {
+      return { data: null, errorKind: 'permission' };
+    }
+
+    return { data: data as Category, errorKind: null };
+  } catch {
+    return { data: null, errorKind: 'generic' };
+  }
+}
+
+export async function deleteAdminCategory(
+  id: string
+): Promise<AdminResult<boolean>> {
+  if (!supabase || !isSupabaseConfigured) {
+    return { data: false, errorKind: 'not_configured' };
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from('categories')
+      .delete()
+      .eq('id', id)
+      .select('id')
+      .maybeSingle();
+
+    if (error) {
+      return { data: false, errorKind: classifySupabaseError(error) };
+    }
+
+    if (!data) {
+      return { data: false, errorKind: 'permission' };
+    }
+
+    return { data: true, errorKind: null };
+  } catch {
+    return { data: false, errorKind: 'generic' };
+  }
+}
+
+export async function fetchMentorshipRequests(options: {
+  limit: number;
+  offset: number;
+}): Promise<AdminResult<MentorshipRequestItem[]>> {
+  if (!supabase || !isSupabaseConfigured) {
+    return { data: [], errorKind: 'not_configured' };
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from('mentorship_requests')
+      .select(MENTORSHIP_COLUMNS)
+      .order('created_at', { ascending: false })
+      .range(options.offset, options.offset + options.limit - 1);
+
+    if (error) {
+      return { data: [], errorKind: classifySupabaseError(error) };
+    }
+
+    return {
+      data: (data ?? []) as MentorshipRequestItem[],
+      errorKind: null,
+    };
+  } catch {
+    return { data: [], errorKind: 'generic' };
+  }
+}
+
+export async function updateMentorshipRequestStatus(
+  id: string,
+  status: MentorshipStatus
+): Promise<AdminResult<MentorshipRequestItem | null>> {
+  if (!supabase || !isSupabaseConfigured) {
+    return { data: null, errorKind: 'not_configured' };
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from('mentorship_requests')
+      .update({ status })
+      .eq('id', id)
+      .select(MENTORSHIP_COLUMNS)
+      .maybeSingle();
+
+    if (error) {
+      return { data: null, errorKind: classifySupabaseError(error) };
+    }
+
+    if (!data) {
+      return { data: null, errorKind: 'permission' };
+    }
+
+    return { data: data as MentorshipRequestItem, errorKind: null };
+  } catch {
+    return { data: null, errorKind: 'generic' };
+  }
+}

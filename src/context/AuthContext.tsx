@@ -38,6 +38,7 @@ interface AuthContextValue {
   role: UserRole;
   isAdmin: boolean;
   loading: boolean;
+  roleLoading: boolean;
   isConfigured: boolean;
   isRecoverySession: boolean;
   signUp: (
@@ -65,14 +66,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [role, setRole] = useState<UserRole>('member');
   const [loading, setLoading] = useState<boolean>(isSupabaseConfigured);
+  const [roleLoading, setRoleLoading] = useState<boolean>(isSupabaseConfigured);
   const [isRecoverySession, setIsRecoverySession] = useState<boolean>(false);
 
   const loadProfileAndRole = useCallback(async (activeUser: User | null) => {
     if (!activeUser || !supabase) {
       setProfile(null);
       setRole('member');
+      setRoleLoading(false);
       return;
     }
+
+    setRoleLoading(true);
 
     const fallbackName = getMetadataFullName(activeUser);
 
@@ -123,11 +128,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     setProfile(resolvedProfile);
     setRole(resolvedRole);
+    setRoleLoading(false);
   }, []);
 
   useEffect(() => {
     if (!supabase) {
       setLoading(false);
+      setRoleLoading(false);
       return;
     }
 
@@ -145,6 +152,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } finally {
         if (mounted) {
           setLoading(false);
+          setRoleLoading(false);
         }
       }
     }
@@ -158,6 +166,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       setSession(nextSession);
       setUser(nextSession?.user ?? null);
+      if (nextSession?.user) {
+        setRoleLoading(true);
+      }
 
       if (event === 'PASSWORD_RECOVERY') {
         setIsRecoverySession(true);
@@ -168,6 +179,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       void loadProfileAndRole(nextSession?.user ?? null).finally(() => {
         if (mounted) {
           setLoading(false);
+          setRoleLoading(false);
         }
       });
     });
@@ -249,6 +261,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setIsRecoverySession(false);
       setProfile(null);
       setRole('member');
+      setRoleLoading(false);
       setSession(null);
       setUser(null);
     }
@@ -319,6 +332,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       role,
       isAdmin: role === 'admin',
       loading,
+      roleLoading,
       isConfigured: isSupabaseConfigured,
       isRecoverySession,
       signUp,
@@ -334,6 +348,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       profile,
       role,
       loading,
+      roleLoading,
       isRecoverySession,
       signUp,
       signIn,

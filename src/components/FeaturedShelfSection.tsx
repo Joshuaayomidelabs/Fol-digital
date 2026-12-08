@@ -1,41 +1,88 @@
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { useInViewOnce } from '../hooks/useInViewOnce';
+import { fetchPublished, type ContentItem } from '../lib/content';
 import { Button } from './Button';
 import { Container } from './Container';
+import { ContentCard } from './ContentCard';
 
-const SHELF_ITEMS = [
-  { id: '01', category: 'Books', to: '/books' },
-  { id: '02', category: 'Teachings', to: '/library' },
-  { id: '03', category: 'Books', to: '/books' },
-  { id: '04', category: 'Courses', to: '/courses' },
-];
-
-const COVER_VARIANTS = [
-  {
-    cover: 'bg-[var(--mint)] text-[var(--ink)]',
-    spine:
-      'bg-[color-mix(in_srgb,var(--ink)_10%,transparent)] border-r border-[color-mix(in_srgb,var(--ink)_18%,transparent)]',
-  },
-  {
-    cover: 'bg-[var(--mint-tint)] text-[var(--ink)]',
-    spine:
-      'bg-[color-mix(in_srgb,var(--ink)_7%,transparent)] border-r border-[color-mix(in_srgb,var(--ink)_15%,transparent)]',
-  },
-  {
-    cover: 'bg-[var(--white)] text-[var(--ink)]',
-    spine:
-      'bg-[color-mix(in_srgb,var(--ink)_6%,transparent)] border-r border-[color-mix(in_srgb,var(--ink)_14%,transparent)]',
-  },
-  {
-    cover: 'bg-[var(--mint-deep)] text-[var(--white)]',
-    spine:
-      'bg-[color-mix(in_srgb,var(--ink)_18%,transparent)] border-r border-[color-mix(in_srgb,var(--white)_22%,transparent)]',
-  },
-];
+function ShelfSkeletonRow() {
+  return (
+    <div
+      aria-busy="true"
+      aria-label="Loading featured titles"
+      className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"
+    >
+      {[0, 1, 2, 3].map((slot) => (
+        <div
+          key={slot}
+          className="flex flex-col rounded-[20px] border border-[color-mix(in_srgb,var(--white)_12%,transparent)] bg-[color-mix(in_srgb,var(--white)_6%,transparent)] p-5"
+        >
+          <div className="aspect-[2/3] w-full rounded-[14px] bg-[color-mix(in_srgb,var(--white)_10%,transparent)] animate-pulse motion-reduce:animate-none" />
+          <div className="mt-4 h-5 w-4/5 rounded bg-[color-mix(in_srgb,var(--white)_14%,transparent)] animate-pulse motion-reduce:animate-none" />
+          <div className="mt-2 h-4 w-1/2 rounded bg-[color-mix(in_srgb,var(--white)_10%,transparent)] animate-pulse motion-reduce:animate-none" />
+          <div className="mt-4 flex items-center justify-between border-t border-[color-mix(in_srgb,var(--white)_12%,transparent)] pt-3">
+            <div className="h-4 w-20 rounded bg-[color-mix(in_srgb,var(--white)_12%,transparent)] animate-pulse motion-reduce:animate-none" />
+            <div className="h-4 w-4 rounded bg-[color-mix(in_srgb,var(--white)_12%,transparent)] animate-pulse motion-reduce:animate-none" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export function FeaturedShelfSection() {
   const [sectionRef, isVisible] = useInViewOnce<HTMLElement>(0.15);
+  const [items, setItems] = useState<ContentItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadShelf() {
+      setLoading(true);
+      setLoadError(false);
+
+      const featuredResult = await fetchPublished({
+        featured: true,
+        limit: 8,
+      });
+
+      if (cancelled) return;
+
+      if (featuredResult.error) {
+        setLoadError(true);
+        setItems([]);
+        setLoading(false);
+        return;
+      }
+
+      if (featuredResult.data.length > 0) {
+        setItems(featuredResult.data);
+        setLoading(false);
+        return;
+      }
+
+      const recentResult = await fetchPublished({ limit: 8 });
+
+      if (cancelled) return;
+
+      if (recentResult.error) {
+        setLoadError(true);
+        setItems([]);
+      } else {
+        setItems(recentResult.data);
+      }
+      setLoading(false);
+    }
+
+    void loadShelf();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   return (
     <section
@@ -65,66 +112,50 @@ export function FeaturedShelfSection() {
           <Button
             variant="secondaryOnInk"
             size="lg"
-            to="/books"
+            to="/library"
             className="self-start sm:self-auto focus-visible:outline-[var(--mint)]"
           >
-            <span>View all books</span>
+            <span>View all titles</span>
             <ArrowRight className="h-4 w-4 stroke-[2]" aria-hidden="true" />
           </Button>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {SHELF_ITEMS.map(({ id, category, to }, index) => {
-            const variant = COVER_VARIANTS[index % COVER_VARIANTS.length];
-            return (
+        {loading ? (
+          <ShelfSkeletonRow />
+        ) : loadError ? (
+          <div
+            role="status"
+            className="mt-12 rounded-[20px] border border-[color-mix(in_srgb,var(--white)_12%,transparent)] bg-[color-mix(in_srgb,var(--white)_6%,transparent)] p-8 text-center"
+          >
+            <p className="font-sans text-[16px] text-[color-mix(in_srgb,var(--white)_80%,transparent)]">
+              Unable to load titles right now.
+            </p>
+          </div>
+        ) : items.length === 0 ? (
+          <div className="mt-12 rounded-[20px] border border-[color-mix(in_srgb,var(--white)_12%,transparent)] bg-[color-mix(in_srgb,var(--white)_6%,transparent)] p-8 sm:p-10 text-center">
+            <p className="font-heading text-[18px] sm:text-[20px] font-bold text-[var(--white)]">
+              New titles are coming soon.
+            </p>
+          </div>
+        ) : (
+          <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {items.map((item, index) => (
               <div
-                key={id}
+                key={item.id}
                 className={`reveal-fade-up-28 ${
                   isVisible
                     ? 'opacity-100 translate-y-0'
                     : 'opacity-0 translate-y-7'
                 }`}
                 style={{
-                  transitionDelay: isVisible ? `${(index + 1) * 80}ms` : '0ms',
+                  transitionDelay: isVisible ? `${(index + 1) * 60}ms` : '0ms',
                 }}
               >
-                <Link
-                  to={to}
-                  className="group block h-full rounded-[20px] border border-[color-mix(in_srgb,var(--white)_12%,transparent)] bg-[color-mix(in_srgb,var(--white)_6%,transparent)] p-5 transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)] hover:-translate-y-1.5 hover:rotate-2 active:scale-[0.98] motion-reduce:transform-none motion-reduce:hover:translate-y-0 motion-reduce:hover:rotate-0 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--mint)]"
-                >
-                  <div
-                    className={`relative aspect-[3/4] w-full overflow-hidden rounded-[14px] ${variant.cover} flex items-center justify-center pl-6 pr-4 py-4 text-center shadow-[0_6px_18px_color-mix(in_srgb,var(--ink)_40%,transparent)] transition-shadow duration-[var(--dur-fast)] ease-[var(--ease-out)] group-hover:shadow-[0_18px_36px_color-mix(in_srgb,var(--mint)_24%,transparent)] motion-reduce:transition-none`}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={`absolute inset-y-0 left-0 w-[10px] ${variant.spine}`}
-                    />
-                    <span className="font-heading text-sm font-bold">
-                      Cover coming soon
-                    </span>
-                  </div>
-
-                  <h3 className="mt-4 font-heading text-[17px] font-bold leading-snug text-[var(--white)]">
-                    Book title
-                  </h3>
-                  <p className="mt-1 font-sans text-[14px] leading-snug text-[color-mix(in_srgb,var(--white)_75%,transparent)]">
-                    Author name
-                  </p>
-
-                  <div className="mt-3 flex items-center justify-between gap-2 border-t border-[color-mix(in_srgb,var(--white)_12%,transparent)] pt-3">
-                    <span className="font-sans text-[12px] font-bold uppercase tracking-[0.12em] text-[color-mix(in_srgb,var(--white)_80%,transparent)]">
-                      {category}
-                    </span>
-                    <ArrowRight
-                      className="h-4 w-4 stroke-[2] text-[var(--mint)] transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)] group-hover:translate-x-1 motion-reduce:transform-none"
-                      aria-hidden="true"
-                    />
-                  </div>
-                </Link>
+                <ContentCard item={item} surface="ink" />
               </div>
-            );
-          })}
-        </div>
+            ))}
+          </div>
+        )}
       </Container>
     </section>
   );
