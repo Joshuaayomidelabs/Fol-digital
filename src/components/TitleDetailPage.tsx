@@ -346,6 +346,7 @@ export function TitleDetailPage() {
 
   const publicCover = coverUrl(item.cover_path);
   const showCoverImage = Boolean(publicCover) && !imageError;
+  const hasFile = Boolean(item.file_path && item.file_path.trim());
   const accessBadge = getAccessBadgeStyle(item.access_level);
   const typeLabel = getTypeLabel(item.type);
   const isPaidOrMembers =
@@ -379,15 +380,17 @@ export function TitleDetailPage() {
         <div className="anim-rise-24 mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start lg:gap-12 xl:gap-14">
           {/* Left Column: 2:3 Cover */}
           <div className="lg:col-span-4">
-            <div className="mx-auto max-w-[340px] lg:mx-0 aspect-[2/3] w-full overflow-hidden rounded-[20px] border border-[var(--border-ink)] bg-[var(--white)] shadow-[0_14px_36px_color-mix(in_srgb,var(--ink)_12%,transparent)]">
+            <div className="mx-auto max-w-[340px] lg:mx-0 aspect-[2/3] w-full overflow-hidden rounded-[20px] border border-[var(--border-ink)] bg-[var(--mint-tint)] shadow-[0_14px_36px_color-mix(in_srgb,var(--ink)_12%,transparent)]">
               {showCoverImage && publicCover ? (
-                <img
-                  src={publicCover}
-                  alt={item.title}
-                  referrerPolicy="no-referrer"
-                  onError={() => setImageError(true)}
-                  className="h-full w-full object-cover"
-                />
+                <div className="flex h-full w-full items-center justify-center p-3">
+                  <img
+                    src={publicCover}
+                    alt={item.title}
+                    referrerPolicy="no-referrer"
+                    onError={() => setImageError(true)}
+                    className="h-full w-full object-contain drop-shadow-[0_12px_24px_rgba(14,13,28,0.18)]"
+                  />
+                </div>
               ) : (
                 <div className="relative flex h-full w-full flex-col items-center justify-center gap-4 bg-[var(--mint-tint)] pl-7 pr-5 py-6 text-center text-[var(--ink)]">
                   <span
@@ -417,11 +420,13 @@ export function TitleDetailPage() {
                 </span>
               )}
 
-              <span
-                className={`inline-flex items-center rounded-full px-3 py-1 font-sans text-[12px] font-bold uppercase tracking-[0.08em] ${accessBadge.classes}`}
-              >
-                {accessBadge.label}
-              </span>
+              {hasFile && (
+                <span
+                  className={`inline-flex items-center rounded-full px-3 py-1 font-sans text-[12px] font-bold uppercase tracking-[0.08em] ${accessBadge.classes}`}
+                >
+                  {accessBadge.label}
+                </span>
+              )}
             </div>
 
             <h1

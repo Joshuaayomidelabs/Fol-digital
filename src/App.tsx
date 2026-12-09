@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import { AccountPage } from './components/AccountPage';
+import { AboutPage } from './components/AboutPage';
 import { ComingSoonPage } from './components/ComingSoonPage';
 import { DashboardPage, DashboardSkeleton } from './components/DashboardPage';
 // TEMPORARY: delete this page and its route before launch.
@@ -13,6 +14,7 @@ import { ForgotPasswordPage } from './components/ForgotPasswordPage';
 import { HeroSection } from './components/HeroSection';
 import { LibraryOverviewSection } from './components/LibraryOverviewSection';
 import { LibraryPage } from './components/LibraryPage';
+import { MeetTheGuideSection } from './components/MeetTheGuideSection';
 import { MentorshipPage } from './components/MentorshipPage';
 import { NavBar } from './components/NavBar';
 import { ProtectedRoute } from './components/ProtectedRoute';
@@ -54,6 +56,7 @@ function HomePage() {
       <WordMarqueeBand />
       <LibraryOverviewSection />
       <FeaturedShelfSection />
+      <MeetTheGuideSection />
       <FeaturesSection />
       <FaqSection />
     </>
@@ -107,7 +110,7 @@ export default function App() {
                 />
               }
             />
-            <Route path="/about" element={<ComingSoonPage title="About" />} />
+            <Route path="/about" element={<AboutPage />} />
             <Route path="/mentorship" element={<MentorshipPage />} />
             <Route path="/terms" element={<ComingSoonPage title="Terms" />} />
             <Route

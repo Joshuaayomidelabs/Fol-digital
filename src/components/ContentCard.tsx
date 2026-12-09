@@ -63,6 +63,7 @@ export function ContentCard({ item, surface = 'ink' }: ContentCardProps) {
 
   const accessBadge = getAccessBadgeStyle(item.access_level, surface);
   const typeLabel = getTypeLabel(item.type);
+  const hasFile = Boolean(item.file_path && item.file_path.trim());
 
   const isInkSurface = surface === 'ink';
 
@@ -76,21 +77,23 @@ export function ContentCard({ item, surface = 'ink' }: ContentCardProps) {
       }`}
     >
       <div
-        className={`relative aspect-[2/3] w-full overflow-hidden rounded-[14px] ${
+        className={`relative aspect-[2/3] w-full overflow-hidden rounded-[14px] bg-[var(--mint-tint)] ${
           isInkSurface
             ? 'shadow-[0_6px_18px_color-mix(in_srgb,var(--ink)_40%,transparent)] group-hover:shadow-[0_18px_36px_color-mix(in_srgb,var(--mint)_24%,transparent)]'
             : 'shadow-[0_6px_18px_color-mix(in_srgb,var(--ink)_10%,transparent)]'
         } transition-shadow duration-[var(--dur-fast)] ease-[var(--ease-out)] motion-reduce:transition-none`}
       >
         {showImage && publicCover ? (
-          <img
-            src={publicCover}
-            alt={item.title}
-            loading="lazy"
-            referrerPolicy="no-referrer"
-            onError={() => setImageError(true)}
-            className="h-full w-full object-cover"
-          />
+          <div className="flex h-full w-full items-center justify-center p-3">
+            <img
+              src={publicCover}
+              alt={item.title}
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              onError={() => setImageError(true)}
+              className="h-full w-full object-contain drop-shadow-[0_12px_24px_rgba(14,13,28,0.18)]"
+            />
+          </div>
         ) : (
           <div className="relative flex h-full w-full flex-col items-center justify-center gap-3 bg-[var(--mint-tint)] pl-6 pr-4 py-4 text-center text-[var(--ink)]">
             <span
@@ -144,11 +147,13 @@ export function ContentCard({ item, surface = 'ink' }: ContentCardProps) {
           >
             {typeLabel}
           </span>
-          <span
-            className={`inline-flex items-center rounded-full px-2.5 py-0.5 font-sans text-[11px] font-bold uppercase tracking-[0.08em] whitespace-nowrap ${accessBadge.classes}`}
-          >
-            {accessBadge.label}
-          </span>
+          {hasFile && (
+            <span
+              className={`inline-flex items-center rounded-full px-2.5 py-0.5 font-sans text-[11px] font-bold uppercase tracking-[0.08em] whitespace-nowrap ${accessBadge.classes}`}
+            >
+              {accessBadge.label}
+            </span>
+          )}
         </div>
 
         <ArrowRight
