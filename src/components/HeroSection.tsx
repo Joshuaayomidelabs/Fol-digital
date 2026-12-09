@@ -1,337 +1,398 @@
-import { useState } from 'react';
+import { ArrowRight, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import {
-  ArrowRight,
-  BookOpen,
-  FileText,
-  GraduationCap,
-  Headphones,
-  Play,
-} from 'lucide-react';
+import heroBookBeNotConformed from '../assets/hero/hero-book-be-not-conformed.webp';
+import heroBookLeadershipWithPurpose from '../assets/hero/hero-book-leadership-with-purpose.webp';
+import heroBookWordOfFaith from '../assets/hero/hero-book-word-of-faith.webp';
+import heroGuideImg from '../assets/hero/hero-guide.webp';
+import heroNotebookImg from '../assets/hero/hero-notebook.webp';
+import heroReaderImg from '../assets/hero/hero-reader.webp';
+import { Button } from './Button';
 import { Container } from './Container';
 
-const BASE_WORDS = ['Timeless', 'Wisdom', 'for', 'the'];
-
-const PHONE_CATEGORIES = [
-  { label: 'Books', icon: BookOpen },
-  { label: 'Teachings', icon: FileText },
-  { label: 'Audio', icon: Headphones },
-  { label: 'Courses', icon: GraduationCap },
+const HERO_BOOKS = [
+  {
+    src: heroBookBeNotConformed,
+    alt: 'Be Not Conformed book cover',
+    width: 225,
+    height: 360,
+    wrapperClass:
+      '-translate-x-[35%] translate-y-[4%] -rotate-[8deg] w-[44%] z-0',
+  },
+  {
+    src: heroBookLeadershipWithPurpose,
+    alt: 'Leadership with Purpose book cover',
+    width: 240,
+    height: 360,
+    wrapperClass: 'translate-x-0 -translate-y-[1%] rotate-0 w-[48%] z-10',
+  },
+  {
+    src: heroBookWordOfFaith,
+    alt: 'Word of Faith book cover',
+    width: 217,
+    height: 360,
+    wrapperClass:
+      'translate-x-[35%] translate-y-[5%] rotate-[8deg] w-[43%] z-[5]',
+  },
 ];
 
-const COVER_SLOTS = ['01', '02', '03'];
-
 export function HeroSection() {
-  const [mouseOffset, setMouseOffset] = useState({ x: 0, y: 0 });
-
-  const handleMouseMove = (event: React.MouseEvent<HTMLElement>) => {
-    if (
-      typeof window === 'undefined' ||
-      window.innerWidth < 1024 ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-      !window.matchMedia('(pointer: fine)').matches
-    ) {
-      return;
-    }
-
-    const rect = event.currentTarget.getBoundingClientRect();
-    const nx = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
-    const ny = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
-
-    setMouseOffset({
-      x: Math.max(-10, Math.min(10, nx * 10)),
-      y: Math.max(-10, Math.min(10, ny * 10)),
-    });
-  };
-
-  const handleMouseLeave = () => {
-    setMouseOffset({ x: 0, y: 0 });
-  };
-
   return (
     <section
       aria-labelledby="hero-headline"
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      className="relative flex min-h-[calc(100vh-var(--nav-height))] items-center overflow-hidden bg-[var(--white)] text-[var(--ink)]"
+      className="relative overflow-x-hidden bg-[var(--page)] text-[var(--ink)] md:flex md:min-h-[calc(100svh-72px)] md:items-center"
     >
-      {/* Decorative soft circles in --mint-tint and 20% --mint cropped at edges */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden"
-      >
-        <div className="anim-drift-a absolute -right-24 -top-16 h-[320px] w-[320px] sm:h-[420px] sm:w-[420px] rounded-full bg-[var(--mint-tint)]" />
-        <div className="anim-drift-b absolute -right-12 -bottom-24 h-[280px] w-[280px] sm:h-[360px] sm:w-[360px] rounded-full bg-[color-mix(in_srgb,var(--mint)_20%,transparent)]" />
-        <div className="anim-drift-c hidden sm:block absolute -left-36 -bottom-28 h-[160px] w-[160px] rounded-full bg-[var(--mint-tint)]" />
-      </div>
-
-      <Container className="relative z-10 py-10 sm:py-12 lg:py-8">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center lg:gap-8">
-          {/* Left Column: Staggered Rising Headline & Two Side-by-Side Action Cards */}
-          <div className="min-w-0 lg:col-span-7">
-            <p className="anim-rise-24 inline-flex items-center font-sans text-[13px] font-bold uppercase tracking-[0.16em] text-[var(--ink)]">
-              FOL DIGITAL LIBRARY
+      <Container className="relative overflow-visible py-10 md:py-8">
+        <div className="grid grid-cols-1 items-center gap-y-8 overflow-visible lg:grid-cols-[41%_59%] lg:gap-y-3">
+          {/* Left Column Top: Eyebrow, Headline + Spark, Supporting Copy, and CTA Pills */}
+          <div className="order-1 min-w-0 lg:col-start-1 lg:row-start-1 lg:pr-4">
+            <p className="font-heading text-[0.8125rem] font-bold uppercase tracking-[0.14em] text-[var(--mint-deep)]">
+              Digital Library
             </p>
 
             <h1
               id="hero-headline"
-              className="mt-4 sm:mt-5 max-w-[640px] font-heading text-[clamp(38px,4.4vw,60px)] leading-[1.06] font-bold tracking-[-0.025em] text-[var(--ink)] text-balance"
+              className="mt-4 sm:mt-5 lg:mt-3 font-heading text-[clamp(2.5rem,5.2vw,4.5rem)] leading-[1.04] font-bold tracking-[-0.03em] text-[var(--ink)] text-balance"
             >
-              {BASE_WORDS.map((word, index) => (
-                <span key={word}>
-                  <span
-                    className="anim-rise-24 inline-block"
-                    style={{ animationDelay: `${index * 60}ms` }}
-                  >
-                    {word}
-                  </span>{' '}
-                </span>
-              ))}
-              <span
-                className="anim-rise-24 inline-block text-[var(--mint-deep)]"
-                style={{ animationDelay: `${BASE_WORDS.length * 60}ms` }}
-              >
-                Modern
-              </span>{' '}
-              <span
-                className="anim-rise-24 inline-block text-[var(--mint-deep)]"
-                style={{ animationDelay: `${(BASE_WORDS.length + 1) * 60}ms` }}
-              >
-                Mind.
+              Timeless Wisdom for the{' '}
+              <span className="relative inline-block text-[var(--mint-deep)]">
+                Modern Mind.
+                {/* 2-stroke accent spark doodle beside the accent words (hidden on mobile < 768px) */}
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 36 36"
+                  fill="none"
+                  className="pointer-events-none hidden md:inline-block absolute -right-8 -top-3 h-7 w-7 text-[var(--mint-deep)]"
+                >
+                  <path
+                    d="M7 22L16 5"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M15 27L30 16"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                  />
+                </svg>
               </span>
             </h1>
 
-            {/* 48px wide, 3px tall mint accent underline under hero headline */}
-            <div
-              aria-hidden="true"
-              className="anim-rise-24 mt-5 h-[3px] w-12 bg-[var(--mint)]"
-              style={{ animationDelay: '340ms' }}
-            />
-
-            <p
-              className="anim-rise-24 mt-5 font-sans text-[17px] sm:text-[19px] font-normal leading-[1.6] text-[var(--ink-soft)] max-w-[490px]"
-              style={{ animationDelay: '380ms' }}
-            >
+            <p className="mt-4 sm:mt-5 lg:mt-3 max-w-[440px] font-sans text-[1.125rem] font-medium leading-[1.6] text-[color-mix(in_srgb,var(--ink)_70%,transparent)]">
               A curated place to read, listen, study and grow.
             </p>
 
-            {/* Two Large White Cards Side by Side */}
-            <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 max-w-[580px]">
-              <div
-                className="anim-rise-24"
-                style={{ animationDelay: '440ms' }}
+            <div className="mt-6 sm:mt-7 lg:mt-5 flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center">
+              <Button
+                variant="primary"
+                size="lg"
+                to="/library"
+                className="w-full md:w-auto focus-visible:!outline-2 focus-visible:!outline-offset-2 focus-visible:!outline-[var(--mint-deep)]"
               >
-                <Link
-                  to="/library"
-                  className="brand-card group flex h-full min-h-[132px] flex-col justify-between p-6 text-left active:scale-[0.98] motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ink)]"
-                >
-                  <div>
-                    <h2 className="font-heading text-[20px] font-bold tracking-[-0.02em] text-[var(--ink)]">
-                      Start reading
-                    </h2>
-                    <p className="mt-1.5 font-sans text-[15px] leading-[1.45] text-[var(--ink-soft)]">
-                      Browse books and teachings
-                    </p>
-                  </div>
-
-                  <div className="mt-5 flex items-center justify-between">
-                    <ArrowRight
-                      className="h-5 w-5 stroke-[2] text-[var(--mint-deep)] transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)] group-hover:translate-x-1 motion-reduce:transform-none"
-                      aria-hidden="true"
-                    />
-                    <span
-                      aria-hidden="true"
-                      className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--mint-tint)] text-[var(--mint-deep)] transition-colors duration-[var(--dur-fast)] ease-[var(--ease-out)] group-hover:bg-[var(--mint)] group-hover:text-[var(--ink)]"
-                    >
-                      <BookOpen className="h-5 w-5 stroke-[1.75]" />
-                    </span>
-                  </div>
-                </Link>
-              </div>
-
-              <div
-                className="anim-rise-24"
-                style={{ animationDelay: '520ms' }}
+                <span>Explore the Library</span>
+              </Button>
+              <Button
+                variant="secondary"
+                size="lg"
+                href="#meet-the-guide"
+                className="w-full md:w-auto !bg-[var(--white)] focus-visible:!outline-2 focus-visible:!outline-offset-2 focus-visible:!outline-[var(--mint-deep)]"
               >
-                <Link
-                  to="/courses"
-                  className="brand-card group flex h-full min-h-[132px] flex-col justify-between p-6 text-left active:scale-[0.98] motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ink)]"
-                >
-                  <div>
-                    <h2 className="font-heading text-[20px] font-bold tracking-[-0.02em] text-[var(--ink)]">
-                      Explore courses
-                    </h2>
-                    <p className="mt-1.5 font-sans text-[15px] leading-[1.45] text-[var(--ink-soft)]">
-                      Learn step by step
-                    </p>
-                  </div>
-
-                  <div className="mt-5 flex items-center justify-between">
-                    <ArrowRight
-                      className="h-5 w-5 stroke-[2] text-[var(--mint-deep)] transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)] group-hover:translate-x-1 motion-reduce:transform-none"
-                      aria-hidden="true"
-                    />
-                    <span
-                      aria-hidden="true"
-                      className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--mint-tint)] text-[var(--mint-deep)] transition-colors duration-[var(--dur-fast)] ease-[var(--ease-out)] group-hover:bg-[var(--mint)] group-hover:text-[var(--ink)]"
-                    >
-                      <GraduationCap className="h-5 w-5 stroke-[1.75]" />
-                    </span>
-                  </div>
-                </Link>
-              </div>
+                <span>Meet the Guide</span>
+              </Button>
             </div>
           </div>
 
-          {/* Right Column: Dual Floating Phone Mockups (Ink Bodies, White Screens, Mint Accents) */}
-          <div
-            className="anim-rise-24 relative flex items-center justify-center lg:col-span-5 lg:justify-end min-w-0"
-            style={{ animationDelay: '220ms' }}
-          >
-            <div className="relative w-full max-w-[310px] sm:max-w-[460px] xl:max-w-[485px] sm:pb-10">
-              {/* Secondary Phone Wrapper (24px further right + Desktop Mouse Shift up to 10px) */}
+          {/* Right Column: Circular Collage + Swoosh SVG Connectors */}
+          <div className="order-2 relative z-20 min-w-0 overflow-visible lg:col-start-2 lg:row-start-1 lg:row-span-2">
+            {/* Desktop & Tablet Collage (>= 768px) */}
+            <div className="relative mx-auto hidden md:block w-full max-w-[660px] overflow-visible md:h-[clamp(440px,68svh,570px)]">
+              {/* Bold decorative swoosh ribbons & thin --mint-deep accent line behind bubbles */}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 660 590"
+                preserveAspectRatio="xMidYMid meet"
+                fill="none"
+                className="pointer-events-none absolute inset-0 z-0 h-full w-full overflow-visible"
+              >
+                {/* Thick ribbon looping between upper-right books, left guide, and lower-right reader bubbles */}
+                <path
+                  d="M618 118C554 54 440 62 356 142C264 230 160 220 96 296C42 360 92 468 206 492C334 518 468 486 566 392C614 346 626 278 586 226"
+                  stroke="var(--mint-tint)"
+                  strokeWidth="18"
+                  strokeLinecap="round"
+                />
+                {/* Second thick ribbon arcing across the upper-to-lower right channel */}
+                <path
+                  d="M622 252C584 310 492 316 408 264C344 224 282 126 202 122"
+                  stroke="var(--mint-tint)"
+                  strokeWidth="18"
+                  strokeLinecap="round"
+                />
+                {/* Thin 2px --mint-deep line tracing part of the main ribbon path */}
+                <path
+                  d="M556 84C488 64 410 92 356 142C308 188 250 214 196 226"
+                  stroke="var(--mint-deep)"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+                <circle cx="196" cy="226" r="4" fill="var(--mint-deep)" />
+              </svg>
+
+              {/* Small --mint decorative dot */}
               <div
                 aria-hidden="true"
-                className="hidden sm:block absolute -right-6 top-10 z-0 w-[60%] transition-transform duration-[var(--dur-base)] ease-[var(--ease-out)] motion-reduce:transform-none"
-                style={{
-                  transform: `translate3d(${mouseOffset.x}px, ${mouseOffset.y}px, 0)`,
-                }}
+                className="pointer-events-none absolute left-[57%] bottom-[13%] z-30 h-4 w-4 rounded-full bg-[var(--mint)]"
+              />
+
+              {/* 1. LARGE circle (~400px): Guide portrait anchored at bottom */}
+              <div
+                className="hero-bubble-enter absolute left-[3%] bottom-[4%] z-20"
+                style={{ animationDelay: '0ms' }}
               >
-                <div className="anim-phone-float-offset rounded-[32px] bg-[var(--ink)] p-2 phone-shadow">
-                  <div className="mx-auto mb-1.5 h-1 w-12 rounded-full bg-[color-mix(in_srgb,var(--white)_20%,transparent)]" />
-                  <div className="rounded-[24px] bg-[var(--white)] p-3.5 text-[var(--ink)]">
-                    <div className="flex items-center justify-end gap-3 border-b border-[var(--border-ink)] pb-2.5">
-                      <span className="font-sans text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--ink)]">
-                        Reader
-                      </span>
-                      <span className="font-heading text-xs font-bold text-[var(--mint-deep)]">
-                        Aa
-                      </span>
-                    </div>
-
-                    <div className="mt-3 pl-[48%]">
-                      <p className="font-sans text-[12px] font-semibold text-[var(--mint-deep)]">
-                        Chapter I
-                      </p>
-                      <p className="mt-1 font-heading text-[15px] font-bold leading-snug text-[var(--ink)]">
-                        Reader
-                      </p>
-
-                      <div className="mt-3 space-y-2">
-                        <div className="h-1.5 w-full rounded-full bg-[var(--border-ink)]" />
-                        <div className="h-1.5 w-11/12 rounded-full bg-[var(--border-ink)]" />
-                        <div className="h-1.5 w-full rounded-full bg-[var(--border-ink)]" />
-                        <div className="h-1.5 w-9/12 rounded-full bg-[var(--border-ink)]" />
-                      </div>
-
-                      <div className="mt-3 space-y-2">
-                        <div className="h-1.5 w-full rounded-full bg-[var(--border-ink)]" />
-                        <div className="h-1.5 w-10/12 rounded-full bg-[var(--border-ink)]" />
-                        <div className="h-1.5 w-full rounded-full bg-[var(--border-ink)]" />
-                        <div className="h-1.5 w-8/12 rounded-full bg-[var(--border-ink)]" />
-                      </div>
-
-                      <div className="mt-3 space-y-2">
-                        <div className="h-1.5 w-full rounded-full bg-[var(--border-ink)]" />
-                        <div className="h-1.5 w-10/12 rounded-full bg-[var(--border-ink)]" />
-                      </div>
-                    </div>
-
-                    <div className="mt-4 border-t border-[var(--border-ink)] pt-3 pl-[48%]">
-                      <p className="mb-1.5 font-sans text-[12px] text-[var(--ink-soft)]">
-                        Page 14
-                      </p>
-                      <div className="h-1.5 w-full rounded-full bg-[var(--border-ink)]">
-                        <div className="h-1.5 w-1/2 rounded-full bg-[var(--mint)]" />
-                      </div>
-                    </div>
+                <div className="hero-bubble-float-1">
+                  <div className="hero-bubble-hover relative h-[clamp(260px,min(28vw,46svh),400px)] w-[clamp(260px,min(28vw,46svh),400px)] overflow-hidden rounded-full bg-[var(--mint-tint)] shadow-[0_20px_40px_rgba(14,13,28,0.10)]">
+                    <img
+                      src={heroGuideImg}
+                      alt="Portrait of Farouq Olusola Lawson"
+                      width={640}
+                      height={802}
+                      loading="eager"
+                      decoding="async"
+                      referrerPolicy="no-referrer"
+                      className="h-full w-full object-cover object-top"
+                    />
                   </div>
                 </div>
               </div>
 
-              {/* Primary Phone (Foreground: Gentle Float 8px over 6s) */}
+              {/* Small 84px mint notebook circle at the lower-left edge of the guide circle (hidden below 768px) */}
               <div
-                aria-label="FOL Digital Library mobile app preview"
-                className="anim-phone-float relative z-10 w-full sm:w-[62%] rounded-[34px] bg-[var(--ink)] p-2.5 phone-shadow"
+                className="hero-bubble-enter hidden md:block absolute left-0 bottom-[26%] z-30"
+                style={{ animationDelay: '220ms' }}
               >
-                <div className="mx-auto mb-2 h-1.5 w-14 rounded-full bg-[color-mix(in_srgb,var(--white)_20%,transparent)]" />
-                <div className="rounded-[26px] bg-[var(--white)] p-3.5 sm:p-4 text-[var(--ink)]">
-                  {/* App Greeting */}
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <p className="font-sans text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--mint-deep)]">
-                        FOL Library
-                      </p>
-                      <p className="mt-0.5 font-heading text-[17px] font-bold leading-tight text-[var(--ink)]">
-                        Welcome back
-                      </p>
-                    </div>
-                    <span className="inline-flex h-8 min-w-[44px] shrink-0 items-center justify-center rounded-full bg-[var(--mint)] px-2.5 font-heading text-[12px] font-bold tracking-[0.06em] text-[var(--ink)]">
-                      FOL
-                    </span>
+                <div className="hero-bubble-float-2">
+                  <div className="hero-bubble-hover flex h-[clamp(68px,min(6vw,10svh),84px)] w-[clamp(68px,min(6vw,10svh),84px)] items-center justify-center overflow-hidden rounded-full border-4 border-[var(--white)] bg-[var(--mint)] p-3 shadow-[0_16px_32px_rgba(14,13,28,0.12)]">
+                    <img
+                      src={heroNotebookImg}
+                      alt="Study journal notebook for notes and reflection"
+                      width={409}
+                      height={520}
+                      loading="lazy"
+                      decoding="async"
+                      referrerPolicy="no-referrer"
+                      className="h-full w-full -rotate-6 object-contain drop-shadow-[0_4px_8px_rgba(14,13,28,0.18)]"
+                    />
                   </div>
+                </div>
+              </div>
 
-                  {/* Featured Teaching Card */}
-                  <div className="mt-3 rounded-xl bg-[var(--mint-tint)] p-3">
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="font-sans text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--ink)]">
-                          Featured Teaching
-                        </p>
-                        <p className="mt-0.5 font-heading text-[14px] font-bold text-[var(--ink)]">
-                          Teaching title
-                        </p>
-                        <p className="mt-0.5 font-sans text-[12px] text-[var(--ink-soft)]">
-                          Audio &amp; Study Notes
-                        </p>
-                      </div>
-                      <span
-                        aria-hidden="true"
-                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--mint)] text-[var(--ink)]"
-                      >
-                        <Play className="h-3.5 w-3.5 stroke-[2] ml-0.5" />
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Four Category Icons inside Phone Mockup */}
-                  <div className="mt-3 grid grid-cols-4 gap-2">
-                    {PHONE_CATEGORIES.map(({ label, icon: Icon }) => (
-                      <div
-                        key={label}
-                        className="flex flex-col items-center gap-1 text-center"
-                      >
-                        <span className="inline-flex h-9 w-full items-center justify-center rounded-lg bg-[var(--mint-tint)]">
-                          <Icon className="h-4 w-4 stroke-[1.75] text-[var(--mint-deep)]" aria-hidden="true" />
-                        </span>
-                        <span className="font-sans text-[11px] font-semibold leading-tight text-[var(--ink)]">
-                          {label}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Three Placeholder Book-Cover Slots */}
-                  <div className="mt-3 border-t border-[var(--border-ink)] pt-3">
-                    <p className="font-sans text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-soft)]">
-                      Library Shelf
-                    </p>
-                    <div className="mt-2 grid grid-cols-3 gap-2">
-                      {COVER_SLOTS.map((slot) => (
+              {/* 2. BIGGER BOOKS circle (~270px, upper right, 24px from container edge) */}
+              <div
+                className="hero-bubble-enter absolute right-[24px] top-[1%] z-20"
+                style={{ animationDelay: '80ms' }}
+              >
+                <div className="hero-bubble-float-2">
+                  <div className="hero-bubble-hover relative flex h-[clamp(190px,min(19vw,31svh),270px)] w-[clamp(190px,min(19vw,31svh),270px)] items-center justify-center rounded-full border border-[color-mix(in_srgb,var(--ink)_10%,transparent)] bg-[var(--white)] p-[8%] shadow-[0_20px_40px_rgba(14,13,28,0.10)]">
+                    <div className="relative flex h-[82%] w-[84%] translate-y-[4%] items-center justify-center">
+                      {HERO_BOOKS.map((book) => (
                         <div
-                          key={slot}
-                          className="aspect-[3/4] rounded-md bg-[var(--mint-tint)] flex items-center justify-center p-1 text-center"
+                          key={book.alt}
+                          className={`absolute flex h-full items-center justify-center ${book.wrapperClass}`}
                         >
-                          <span className="font-sans text-[11px] font-semibold leading-tight text-[var(--ink)]">
-                            Cover coming soon
-                          </span>
+                          <img
+                            src={book.src}
+                            alt={book.alt}
+                            width={book.width}
+                            height={book.height}
+                            loading="lazy"
+                            decoding="async"
+                            referrerPolicy="no-referrer"
+                            className="h-full w-full object-contain drop-shadow-[0_8px_14px_rgba(14,13,28,0.20)]"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Floating glass chip at lower-left of books bubble, overlapping edge by ~20px, clear of covers */}
+                  <div className="pointer-events-none absolute bottom-[6%] -left-[20px] z-30 whitespace-nowrap rounded-full border border-[color-mix(in_srgb,var(--ink)_10%,transparent)] bg-[color-mix(in_srgb,var(--white)_85%,transparent)] px-3.5 py-1.5 font-sans text-[14px] font-semibold text-[var(--ink)] shadow-[0_10px_24px_rgba(14,13,28,0.10)] backdrop-blur-md">
+                    Free &amp; paid titles
+                  </div>
+                </div>
+              </div>
+
+              {/* 3. READER BUBBLE (~210px, lower right, 24px from container edge, 6px white ring) */}
+              <div
+                className="hero-bubble-enter absolute right-[24px] bottom-[3%] z-20"
+                style={{ animationDelay: '160ms' }}
+              >
+                <div className="hero-bubble-float-3">
+                  <div className="hero-bubble-hover h-[clamp(150px,min(15vw,24svh),210px)] w-[clamp(150px,min(15vw,24svh),210px)] overflow-hidden rounded-full border-[6px] border-[var(--white)] bg-[var(--mint)] shadow-[0_20px_40px_rgba(14,13,28,0.10)]">
+                    <img
+                      src={heroReaderImg}
+                      alt="A man studying and writing at a desk"
+                      width={560}
+                      height={560}
+                      loading="lazy"
+                      decoding="async"
+                      referrerPolicy="no-referrer"
+                      className="h-full w-full object-cover object-[center_40%]"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Mobile Collage (< 768px): Centered 260px guide bubble with 150px books & 120px reader overlapping lower edges */}
+            <div className="relative mx-auto md:hidden h-[340px] w-full max-w-[330px]">
+              {/* Single short curved path on mobile (< 768px) */}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 330 340"
+                fill="none"
+                className="pointer-events-none absolute inset-0 z-0 h-full w-full"
+              >
+                <path
+                  d="M272 52C312 96 314 166 286 218"
+                  stroke="var(--mint-deep)"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                />
+                <circle cx="286" cy="218" r="3" fill="var(--mint-deep)" />
+              </svg>
+
+              {/* Small --mint decorative dot */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute right-5 top-10 z-10 h-3.5 w-3.5 rounded-full bg-[var(--mint)]"
+              />
+
+              {/* Centered ~260px guide bubble */}
+              <div
+                className="hero-bubble-enter absolute left-1/2 top-2 z-10 -translate-x-1/2"
+                style={{ animationDelay: '0ms' }}
+              >
+                <div className="hero-bubble-float-1">
+                  <div className="h-[260px] w-[260px] overflow-hidden rounded-full bg-[var(--mint-tint)] shadow-[0_20px_40px_rgba(14,13,28,0.10)]">
+                    <img
+                      src={heroGuideImg}
+                      alt="Portrait of Farouq Olusola Lawson"
+                      width={640}
+                      height={802}
+                      loading="eager"
+                      decoding="async"
+                      referrerPolicy="no-referrer"
+                      className="h-full w-full object-cover object-top"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* ~150px books bubble overlapping lower-left */}
+              <div
+                className="hero-bubble-enter absolute bottom-1 left-0 z-20"
+                style={{ animationDelay: '80ms' }}
+              >
+                <div className="hero-bubble-float-2">
+                  <div className="relative flex h-[150px] w-[150px] items-center justify-center rounded-full border border-[color-mix(in_srgb,var(--ink)_10%,transparent)] bg-[var(--white)] p-[8%] shadow-[0_20px_40px_rgba(14,13,28,0.10)]">
+                    <div className="relative flex h-[82%] w-[84%] translate-y-[4%] items-center justify-center">
+                      {HERO_BOOKS.map((book) => (
+                        <div
+                          key={`mobile-${book.alt}`}
+                          className={`absolute flex h-full items-center justify-center ${book.wrapperClass}`}
+                        >
+                          <img
+                            src={book.src}
+                            alt=""
+                            width={book.width}
+                            height={book.height}
+                            loading="lazy"
+                            decoding="async"
+                            referrerPolicy="no-referrer"
+                            className="h-full w-full object-contain drop-shadow-[0_4px_8px_rgba(14,13,28,0.18)]"
+                          />
                         </div>
                       ))}
                     </div>
                   </div>
                 </div>
               </div>
+
+              {/* ~120px reader bubble overlapping lower-right (6px white ring) */}
+              <div
+                className="hero-bubble-enter absolute bottom-4 right-1 z-20"
+                style={{ animationDelay: '160ms' }}
+              >
+                <div className="hero-bubble-float-3">
+                  <div className="h-[120px] w-[120px] overflow-hidden rounded-full border-[6px] border-[var(--white)] bg-[var(--mint)] shadow-[0_20px_40px_rgba(14,13,28,0.10)]">
+                    <img
+                      src={heroReaderImg}
+                      alt="A man studying and writing at a desk"
+                      width={560}
+                      height={560}
+                      loading="lazy"
+                      decoding="async"
+                      referrerPolicy="no-referrer"
+                      className="h-full w-full object-cover object-[center_40%]"
+                    />
+                  </div>
+                </div>
+              </div>
             </div>
+          </div>
+
+          {/* Left Column Bottom: Curly Arrow + ~640px Pill-Shaped Search/Info Bar
+              On desktop >= 1024px, extends ~640px rightward so its right tail slides under the guide circle's lower-left edge (z-10 < z-20).
+              The "Open" button sits in the left portion of the bar so it always remains clearly visible and clickable. */}
+          <div className="order-3 relative z-10 min-w-0 lg:col-start-1 lg:row-start-2 lg:self-start">
+            {/* Hand-drawn curly arrow pointing from paragraph/CTA area toward the pill bar (hidden < 768px) */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 92 64"
+              fill="none"
+              className="pointer-events-none hidden md:block mb-0.5 ml-[54%] h-11 w-16 text-[var(--mint-deep)] lg:ml-[66%]"
+            >
+              <path
+                d="M84 10C66 4 42 12 40 28C38 42 54 46 58 34C62 22 44 18 28 32C19 40 13 48 10 56"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+              <path
+                d="M6 45L10 57L21 52"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+
+            <Link
+              to="/library"
+              aria-label="Browse books, audio, journals and teachings in the library"
+              className="group flex w-full items-center justify-between gap-3 rounded-full border border-[color-mix(in_srgb,var(--ink)_10%,transparent)] bg-[var(--white)] py-2.5 pl-3 pr-2.5 shadow-[0_20px_40px_rgba(14,13,28,0.10)] transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)] hover:-translate-y-0.5 motion-reduce:transform-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mint-deep)] lg:w-[560px] lg:justify-start lg:gap-4 lg:pr-[190px] xl:w-[640px] xl:pr-[220px]"
+            >
+              <span className="flex min-w-0 items-center gap-3">
+                <span
+                  aria-hidden="true"
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--mint-tint)] text-[var(--mint-deep)]"
+                >
+                  <Search className="h-4 w-4 stroke-[2.2]" />
+                </span>
+                <span className="truncate font-sans text-[15px] sm:text-[16px] font-normal text-[var(--ink-soft)]">
+                  Browse books, audio, journals…
+                </span>
+              </span>
+
+              <span
+                aria-hidden="true"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--mint)] px-4 py-2 font-heading text-[13px] font-semibold text-[var(--ink)] transition-colors duration-[var(--dur-fast)] ease-[var(--ease-out)] group-hover:bg-[color-mix(in_srgb,var(--mint)_88%,var(--white))]"
+              >
+                <span>Open</span>
+                <ArrowRight className="h-3.5 w-3.5 stroke-[2.2]" />
+              </span>
+            </Link>
           </div>
         </div>
       </Container>

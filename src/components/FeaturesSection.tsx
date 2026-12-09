@@ -73,7 +73,7 @@ export function FeaturesSection() {
 
               <h2
                 id="features-heading"
-                className="mt-4 font-heading text-[2rem] leading-[1.08] sm:text-[2.5rem] lg:text-[2.85rem] font-bold tracking-[-0.025em] text-[var(--ink)] text-balance"
+                className="mt-4 font-heading text-[2rem] leading-[1.1] sm:text-[2.5rem] lg:text-[2.85rem] font-bold tracking-[-0.02em] text-[var(--ink)] text-balance"
               >
                 Built for the way you read and learn.
               </h2>

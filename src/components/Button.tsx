@@ -55,7 +55,7 @@ export function Button({
   ...props
 }: ButtonProps) {
   const baseClasses =
-    'group inline-flex items-center justify-center gap-2 rounded-full font-heading font-bold tracking-[0.02em] whitespace-nowrap shrink-0 transition-[transform,background-color,border-color,color] duration-[var(--dur-fast)] ease-[var(--ease-out)] hover:-translate-y-0.5 active:scale-[0.97] motion-reduce:transform-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ink)] [&_svg]:transition-transform [&_svg]:duration-[var(--dur-fast)] [&_svg]:ease-[var(--ease-out)] hover:[&_svg]:translate-x-1 motion-reduce:[&_svg]:transform-none';
+    'group inline-flex items-center justify-center gap-2 rounded-full font-heading font-semibold tracking-[0.02em] whitespace-nowrap shrink-0 transition-[transform,background-color,border-color,color] duration-[var(--dur-fast)] ease-[var(--ease-out)] hover:-translate-y-0.5 active:scale-[0.97] motion-reduce:transform-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ink)] [&_svg]:transition-transform [&_svg]:duration-[var(--dur-fast)] [&_svg]:ease-[var(--ease-out)] hover:[&_svg]:translate-x-1 motion-reduce:[&_svg]:transform-none';
 
   const combinedClasses = `${baseClasses} ${variantClasses[variant]} ${sizeClasses[size]} ${className}`.trim();
 

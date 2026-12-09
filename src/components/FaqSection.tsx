@@ -157,7 +157,7 @@ export function FaqSection() {
 
             <h2
               id="faq-heading"
-              className="mt-5 font-heading text-[2rem] leading-[1.08] sm:text-[2.5rem] lg:text-[2.85rem] font-bold tracking-[-0.025em]"
+              className="mt-5 font-heading text-[2rem] leading-[1.1] sm:text-[2.5rem] lg:text-[2.85rem] font-bold tracking-[-0.02em]"
             >
               <span className="block text-[var(--ink)]">Frequently asked</span>
               <span className="block text-[var(--mint-deep)]">questions</span>

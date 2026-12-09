@@ -103,7 +103,7 @@ export function FeaturedShelfSection() {
             </p>
             <h2
               id="featured-shelf-heading"
-              className="mt-4 font-heading text-[2rem] leading-[1.08] sm:text-[2.5rem] lg:text-[2.85rem] font-bold tracking-[-0.025em] text-[var(--white)] text-balance"
+              className="mt-4 font-heading text-[2rem] leading-[1.1] sm:text-[2.5rem] lg:text-[2.85rem] font-bold tracking-[-0.02em] text-[var(--white)] text-balance"
             >
               Featured library shelf.
             </h2>

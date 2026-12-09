@@ -239,10 +239,10 @@ export function NavBar() {
                   key={item.label}
                   to={item.to}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`relative ${visibilityClass} min-h-[44px] items-center whitespace-nowrap shrink-0 font-sans text-[14px] uppercase tracking-[0.12em] transition-colors duration-[var(--dur-fast)] ease-[var(--ease-out)] after:absolute after:bottom-2.5 after:left-0 after:h-[2px] after:w-full after:origin-left after:bg-[var(--mint)] after:transition-transform after:duration-[var(--dur-fast)] after:ease-[var(--ease-out)] motion-reduce:after:transition-none focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ink)] ${
+                  className={`relative ${visibilityClass} min-h-[44px] items-center whitespace-nowrap shrink-0 font-heading text-[14px] font-semibold uppercase tracking-[0.08em] transition-colors duration-[var(--dur-fast)] ease-[var(--ease-out)] after:absolute after:bottom-2.5 after:left-0 after:h-[2px] after:w-full after:origin-left after:bg-[var(--mint)] after:transition-transform after:duration-[var(--dur-fast)] after:ease-[var(--ease-out)] motion-reduce:after:transition-none focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ink)] ${
                     isActive
-                      ? 'font-bold text-[var(--mint-deep)] after:scale-x-100'
-                      : 'font-semibold text-[var(--ink)] hover:text-[var(--mint-deep)] after:scale-x-0 hover:after:scale-x-100'
+                      ? 'text-[var(--mint-deep)] after:scale-x-100'
+                      : 'text-[var(--ink)] hover:text-[var(--mint-deep)] after:scale-x-0 hover:after:scale-x-100'
                   }`}
                 >
                   {item.label}
@@ -269,7 +269,7 @@ export function NavBar() {
                     aria-controls={accountMenuId}
                     onClick={() => setAccountMenuOpen((prev) => !prev)}
                     onKeyDown={handleAccountTriggerKeyDown}
-                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-[var(--ink)] bg-transparent px-4 py-2 font-heading text-[13px] font-bold tracking-[0.02em] text-[var(--ink)] whitespace-nowrap shrink-0 transition-[transform,background-color] duration-[var(--dur-fast)] ease-[var(--ease-out)] hover:bg-[var(--mint-tint)] active:scale-[0.97] motion-reduce:transform-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ink)]"
+                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-[var(--ink)] bg-transparent px-4 py-2 font-heading text-[13px] font-semibold tracking-[0.02em] text-[var(--ink)] whitespace-nowrap shrink-0 transition-[transform,background-color] duration-[var(--dur-fast)] ease-[var(--ease-out)] hover:bg-[var(--mint-tint)] active:scale-[0.97] motion-reduce:transform-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ink)]"
                   >
                     <User className="h-3.5 w-3.5 stroke-[2]" aria-hidden="true" />
                     <span>Account</span>
@@ -482,7 +482,7 @@ export function NavBar() {
                     type="button"
                     onClick={handleSignOut}
                     disabled={signingOut}
-                    className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full px-4 font-heading text-sm font-bold text-[var(--ink)] transition-colors duration-[var(--dur-fast)] hover:text-[var(--mint-deep)] cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ink)]"
+                    className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full px-4 font-heading text-sm font-semibold text-[var(--ink)] transition-colors duration-[var(--dur-fast)] hover:text-[var(--mint-deep)] cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ink)]"
                   >
                     Sign out
                   </button>

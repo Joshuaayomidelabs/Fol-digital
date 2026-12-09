@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import { AccountPage } from './components/AccountPage';
 import { AboutPage } from './components/AboutPage';
+import { AppPreviewSection } from './components/AppPreviewSection';
 import { ComingSoonPage } from './components/ComingSoonPage';
 import { DashboardPage, DashboardSkeleton } from './components/DashboardPage';
 // TEMPORARY: delete this page and its route before launch.
@@ -59,6 +60,7 @@ function HomePage() {
       <MeetTheGuideSection />
       <FeaturesSection />
       <FaqSection />
+      <AppPreviewSection />
     </>
   );
 }

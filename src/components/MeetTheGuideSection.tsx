@@ -54,7 +54,7 @@ export function MeetTheGuideSection({
 
             <h2
               id="meet-the-guide-heading"
-              className="mt-4 font-heading text-[2rem] leading-[1.08] sm:text-[2.5rem] lg:text-[2.85rem] font-extrabold tracking-[-0.025em] text-[var(--ink)] text-balance"
+              className="mt-4 font-heading text-[2rem] leading-[1.1] sm:text-[2.5rem] lg:text-[2.85rem] font-bold tracking-[-0.02em] text-[var(--ink)] text-balance"
             >
               {GUIDE_NAME}
             </h2>

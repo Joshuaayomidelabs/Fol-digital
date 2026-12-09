@@ -12,7 +12,7 @@
   --border-ink: rgba(14, 13, 28, 0.12);
 
   /* Typography */
-  --font-heading: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-heading: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-body: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
   /* Motion Tokens */
@@ -136,16 +136,6 @@ body {
   }
 }
 
-@keyframes phone-float {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(0, -8px, 0);
-  }
-}
-
 .anim-rise-24 {
   animation: rise-fade-24 var(--dur-base) var(--ease-out) both;
 }
@@ -166,12 +156,113 @@ body {
   animation: drift-c 12s ease-in-out -7s infinite;
 }
 
-.anim-phone-float {
-  animation: phone-float 6s ease-in-out infinite;
-}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes hero-bubble-enter {
+    from {
+      opacity: 0;
+      transform: scale(0.92);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
 
-.anim-phone-float-offset {
-  animation: phone-float 6s ease-in-out -2.8s infinite;
+  @keyframes hero-bubble-float {
+    0%,
+    100% {
+      transform: translate3d(0, -6px, 0);
+    }
+    50% {
+      transform: translate3d(0, 6px, 0);
+    }
+  }
+
+  .hero-bubble-enter {
+    animation: hero-bubble-enter 520ms var(--ease-out) both;
+  }
+
+  .hero-bubble-float-1 {
+    animation: hero-bubble-float 7s ease-in-out 520ms infinite;
+  }
+
+  .hero-bubble-float-2 {
+    animation: hero-bubble-float 8.5s ease-in-out -2.4s infinite;
+  }
+
+  .hero-bubble-float-3 {
+    animation: hero-bubble-float 6.5s ease-in-out -4.1s infinite;
+  }
+
+  .hero-bubble-hover {
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  .hero-bubble-hover:hover {
+    transform: translate3d(0, -4px, 0);
+  }
+
+  @keyframes app-phone-float {
+    0%,
+    100% {
+      transform: translate3d(0, -6px, 0);
+    }
+    50% {
+      transform: translate3d(0, 6px, 0);
+    }
+  }
+
+  .app-phone-float {
+    animation: app-phone-float 7.5s ease-in-out infinite;
+  }
+
+  .reveal-fade-up-16 {
+    transition:
+      opacity var(--dur-base) var(--ease-out),
+      transform var(--dur-base) var(--ease-out);
+  }
+
+  .library-feature-card {
+    transition:
+      transform 250ms ease,
+      box-shadow 250ms ease;
+  }
+
+  .library-feature-card:hover {
+    transform: translate3d(0, -6px, 0);
+    box-shadow: 0 20px 44px rgba(14, 13, 28, 0.11);
+  }
+
+  .library-card-visual {
+    transition: transform 250ms ease;
+  }
+
+  .library-feature-card:hover .library-card-visual {
+    transform: scale(1.04);
+  }
+
+  .library-card-arrow {
+    transition: transform 250ms ease;
+  }
+
+  .library-feature-card:hover .library-card-arrow {
+    transform: translate3d(4px, 0, 0);
+  }
+
+  @keyframes library-wave-pulse {
+    0%,
+    100% {
+      transform: scaleY(0.72);
+    }
+    50% {
+      transform: scaleY(1);
+    }
+  }
+
+  .library-wave-bar {
+    transform-origin: center;
+    animation: library-wave-pulse 1.9s ease-in-out infinite;
+  }
 }
 
 @keyframes card-float-6 {
@@ -290,8 +381,6 @@ body {
   .anim-drift-a,
   .anim-drift-b,
   .anim-drift-c,
-  .anim-phone-float,
-  .anim-phone-float-offset,
   .anim-card-float-6 {
     animation: none !important;
     opacity: 1 !important;

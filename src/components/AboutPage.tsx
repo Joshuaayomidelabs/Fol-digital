@@ -170,7 +170,7 @@ export function AboutPage() {
           >
             <h2
               id="about-library-heading"
-              className="font-heading text-[1.85rem] leading-[1.12] sm:text-[2.35rem] font-bold tracking-[-0.025em] text-[var(--ink)] text-balance"
+              className="font-heading text-[1.85rem] leading-[1.1] sm:text-[2.35rem] font-bold tracking-[-0.02em] text-[var(--ink)] text-balance"
             >
               About the library
             </h2>
@@ -230,7 +230,7 @@ export function AboutPage() {
           >
             <h2
               id="about-books-heading"
-              className="font-heading text-[1.85rem] leading-[1.12] sm:text-[2.35rem] font-bold tracking-[-0.025em] text-[var(--ink)] text-balance"
+              className="font-heading text-[1.85rem] leading-[1.1] sm:text-[2.35rem] font-bold tracking-[-0.02em] text-[var(--ink)] text-balance"
             >
               His books
             </h2>
@@ -272,7 +272,7 @@ export function AboutPage() {
           >
             <h2
               id="about-cta-heading"
-              className="font-heading text-[1.75rem] leading-[1.12] sm:text-[2.25rem] font-bold tracking-[-0.025em] text-[var(--ink)] text-balance"
+              className="font-heading text-[1.75rem] leading-[1.1] sm:text-[2.25rem] font-bold tracking-[-0.02em] text-[var(--ink)] text-balance"
             >
               Ready for the next step?
             </h2>
