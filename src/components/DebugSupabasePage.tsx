@@ -459,6 +459,28 @@ export function DebugSupabasePage() {
   const isChecking = allChecks.some((c) => c.status === 'checking');
   const allPassed = allChecks.every((c) => c.status === 'pass');
 
+  const buildInfo =
+    typeof __BUILD_INFO__ !== 'undefined'
+      ? __BUILD_INFO__
+      : { vercelEnv: 'local', branch: '', sha: '', builtAt: '' };
+  const builtAs = buildInfo.vercelEnv || 'local';
+  const builtTime = (() => {
+    if (!buildInfo.builtAt) return '—';
+    const d = new Date(buildInfo.builtAt);
+    if (Number.isNaN(d.getTime())) return buildInfo.builtAt;
+    return d.toLocaleString(undefined, {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    });
+  })();
+
+  const buildSummaryParts = [
+    `Built as ${builtAs}`,
+    buildInfo.branch ? `branch ${buildInfo.branch}` : null,
+    buildInfo.sha ? `commit ${buildInfo.sha}` : null,
+    `built ${builtTime}`,
+  ].filter(Boolean);
+
   return (
     <section
       aria-labelledby="debug-supabase-heading"
@@ -475,6 +497,25 @@ export function DebugSupabasePage() {
           >
             Supabase setup check
           </h1>
+
+          <div className="mt-5 rounded-[14px] border border-[var(--border-ink)] bg-[var(--mint-surface)] px-4 py-3">
+            <p className="font-heading text-[14px] font-semibold text-[var(--ink)]">
+              Build info
+            </p>
+            <p className="mt-0.5 font-sans text-[13px] leading-snug text-[var(--ink-soft)] tabular-nums">
+              {buildSummaryParts.join(' · ')}
+            </p>
+          </div>
+
+          {builtAs === 'preview' && (
+            <div
+              role="note"
+              className="mt-3 rounded-[12px] border border-amber-300 bg-amber-50 px-4 py-3 font-sans text-[13px] font-semibold text-amber-900"
+            >
+              This site was built as a Preview. Production-only environment
+              variables are not included.
+            </div>
+          )}
 
           <ul className="mt-6 divide-y divide-[var(--border-ink)]">
             {allChecks.map((check) => (
