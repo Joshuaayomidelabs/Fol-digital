@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
+import coverBeNotConformed from '../assets/covers/cover-be-not-conformed.webp';
+import coverLeadershipWithPurpose from '../assets/covers/cover-leadership-with-purpose.webp';
+import coverWordOfFaith from '../assets/covers/cover-word-of-faith.webp';
 import { GUIDE_NAME } from '../config/site';
 import { useInViewOnce } from '../hooks/useInViewOnce';
 import { Button } from './Button';
@@ -17,23 +20,23 @@ interface BookShowcaseItem {
 const GUIDE_BOOKS: BookShowcaseItem[] = [
   {
     title: 'Be Not Conformed',
-    src: '/assets/aistudio/book-be-not-conformed_e3a88598.png',
-    width: 698,
-    height: 1116,
+    src: coverBeNotConformed,
+    width: 496,
+    height: 800,
     circleClass: 'bg-[var(--mint)]',
   },
   {
     title: 'Leadership with Purpose',
-    src: '/assets/aistudio/book-leadership-with-purpose_0263a83e.png',
-    width: 914,
-    height: 1371,
+    src: coverLeadershipWithPurpose,
+    width: 530,
+    height: 800,
     circleClass: 'bg-[var(--mint-tint)]',
   },
   {
     title: 'Word of Faith',
-    src: '/assets/aistudio/book-word-of-faith_efc549c2.png',
-    width: 673,
-    height: 1115,
+    src: coverWordOfFaith,
+    width: 478,
+    height: 800,
     circleClass: 'bg-[var(--white)] border border-[var(--border-ink)]',
   },
 ];

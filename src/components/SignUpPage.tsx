@@ -215,24 +215,6 @@ export function SignUpPage() {
             disabled={submitting}
           />
 
-          <p className="pt-1 font-sans text-[13px] leading-[1.55] text-[var(--ink-soft)]">
-            By creating an account you agree to the{' '}
-            <Link
-              to="/terms"
-              className="font-semibold text-[var(--mint-deep)] underline underline-offset-4 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ink)]"
-            >
-              Terms
-            </Link>{' '}
-            and{' '}
-            <Link
-              to="/privacy"
-              className="font-semibold text-[var(--mint-deep)] underline underline-offset-4 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ink)]"
-            >
-              Privacy Policy
-            </Link>
-            .
-          </p>
-
           <div className="pt-2">
             <Button
               type="submit"
@@ -254,6 +236,24 @@ export function SignUpPage() {
               )}
             </Button>
           </div>
+
+          <p className="pt-1 text-center font-sans text-[13px] leading-[1.55] text-[var(--ink-soft)]">
+            By creating an account you agree to our{' '}
+            <Link
+              to="/terms"
+              className="font-semibold text-[var(--mint-deep)] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ink)]"
+            >
+              Terms of Use
+            </Link>{' '}
+            and{' '}
+            <Link
+              to="/privacy"
+              className="font-semibold text-[var(--mint-deep)] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ink)]"
+            >
+              Privacy Policy
+            </Link>
+            .
+          </p>
 
           <p className="pt-2 text-center font-sans text-[14px] text-[var(--ink-soft)]">
             Already have an account?{' '}

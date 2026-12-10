@@ -6,11 +6,20 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { coverUrl, fetchPublished, type ContentItem } from '../lib/content';
-import { Button } from './Button';
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { FALLBACK_TITLES } from '../config/featuredFallback';
+import { coverUrl, fetchPublished } from '../lib/content';
 import { Container } from './Container';
+
+interface ShelfBook {
+  id: string;
+  title: string;
+  slug: string | null;
+  coverSrc: string | null;
+  width: number;
+  height: number;
+}
 
 type ViewportTier = 'mobile' | 'tablet' | 'desktop';
 
@@ -21,153 +30,159 @@ function getViewportTier(): ViewportTier {
   return 'desktop';
 }
 
-function getCurveStyle(offset: number, tier: ViewportTier) {
+function getCircularOffset(index: number, activeIndex: number, total: number): number {
+  let offset = index - activeIndex;
+  if (total > 1) {
+    const half = total / 2;
+    if (offset > half) offset -= total;
+    if (offset < -half) offset += total;
+  }
+  return offset;
+}
+
+function getStageTransform(
+  offset: number,
+  tier: ViewportTier
+): {
+  transform: string;
+  transformOrigin: string;
+  opacity: number;
+  zIndex: number;
+  pointerEvents?: 'none';
+} {
   const absOffset = Math.abs(offset);
 
   if (tier === 'mobile') {
-    const translateX = offset * 120;
-    const translateZ = -absOffset * 80;
-    const rotateY = offset * -8;
-    const scale = Math.max(0.55, 1 - absOffset * 0.2);
-    const opacity =
-      absOffset === 0 ? 1 : absOffset === 1 ? 0.6 : Math.max(0, 0.6 - (absOffset - 1) * 0.4);
+    const translateX = offset * 130;
+    const translateY = -absOffset * 8;
+    const translateZ = -absOffset * 60;
+    const rotateY = offset * -4;
+    const scale = absOffset === 0 ? 1 : Math.pow(0.78, absOffset);
+    const opacity = absOffset === 0 ? 1 : absOffset === 1 ? 0.55 : 0;
     return {
-      transform: `translate3d(${translateX}px, 0, ${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`,
+      transform: `translate3d(${translateX}px, ${translateY}px, ${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`,
+      transformOrigin: 'center bottom',
       opacity,
-      zIndex: 20 - absOffset,
+      zIndex: 30 - absOffset * 5,
+      ...(opacity === 0 ? { pointerEvents: 'none' } : {}),
     };
   }
 
   if (tier === 'tablet') {
-    const translateX = offset * 150;
-    const translateZ = -absOffset * 100;
-    const rotateY = offset * -10;
-    const scale = Math.max(0.6, 1 - absOffset * 0.14);
-    const opacity = Math.max(0, 1 - absOffset * 0.2);
+    const translateX = offset * 220;
+    const translateY = -absOffset * 10;
+    const translateZ = -absOffset * 80;
+    const rotateY = offset * -4;
+    const scale = Math.max(0.55, 1 - absOffset * 0.16);
+    const opacity = absOffset > 2 ? 0 : Math.max(0, 1 - absOffset * 0.15);
     return {
-      transform: `translate3d(${translateX}px, 0, ${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`,
+      transform: `translate3d(${translateX}px, ${translateY}px, ${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`,
+      transformOrigin: 'center bottom',
       opacity,
-      zIndex: 20 - absOffset,
+      zIndex: 30 - absOffset * 5,
+      ...(opacity === 0 ? { pointerEvents: 'none' } : {}),
     };
   }
 
-  const translateX = offset * 190;
-  const translateZ = -absOffset * 120;
-  const rotateY = offset * -14;
-  const scale = Math.max(0.6, 1 - absOffset * 0.14);
-  const opacity = Math.max(0, 1 - absOffset * 0.2);
+  const translateX = offset * 300;
+  const translateY = -absOffset * 12;
+  const translateZ = -absOffset * 90;
+  const rotateY = offset * -6;
+  const scale = Math.max(0.55, 1 - absOffset * 0.16);
+  const opacity = absOffset > 2 ? 0 : Math.max(0, 1 - absOffset * 0.15);
+
   return {
-    transform: `translate3d(${translateX}px, 0, ${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`,
+    transform: `translate3d(${translateX}px, ${translateY}px, ${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`,
+    transformOrigin: 'center bottom',
     opacity,
-    zIndex: 20 - absOffset,
+    zIndex: 30 - absOffset * 5,
+    ...(opacity === 0 ? { pointerEvents: 'none' } : {}),
   };
 }
 
-function ShelfCover({
-  item,
+function ShelfBookCover({
+  book,
   isActive,
 }: {
-  item: ContentItem;
+  book: ShelfBook;
   isActive: boolean;
 }) {
   const [imageError, setImageError] = useState(false);
-  const publicCover = coverUrl(item.cover_path);
-  const hasImage = Boolean(publicCover) && !imageError;
+  const hasImage = Boolean(book.coverSrc) && !imageError;
 
   return (
-    <div className="shelf-active-book-lift relative flex w-full flex-col items-center">
-      {/* Main upright book cover (transparent object-contain, no frame) */}
-      <div className="relative aspect-[2/3] w-full">
-        {hasImage && publicCover ? (
-          <img
-            src={publicCover}
-            alt={item.title}
-            width={300}
-            height={450}
-            loading={isActive ? 'eager' : 'lazy'}
-            decoding="async"
-            referrerPolicy="no-referrer"
-            onError={() => setImageError(true)}
-            className="h-full w-full select-none object-contain object-bottom drop-shadow-[0_18px_30px_rgba(0,0,0,0.45)]"
-            draggable={false}
-          />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center rounded-[12px] border border-[color-mix(in_srgb,var(--mint)_25%,transparent)] bg-[color-mix(in_srgb,var(--mint)_8%,transparent)] p-5 text-center">
-            <span className="font-heading text-[16px] font-bold leading-snug text-[var(--white)]">
-              {item.title}
-            </span>
+    <div className="relative flex w-full flex-col items-center">
+      <div className={`relative z-10 w-full ${isActive ? 'shelf-active-float' : ''}`}>
+        <div className="shelf-active-lift relative flex w-full flex-col items-center">
+          {/* Upright transparent 3D book image */}
+          <div className="relative aspect-[2/3] w-full">
+            {hasImage && book.coverSrc ? (
+              <img
+                src={book.coverSrc}
+                alt={book.title}
+                width={book.width}
+                height={book.height}
+                loading={isActive ? 'eager' : 'lazy'}
+                decoding="async"
+                referrerPolicy="no-referrer"
+                onError={() => setImageError(true)}
+                className={`h-full w-full select-none object-contain object-bottom ${
+                  isActive
+                    ? 'shelf-active-cover'
+                    : 'drop-shadow-[0_12px_18px_rgba(0,0,0,0.35)]'
+                }`}
+                draggable={false}
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center rounded-[12px] border border-[color-mix(in_srgb,var(--mint)_25%,transparent)] bg-[color-mix(in_srgb,var(--mint)_8%,transparent)] p-5 text-center">
+                <span className="font-heading text-[16px] font-bold leading-snug text-[var(--white)]">
+                  {book.title}
+                </span>
+              </div>
+            )}
+
+            {/* Small "View book" pill fading in on active book hover/focus */}
+            {isActive && (
+              <span
+                aria-hidden="true"
+                className="shelf-view-pill pointer-events-none absolute -bottom-3.5 left-1/2 z-30 -translate-x-1/2 whitespace-nowrap rounded-full bg-[var(--mint)] px-3.5 py-1 font-heading text-[12px] font-bold text-[var(--ink)] shadow-[0_8px_18px_rgba(0,0,0,0.45)]"
+              >
+                View book
+              </span>
+            )}
           </div>
-        )}
-      </div>
-
-      {/* Soft elliptical --mint shadow at 18% opacity */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none mx-auto -mt-1.5 h-3.5 w-[76%] rounded-full bg-[color-mix(in_srgb,var(--mint)_18%,transparent)] blur-md"
-      />
-
-      {/* Faded vertically flipped reflection (~30% cover height) */}
-      {hasImage && publicCover && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none relative mt-0.5 aspect-[2/0.9] w-full overflow-hidden opacity-25"
-          style={{
-            WebkitMaskImage:
-              'linear-gradient(to bottom, rgba(0,0,0,0.5), transparent 60%)',
-            maskImage:
-              'linear-gradient(to bottom, rgba(0,0,0,0.5), transparent 60%)',
-          }}
-        >
-          <img
-            src={publicCover}
-            alt=""
-            width={300}
-            height={450}
-            loading="lazy"
-            decoding="async"
-            referrerPolicy="no-referrer"
-            draggable={false}
-            className="h-[333%] w-full -translate-y-0 scale-y-[-1] select-none object-contain object-bottom"
-          />
         </div>
-      )}
+      </div>
     </div>
   );
 }
 
-function CurvedGhostShelf({
-  tier,
-  message,
-}: {
-  tier: ViewportTier;
-  message: string;
-}) {
+function EmptyGhostShelf({ tier }: { tier: ViewportTier }) {
   const ghostOffsets = [-1, 0, 1];
 
   return (
     <div className="mt-10 sm:mt-14">
       <div
         aria-hidden="true"
-        className="relative mx-auto flex h-[310px] w-full max-w-[960px] items-center justify-center sm:h-[340px] lg:h-[400px]"
+        className="relative mx-auto flex h-[350px] w-full max-w-[960px] items-center justify-center sm:h-[420px] lg:h-[480px]"
         style={{ perspective: '1400px', transformStyle: 'preserve-3d' }}
       >
         {ghostOffsets.map((offset) => {
-          const curveStyle = getCurveStyle(offset, tier);
+          const style = getStageTransform(offset, tier);
           return (
             <div
               key={offset}
-              className="shelf-item-transition absolute flex w-[220px] flex-col items-center sm:w-[240px] lg:w-[300px]"
-              style={curveStyle}
+              className="absolute w-[220px] sm:w-[240px] lg:w-[300px]"
+              style={style}
             >
-              <div className="shelf-ghost-shimmer aspect-[2/3] w-full rounded-[16px] border border-[color-mix(in_srgb,var(--mint)_25%,transparent)] bg-[color-mix(in_srgb,var(--mint)_6%,transparent)]" />
-              <div className="mx-auto mt-2 h-3.5 w-[74%] rounded-full bg-[color-mix(in_srgb,var(--mint)_14%,transparent)] blur-md" />
+              <div className="shelf-ghost-shimmer aspect-[2/3] w-full rounded-[14px] border border-[color-mix(in_srgb,var(--mint)_25%,transparent)]" />
             </div>
           );
         })}
       </div>
 
       <p className="mt-4 text-center font-heading text-[18px] sm:text-[20px] font-bold text-[var(--white)]">
-        {message}
+        New titles are coming soon.
       </p>
     </div>
   );
@@ -175,11 +190,11 @@ function CurvedGhostShelf({
 
 export function FeaturedShelfSection() {
   const navigate = useNavigate();
-  const [items, setItems] = useState<ContentItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState(false);
+  const [catalogBooks, setCatalogBooks] = useState<ShelfBook[] | null>(null);
   const [tier, setTier] = useState<ViewportTier>(getViewportTier);
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(() =>
+    Math.floor(FALLBACK_TITLES.length / 2)
+  );
 
   const pointerStartXRef = useRef<number | null>(null);
   const swipedRef = useRef(false);
@@ -195,10 +210,7 @@ export function FeaturedShelfSection() {
     let cancelled = false;
 
     async function loadShelf() {
-      setLoading(true);
-      setLoadError(false);
-
-      const featuredResult = await fetchPublished({
+      const result = await fetchPublished({
         type: 'book',
         featured: true,
         limit: 12,
@@ -206,13 +218,19 @@ export function FeaturedShelfSection() {
 
       if (cancelled) return;
 
-      if (featuredResult.error) {
-        setLoadError(true);
-        setItems([]);
+      if (!result.error && result.data.length > 0) {
+        const mapped: ShelfBook[] = result.data.map((item) => ({
+          id: item.id,
+          title: item.title,
+          slug: item.slug,
+          coverSrc: coverUrl(item.cover_path),
+          width: 500,
+          height: 800,
+        }));
+        setCatalogBooks(mapped);
       } else {
-        setItems(featuredResult.data);
+        setCatalogBooks([]);
       }
-      setLoading(false);
     }
 
     void loadShelf();
@@ -222,29 +240,41 @@ export function FeaturedShelfSection() {
     };
   }, []);
 
-  const sortedItems = useMemo(() => {
-    return [...items].sort((a, b) => a.title.localeCompare(b.title));
-  }, [items]);
+  const books = useMemo<ShelfBook[]>(() => {
+    if (catalogBooks && catalogBooks.length > 0) {
+      return [...catalogBooks].sort((a, b) => a.title.localeCompare(b.title));
+    }
+
+    const fallbackMapped: ShelfBook[] = FALLBACK_TITLES.map((item) => ({
+      id: item.id,
+      title: item.title,
+      slug: null,
+      coverSrc: item.coverSrc,
+      width: item.width,
+      height: item.height,
+    }));
+    return fallbackMapped.sort((a, b) => a.title.localeCompare(b.title));
+  }, [catalogBooks]);
 
   useEffect(() => {
-    setActiveIndex(Math.floor(sortedItems.length / 2));
-  }, [sortedItems.length]);
+    setActiveIndex(Math.floor(books.length / 2));
+  }, [books.length]);
 
-  const total = sortedItems.length;
-  const activeItem = sortedItems[activeIndex] ?? null;
-  const showControls = total > 3;
+  const total = books.length;
+  const activeBook = books[activeIndex] ?? null;
+  const showControls = total >= 2;
 
   const goPrev = () => {
     if (total === 0) return;
-    setActiveIndex((prev) => Math.max(0, prev - 1));
+    setActiveIndex((prev) => (prev - 1 + total) % total);
   };
 
   const goNext = () => {
     if (total === 0) return;
-    setActiveIndex((prev) => Math.min(total - 1, prev + 1));
+    setActiveIndex((prev) => (prev + 1) % total);
   };
 
-  const handleShelfKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+  const handleStageKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'ArrowLeft') {
       event.preventDefault();
       goPrev();
@@ -279,7 +309,7 @@ export function FeaturedShelfSection() {
     swipedRef.current = false;
   };
 
-  const handleItemClick = (item: ContentItem, index: number) => {
+  const handleBookClick = (book: ShelfBook, index: number) => {
     if (swipedRef.current) {
       swipedRef.current = false;
       return;
@@ -290,10 +320,10 @@ export function FeaturedShelfSection() {
       return;
     }
 
-    if (item.slug) {
-      navigate(`/library/${item.slug}`);
+    if (book.slug) {
+      navigate(`/library/${book.slug}`);
     } else {
-      navigate(`/library?title=${encodeURIComponent(item.id)}`);
+      navigate('/library');
     }
   };
 
@@ -301,190 +331,195 @@ export function FeaturedShelfSection() {
     <section
       id="featured-shelf"
       aria-labelledby="featured-shelf-heading"
-      className="relative scroll-mt-[var(--nav-height)] overflow-x-hidden border-t border-[color-mix(in_srgb,var(--mint)_20%,transparent)] bg-[var(--ink)] text-[var(--white)]"
+      className="relative scroll-mt-[var(--nav-height)] overflow-x-hidden text-[var(--white)]"
+      style={{
+        background:
+          'linear-gradient(180deg, var(--ink) 0%, color-mix(in srgb, var(--mint-deep) 40%, var(--ink)) 100%)',
+      }}
     >
-      {/* Soft radial glow of --mint at 14% opacity behind center book */}
+      {/* Two soft diagonal light beams (--mint at 10% opacity, blurred) + radial glow behind centre book */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-[60%] h-[460px] w-[620px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--mint)_14%,transparent)_0%,transparent_70%)]"
-      />
+        className="pointer-events-none absolute inset-0 overflow-hidden"
+      >
+        <div
+          className="absolute -top-24 left-[18%] h-[520px] w-[220px] -rotate-[24deg] blur-3xl"
+          style={{
+            background:
+              'linear-gradient(180deg, color-mix(in srgb, var(--mint) 10%, transparent) 0%, transparent 100%)',
+          }}
+        />
+        <div
+          className="absolute -top-16 right-[16%] h-[520px] w-[240px] rotate-[22deg] blur-3xl"
+          style={{
+            background:
+              'linear-gradient(180deg, color-mix(in srgb, var(--mint) 10%, transparent) 0%, transparent 100%)',
+          }}
+        />
+        <div
+          className="absolute left-1/2 top-[58%] h-[460px] w-[620px] -translate-x-1/2 -translate-y-1/2 rounded-full"
+          style={{
+            background:
+              'radial-gradient(circle, color-mix(in srgb, var(--mint) 18%, transparent) 0%, transparent 68%)',
+          }}
+        />
+      </div>
 
-      <Container className="relative z-10 pt-14 pb-16 sm:pt-[96px] sm:pb-20 lg:pb-24">
-        {/* Centered Header Block */}
+      <Container className="relative z-10 py-14 sm:py-20 lg:py-24">
+        {/* Centred Header */}
         <div className="mx-auto max-w-[680px] text-center">
-          <p className="font-heading text-[0.8125rem] font-bold uppercase tracking-[0.14em] text-[var(--mint)]">
-            FEATURED SHELF
-          </p>
+          <div className="flex items-center justify-center gap-3.5">
+            <span
+              aria-hidden="true"
+              className="h-[2px] w-[40px] bg-[var(--mint)]"
+            />
+            <p className="font-heading text-[0.8125rem] font-bold uppercase tracking-[0.14em] text-[var(--mint)]">
+              FEATURED SHELF
+            </p>
+            <span
+              aria-hidden="true"
+              className="h-[2px] w-[40px] bg-[var(--mint)]"
+            />
+          </div>
 
           <h2
             id="featured-shelf-heading"
-            className="mt-3.5 font-heading text-[clamp(2.25rem,5vw,3.75rem)] leading-[1.05] font-bold tracking-[-0.03em] text-[var(--white)] text-balance"
+            className="mt-4 font-heading text-[clamp(2rem,5vw,3.75rem)] font-bold leading-[1.05] tracking-[-0.03em] text-[var(--white)] text-balance"
           >
-            Featured library shelf.
+            Featured Library Shelf.
           </h2>
 
-          <p className="mx-auto mt-4 max-w-[560px] font-sans text-[1.0625rem] leading-[1.6] text-[color-mix(in_srgb,var(--white)_70%,transparent)]">
+          <p className="mx-auto mt-4 max-w-[560px] font-sans text-[1.0625rem] leading-[1.6] text-[rgba(255,255,255,0.7)]">
             Discover handpicked books and resources designed to inspire growth,
             leadership and purposeful living.
           </p>
 
           <div className="mt-7 flex justify-center">
-            <Button
-              variant="primary"
-              size="lg"
+            <Link
               to="/library"
-              className="w-full sm:w-auto focus-visible:!outline-2 focus-visible:!outline-offset-2 focus-visible:!outline-[var(--mint)]"
+              className="group inline-flex min-h-[50px] w-full items-center justify-center gap-2.5 rounded-full bg-[var(--mint)] px-7 py-3 font-heading text-[0.9375rem] font-bold tracking-[0.01em] text-[var(--ink)] transition-transform duration-200 ease-[var(--ease-out)] hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--white)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--mint)] motion-reduce:transform-none motion-reduce:hover:translate-y-0 sm:w-auto"
             >
               <span>View all titles</span>
-              <ArrowRight className="h-4 w-4 stroke-[2]" aria-hidden="true" />
-            </Button>
+              <ArrowRight
+                className="h-4 w-4 stroke-[2.25] transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transform-none"
+                aria-hidden="true"
+              />
+            </Link>
           </div>
         </div>
 
-        {/* Shelf Body */}
-        {loading ? (
-          <CurvedGhostShelf tier={tier} message="Loading featured titles..." />
-        ) : loadError ? (
-          <CurvedGhostShelf
-            tier={tier}
-            message="Unable to load titles right now."
-          />
-        ) : total === 0 ? (
-          <CurvedGhostShelf
-            tier={tier}
-            message="New titles are coming soon."
-          />
+        {/* Interactive 3D Bookshelf */}
+        {total === 0 ? (
+          <EmptyGhostShelf tier={tier} />
         ) : (
           <div
             role="region"
             aria-roledescription="carousel"
             aria-label="Featured titles"
-            onKeyDown={handleShelfKeyDown}
+            tabIndex={0}
+            onKeyDown={handleStageKeyDown}
             onPointerDown={handlePointerDown}
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerCancel}
-            className="mt-10 sm:mt-14 select-none touch-pan-y"
+            className="mt-8 select-none touch-pan-y rounded-[20px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--white)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--mint)] sm:mt-12"
           >
             <div className="relative mx-auto flex items-center justify-center">
+              {/* Previous Arrow */}
               {showControls && (
                 <button
                   type="button"
                   onClick={goPrev}
-                  disabled={activeIndex === 0}
-                  aria-label="Previous featured title"
-                  className="hidden sm:inline-flex absolute left-0 z-30 h-11 w-11 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--white)_10%,transparent)] text-[var(--white)] transition-colors hover:bg-[color-mix(in_srgb,var(--white)_18%,transparent)] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mint)]"
+                  aria-label="Previous title"
+                  className="absolute left-0 top-1/2 z-40 inline-flex h-[40px] w-[40px] -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-[1.5px] border-[var(--mint)] bg-[color-mix(in_srgb,var(--ink)_55%,transparent)] text-[var(--white)] transition-transform duration-200 hover:scale-105 hover:bg-[color-mix(in_srgb,var(--mint)_18%,transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--white)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--mint)] motion-reduce:transform-none sm:h-[48px] sm:w-[48px]"
                 >
-                  <ArrowLeft className="h-5 w-5 stroke-[2]" aria-hidden="true" />
+                  <ChevronLeft className="h-5 w-5 stroke-[2.25]" aria-hidden="true" />
                 </button>
               )}
 
-              {/* 3D Curved Perspective Track */}
+              {/* 3D Perspective Stage */}
               <div
-                className="relative flex h-[390px] w-full items-start justify-center pt-2 sm:h-[440px] lg:h-[520px]"
+                className="relative flex h-[390px] w-full items-end justify-center sm:h-[450px] lg:h-[520px]"
                 style={{ perspective: '1400px', transformStyle: 'preserve-3d' }}
               >
-                {sortedItems.map((item, index) => {
-                  const offset = index - activeIndex;
+                {/* Soft mint radial light glow behind and slightly below the books */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-[10px] left-1/2 z-0 h-[160px] w-[70%] -translate-x-1/2 rounded-full blur-[30px]"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse at center, rgba(39,195,147,0.18) 0%, transparent 70%)',
+                  }}
+                />
+
+                {/* Books aligned to the same baseline (side books slightly higher for depth) */}
+                {books.map((book, index) => {
+                  const offset = getCircularOffset(index, activeIndex, total);
                   const isActive = index === activeIndex;
-                  const curveStyle = getCurveStyle(offset, tier);
+                  const stageStyle = getStageTransform(offset, tier);
 
                   return (
                     <button
-                      key={item.id}
+                      key={book.id}
                       type="button"
-                      onClick={() => handleItemClick(item, index)}
-                      aria-label={`${item.title}, ${index + 1} of ${total}`}
+                      onClick={() => handleBookClick(book, index)}
+                      aria-label={`${book.title}, ${index + 1} of ${total}`}
                       aria-current={isActive ? 'true' : undefined}
-                      className={`shelf-item-transition absolute w-[220px] sm:w-[240px] lg:w-[300px] cursor-pointer rounded-[12px] bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--mint)] ${
+                      className={`shelf-item-transition absolute bottom-[52px] w-[220px] cursor-pointer rounded-[12px] bg-transparent p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--white)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--mint)] sm:bottom-[64px] sm:w-[240px] lg:bottom-[70px] lg:w-[300px] ${
                         isActive ? 'shelf-active-book' : ''
                       }`}
-                      style={curveStyle}
+                      style={stageStyle}
                     >
-                      <ShelfCover item={item} isActive={isActive} />
+                      <ShelfBookCover book={book} isActive={isActive} />
                     </button>
                   );
                 })}
               </div>
 
+              {/* Next Arrow */}
               {showControls && (
                 <button
                   type="button"
                   onClick={goNext}
-                  disabled={activeIndex === total - 1}
-                  aria-label="Next featured title"
-                  className="hidden sm:inline-flex absolute right-0 z-30 h-11 w-11 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--white)_10%,transparent)] text-[var(--white)] transition-colors hover:bg-[color-mix(in_srgb,var(--white)_18%,transparent)] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mint)]"
+                  aria-label="Next title"
+                  className="absolute right-0 top-1/2 z-40 inline-flex h-[40px] w-[40px] -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-[1.5px] border-[var(--mint)] bg-[color-mix(in_srgb,var(--ink)_55%,transparent)] text-[var(--white)] transition-transform duration-200 hover:scale-105 hover:bg-[color-mix(in_srgb,var(--mint)_18%,transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--white)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--mint)] motion-reduce:transform-none sm:h-[48px] sm:w-[48px]"
                 >
-                  <ArrowRight className="h-5 w-5 stroke-[2]" aria-hidden="true" />
+                  <ChevronRight className="h-5 w-5 stroke-[2.25]" aria-hidden="true" />
                 </button>
               )}
             </div>
 
-            {/* Active Book Caption (Title, Author if present, Book tag) */}
-            {activeItem && (
+            {/* Active Title Caption Only */}
+            {activeBook && (
               <div
-                key={activeItem.id}
-                className="shelf-caption-fade mx-auto mt-2 max-w-[440px] text-center"
+                key={activeBook.id}
+                className="shelf-caption-fade mx-auto mt-3 max-w-[440px] text-center"
               >
-                <div className="flex items-center justify-center gap-2">
-                  <span className="inline-flex items-center rounded-full bg-[var(--mint)] px-2.5 py-0.5 font-heading text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--ink)]">
-                    Book
-                  </span>
-                </div>
-
-                <h3 className="mt-2.5 font-heading text-[1.25rem] sm:text-[1.375rem] font-bold leading-snug text-[var(--white)]">
-                  {activeItem.title}
-                </h3>
-
-                {activeItem.author && (
-                  <p className="mt-1 font-sans text-[15px] text-[color-mix(in_srgb,var(--white)_75%,transparent)]">
-                    {activeItem.author}
-                  </p>
-                )}
+                <p className="font-heading text-[1.25rem] font-bold leading-snug text-[var(--white)] sm:text-[1.5rem]">
+                  {activeBook.title}
+                </p>
               </div>
             )}
 
-            {/* Pagination Dots + Mobile Prev/Next when more than 3 items */}
+            {/* Pagination Dots */}
             {showControls && (
-              <div className="mt-6 flex items-center justify-center gap-3">
-                <button
-                  type="button"
-                  onClick={goPrev}
-                  disabled={activeIndex === 0}
-                  aria-label="Previous featured title"
-                  className="inline-flex sm:hidden h-11 w-11 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--white)_10%,transparent)] text-[var(--white)] disabled:opacity-35 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mint)]"
-                >
-                  <ArrowLeft className="h-4 w-4 stroke-[2]" aria-hidden="true" />
-                </button>
-
-                <div className="flex items-center gap-2">
-                  {sortedItems.map((item, index) => {
-                    const isCurrent = index === activeIndex;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => setActiveIndex(index)}
-                        aria-label={`Show ${item.title}`}
-                        aria-current={isCurrent ? 'true' : undefined}
-                        className={`h-2 rounded-full transition-all duration-300 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mint)] ${
-                          isCurrent
-                            ? 'w-6 bg-[var(--mint)]'
-                            : 'w-2 bg-[color-mix(in_srgb,var(--white)_35%,transparent)] hover:bg-[color-mix(in_srgb,var(--white)_60%,transparent)]'
-                        }`}
-                      />
-                    );
-                  })}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={goNext}
-                  disabled={activeIndex === total - 1}
-                  aria-label="Next featured title"
-                  className="inline-flex sm:hidden h-11 w-11 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--white)_10%,transparent)] text-[var(--white)] disabled:opacity-35 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mint)]"
-                >
-                  <ArrowRight className="h-4 w-4 stroke-[2]" aria-hidden="true" />
-                </button>
+              <div className="mt-5 flex items-center justify-center gap-2.5">
+                {books.map((book, index) => {
+                  const isCurrent = index === activeIndex;
+                  return (
+                    <button
+                      key={book.id}
+                      type="button"
+                      onClick={() => setActiveIndex(index)}
+                      aria-label={`Show ${book.title}`}
+                      aria-current={isCurrent ? 'true' : undefined}
+                      className={`h-2.5 cursor-pointer rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--white)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--mint)] motion-reduce:transition-none ${
+                        isCurrent
+                          ? 'w-7 bg-[var(--mint)]'
+                          : 'w-2.5 bg-[rgba(255,255,255,0.35)] hover:bg-[rgba(255,255,255,0.6)]'
+                      }`}
+                    />
+                  );
+                })}
               </div>
             )}
           </div>

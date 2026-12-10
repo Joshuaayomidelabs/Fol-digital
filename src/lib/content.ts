@@ -23,7 +23,7 @@ export interface ContentItem {
   slug: string;
   author: string | null;
   summary: string | null;
-  description: string | null;
+  description?: string | null;
   category_id: string | null;
   cover_path: string | null;
   file_path: string | null;
@@ -49,10 +49,34 @@ export interface FetchPublishedOptions {
   offset?: number;
 }
 
+const CONTENT_LIST_COLUMNS =
+  'id, type, title, slug, author, summary, category_id, cover_path, file_path, access_level, allow_download, status, featured, published_at';
+
 const CONTENT_COLUMNS =
   'id, type, title, slug, author, summary, description, category_id, cover_path, file_path, access_level, allow_download, status, featured, published_at';
 
 const CATEGORY_COLUMNS = 'id, name, slug';
+
+const CACHE_TTL_MS = 60_000;
+
+interface CacheEntry<T> {
+  value: T;
+  expiresAt: number;
+}
+
+const publishedCache = new Map<string, CacheEntry<ContentItem[]>>();
+const categoriesCache = new Map<string, CacheEntry<Category[]>>();
+
+function getPublishedCacheKey(options: FetchPublishedOptions): string {
+  return JSON.stringify({
+    type: options.type ?? '',
+    categoryId: options.categoryId ?? '',
+    search: typeof options.search === 'string' ? options.search.trim() : '',
+    featured: typeof options.featured === 'boolean' ? options.featured : null,
+    limit: typeof options.limit === 'number' ? options.limit : null,
+    offset: typeof options.offset === 'number' ? options.offset : null,
+  });
+}
 
 function sanitizeSearchTerm(raw: string): string {
   return raw
@@ -71,12 +95,22 @@ export async function fetchPublished(
     return { data: [], error: new Error('Catalog service unavailable.') };
   }
 
+  const cacheKey = getPublishedCacheKey(options);
+  const now = Date.now();
+  const cached = publishedCache.get(cacheKey);
+  if (cached) {
+    if (cached.expiresAt > now) {
+      return { data: cached.value, error: null };
+    }
+    publishedCache.delete(cacheKey);
+  }
+
   try {
     const { type, categoryId, search, featured, limit, offset } = options;
 
     let query = supabase
       .from('content_items')
-      .select(CONTENT_COLUMNS)
+      .select(CONTENT_LIST_COLUMNS)
       .eq('status', 'published');
 
     if (type) {
@@ -118,8 +152,14 @@ export async function fetchPublished(
       return { data: [], error: new Error(error.message) };
     }
 
+    const items = (data ?? []) as ContentItem[];
+    publishedCache.set(cacheKey, {
+      value: items,
+      expiresAt: Date.now() + CACHE_TTL_MS,
+    });
+
     return {
-      data: (data ?? []) as ContentItem[],
+      data: items,
       error: null,
     };
   } catch (err) {
@@ -174,6 +214,16 @@ export async function fetchCategories(): Promise<{
     return { data: [], error: new Error('Catalog service unavailable.') };
   }
 
+  const cacheKey = 'all';
+  const now = Date.now();
+  const cached = categoriesCache.get(cacheKey);
+  if (cached) {
+    if (cached.expiresAt > now) {
+      return { data: cached.value, error: null };
+    }
+    categoriesCache.delete(cacheKey);
+  }
+
   try {
     const { data, error } = await supabase
       .from('categories')
@@ -184,8 +234,14 @@ export async function fetchCategories(): Promise<{
       return { data: [], error: new Error(error.message) };
     }
 
+    const categories = (data ?? []) as Category[];
+    categoriesCache.set(cacheKey, {
+      value: categories,
+      expiresAt: Date.now() + CACHE_TTL_MS,
+    });
+
     return {
-      data: (data ?? []) as Category[],
+      data: categories,
       error: null,
     };
   } catch (err) {

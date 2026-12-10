@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -69,67 +70,106 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [roleLoading, setRoleLoading] = useState<boolean>(isSupabaseConfigured);
   const [isRecoverySession, setIsRecoverySession] = useState<boolean>(false);
 
-  const loadProfileAndRole = useCallback(async (activeUser: User | null) => {
-    if (!activeUser || !supabase) {
-      setProfile(null);
-      setRole('member');
-      setRoleLoading(false);
-      return;
-    }
+  const loadedUserIdRef = useRef<string | null>(null);
+  const profileLoadedRef = useRef<boolean>(false);
+  const roleLoadedRef = useRef<boolean>(false);
+  const inflightUserIdRef = useRef<string | null>(null);
 
-    setRoleLoading(true);
+  const resetLoadedState = useCallback(() => {
+    loadedUserIdRef.current = null;
+    profileLoadedRef.current = false;
+    roleLoadedRef.current = false;
+    inflightUserIdRef.current = null;
+  }, []);
 
-    const fallbackName = getMetadataFullName(activeUser);
+  const loadProfileAndRole = useCallback(
+    async (activeUser: User | null) => {
+      if (!activeUser || !supabase) {
+        resetLoadedState();
+        setProfile(null);
+        setRole('member');
+        setRoleLoading(false);
+        return;
+      }
 
-    const profilePromise = (async (): Promise<UserProfile> => {
-      try {
-        const { data, error } = await supabase
-          .from('profiles')
-          .select('id, full_name')
-          .eq('id', activeUser.id)
-          .maybeSingle();
+      if (
+        loadedUserIdRef.current === activeUser.id &&
+        profileLoadedRef.current &&
+        roleLoadedRef.current
+      ) {
+        setRoleLoading(false);
+        return;
+      }
 
-        if (error || !data) {
+      if (inflightUserIdRef.current === activeUser.id) {
+        return;
+      }
+
+      inflightUserIdRef.current = activeUser.id;
+      setRoleLoading(true);
+
+      const fallbackName = getMetadataFullName(activeUser);
+
+      const profilePromise = (async (): Promise<UserProfile> => {
+        try {
+          const { data, error } = await supabase
+            .from('profiles')
+            .select('id, full_name')
+            .eq('id', activeUser.id)
+            .maybeSingle();
+
+          if (error || !data) {
+            return { id: activeUser.id, full_name: fallbackName };
+          }
+
+          return {
+            id: data.id,
+            full_name:
+              typeof data.full_name === 'string' ? data.full_name : fallbackName,
+          };
+        } catch {
           return { id: activeUser.id, full_name: fallbackName };
         }
+      })();
 
-        return {
-          id: data.id,
-          full_name:
-            typeof data.full_name === 'string' ? data.full_name : fallbackName,
-        };
-      } catch {
-        return { id: activeUser.id, full_name: fallbackName };
-      }
-    })();
+      const rolePromise = (async (): Promise<UserRole> => {
+        try {
+          const { data, error } = await supabase
+            .from('user_roles')
+            .select('role')
+            .eq('user_id', activeUser.id)
+            .maybeSingle();
 
-    const rolePromise = (async (): Promise<UserRole> => {
-      try {
-        const { data, error } = await supabase
-          .from('user_roles')
-          .select('role')
-          .eq('user_id', activeUser.id)
-          .maybeSingle();
+          if (error || !data) {
+            return 'member';
+          }
 
-        if (error || !data) {
+          return data.role === 'admin' ? 'admin' : 'member';
+        } catch {
           return 'member';
         }
+      })();
 
-        return data.role === 'admin' ? 'admin' : 'member';
-      } catch {
-        return 'member';
+      const [resolvedProfile, resolvedRole] = await Promise.all([
+        profilePromise,
+        rolePromise,
+      ]);
+
+      if (inflightUserIdRef.current !== activeUser.id) {
+        return;
       }
-    })();
 
-    const [resolvedProfile, resolvedRole] = await Promise.all([
-      profilePromise,
-      rolePromise,
-    ]);
+      loadedUserIdRef.current = activeUser.id;
+      profileLoadedRef.current = true;
+      roleLoadedRef.current = true;
+      inflightUserIdRef.current = null;
 
-    setProfile(resolvedProfile);
-    setRole(resolvedRole);
-    setRoleLoading(false);
-  }, []);
+      setProfile(resolvedProfile);
+      setRole(resolvedRole);
+      setRoleLoading(false);
+    },
+    [resetLoadedState]
+  );
 
   useEffect(() => {
     if (!supabase) {
@@ -146,13 +186,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const { data } = await supabase.auth.getSession();
         if (!mounted) return;
         const initialSession = data.session ?? null;
+        const initialUser = initialSession?.user ?? null;
         setSession(initialSession);
-        setUser(initialSession?.user ?? null);
-        await loadProfileAndRole(initialSession?.user ?? null);
+        setUser(initialUser);
+        await loadProfileAndRole(initialUser);
       } finally {
         if (mounted) {
           setLoading(false);
-          setRoleLoading(false);
+          if (inflightUserIdRef.current === null) {
+            setRoleLoading(false);
+          }
         }
       }
     }
@@ -164,11 +207,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (!mounted) return;
 
+      const nextUser = nextSession?.user ?? null;
+      const nextUserId = nextUser?.id ?? null;
+
       setSession(nextSession);
-      setUser(nextSession?.user ?? null);
-      if (nextSession?.user) {
-        setRoleLoading(true);
-      }
 
       if (event === 'PASSWORD_RECOVERY') {
         setIsRecoverySession(true);
@@ -176,10 +218,43 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setIsRecoverySession(false);
       }
 
-      void loadProfileAndRole(nextSession?.user ?? null).finally(() => {
+      if (!nextUser || event === 'SIGNED_OUT') {
+        setUser(null);
+        void loadProfileAndRole(null).finally(() => {
+          if (mounted) {
+            setLoading(false);
+            setRoleLoading(false);
+          }
+        });
+        return;
+      }
+
+      const isAlreadyLoadedSameUser =
+        loadedUserIdRef.current === nextUserId &&
+        profileLoadedRef.current &&
+        roleLoadedRef.current;
+
+      if (isAlreadyLoadedSameUser) {
+        if (event === 'USER_UPDATED') {
+          setUser(nextUser);
+        }
+        setLoading(false);
+        return;
+      }
+
+      setUser(nextUser);
+
+      if (inflightUserIdRef.current === nextUserId) {
+        return;
+      }
+
+      setRoleLoading(true);
+      void loadProfileAndRole(nextUser).finally(() => {
         if (mounted) {
           setLoading(false);
-          setRoleLoading(false);
+          if (inflightUserIdRef.current === null) {
+            setRoleLoading(false);
+          }
         }
       });
     });
@@ -258,6 +333,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     const { error } = await supabase.auth.signOut();
     if (!error) {
+      resetLoadedState();
       setIsRecoverySession(false);
       setProfile(null);
       setRole('member');
@@ -266,7 +342,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(null);
     }
     return { error };
-  }, []);
+  }, [resetLoadedState]);
 
   const resetPassword = useCallback(
     async (email: string): Promise<AuthActionResult> => {

@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight, ChevronDown, Menu, User, X } from 'lucide-react';
+import folLogo from '../assets/fol-logo-transparent.png';
+import heroWhiteLogo from '../assets/hero/fol-logo-transparent.png';
 import { useAuth } from '../context/AuthContext';
 import { Button } from './Button';
 import { Container } from './Container';
@@ -30,17 +32,21 @@ const SIGNED_IN_NAV_ITEMS: NavItem[] = [
   { label: 'About', to: '/about', hideOnCompactSignedIn: true },
 ];
 
-// TODO: Swap this white transparent logo file with a dedicated dark transparent FOL logo asset once provided.
-const LOGO_SRC = '/assets/aistudio/fol-logo-transparent_fdd00e78.png';
+export interface NavBarProps {
+  variant?: 'hero' | 'solid';
+}
 
-export function NavBar() {
+export function NavBar({ variant = 'solid' }: NavBarProps) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { user, isAdmin, loading, signOut } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isPastForty, setIsPastForty] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+
+  const isOverHero = variant === 'hero' && !isPastForty;
 
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -73,6 +79,7 @@ export function NavBar() {
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 24);
+      setIsPastForty(window.scrollY >= 40);
     };
 
     handleScroll();
@@ -200,8 +207,12 @@ export function NavBar() {
   return (
     <>
       <header
-        className={`fixed top-0 inset-x-0 z-40 ${
-          isScrolled ? 'nav-bar-scrolled' : 'nav-bar-top'
+        className={`fixed top-0 inset-x-0 z-40 transition-[background-color,border-color,box-shadow] duration-200 ease-[var(--ease-out)] ${
+          isOverHero
+            ? 'border-b border-transparent bg-transparent shadow-none'
+            : isScrolled
+              ? 'nav-bar-scrolled'
+              : 'nav-bar-top'
         }`}
       >
         <Container
@@ -209,17 +220,25 @@ export function NavBar() {
             isScrolled ? 'nav-inner-height-scrolled' : 'nav-inner-height'
           }`}
         >
-          {/* Zone 1: Dark FOL Logo on transparent, 52px tall on desktop, 40px on mobile */}
+          {/* Zone 1: FOL Logo (white over dark hero, dark on solid white navbar) */}
           <Link
             to="/"
             aria-label="FOL Digital Library — Home"
-            className="inline-flex min-h-[44px] shrink-0 items-center focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ink)]"
+            className={`inline-flex min-h-[44px] shrink-0 items-center focus-visible:outline-2 focus-visible:outline-offset-3 ${
+              isOverHero
+                ? 'focus-visible:outline-[var(--white)]'
+                : 'focus-visible:outline-[var(--ink)]'
+            }`}
           >
             {/* TODO: Replace brightness-0 filter with dedicated dark logo asset when available */}
             <img
-              src={LOGO_SRC}
+              src={isOverHero ? heroWhiteLogo : folLogo}
               alt="FOL Digital Library"
-              className="h-[40px] md:h-[52px] w-auto object-contain brightness-0 select-none"
+              width={844}
+              height={445}
+              className={`h-[40px] md:h-[52px] w-auto object-contain select-none ${
+                isOverHero ? '' : 'brightness-0'
+              }`}
               referrerPolicy="no-referrer"
             />
           </Link>
@@ -239,10 +258,18 @@ export function NavBar() {
                   key={item.label}
                   to={item.to}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`relative ${visibilityClass} min-h-[44px] items-center whitespace-nowrap shrink-0 font-heading text-[14px] font-semibold uppercase tracking-[0.08em] transition-colors duration-[var(--dur-fast)] ease-[var(--ease-out)] after:absolute after:bottom-2.5 after:left-0 after:h-[2px] after:w-full after:origin-left after:bg-[var(--mint)] after:transition-transform after:duration-[var(--dur-fast)] after:ease-[var(--ease-out)] motion-reduce:after:transition-none focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ink)] ${
-                    isActive
-                      ? 'text-[var(--mint-deep)] after:scale-x-100'
-                      : 'text-[var(--ink)] hover:text-[var(--mint-deep)] after:scale-x-0 hover:after:scale-x-100'
+                  className={`relative ${visibilityClass} min-h-[44px] items-center whitespace-nowrap shrink-0 font-heading text-[14px] font-semibold uppercase tracking-[0.08em] transition-colors duration-200 ease-[var(--ease-out)] after:absolute after:bottom-2.5 after:left-0 after:h-[2px] after:w-full after:origin-left after:bg-[var(--mint)] after:transition-transform after:duration-[var(--dur-fast)] after:ease-[var(--ease-out)] motion-reduce:after:transition-none focus-visible:outline-2 focus-visible:outline-offset-3 ${
+                    isOverHero
+                      ? `focus-visible:outline-[var(--white)] ${
+                          isActive
+                            ? 'text-[var(--mint)] after:scale-x-100'
+                            : 'text-[var(--white)] hover:text-[var(--mint)] after:scale-x-0 hover:after:scale-x-100'
+                        }`
+                      : `focus-visible:outline-[var(--ink)] ${
+                          isActive
+                            ? 'text-[var(--mint-deep)] after:scale-x-100'
+                            : 'text-[var(--ink)] hover:text-[var(--mint-deep)] after:scale-x-0 hover:after:scale-x-100'
+                        }`
                   }`}
                 >
                   {item.label}
@@ -256,7 +283,13 @@ export function NavBar() {
             <div className="hidden lg:flex items-center gap-2.5">
               {loading ? (
                 <div aria-hidden="true" className="flex items-center gap-2.5">
-                  <span className="h-[44px] w-[112px] rounded-full bg-[var(--mint-surface)] animate-pulse motion-reduce:animate-none" />
+                  <span
+                    className={`h-[44px] w-[112px] rounded-full animate-pulse motion-reduce:animate-none ${
+                      isOverHero
+                        ? 'bg-[rgba(255,255,255,0.16)]'
+                        : 'bg-[var(--mint-surface)]'
+                    }`}
+                  />
                 </div>
               ) : user ? (
                 <div ref={accountContainerRef} className="relative">
@@ -269,7 +302,11 @@ export function NavBar() {
                     aria-controls={accountMenuId}
                     onClick={() => setAccountMenuOpen((prev) => !prev)}
                     onKeyDown={handleAccountTriggerKeyDown}
-                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-[var(--ink)] bg-transparent px-4 py-2 font-heading text-[13px] font-semibold tracking-[0.02em] text-[var(--ink)] whitespace-nowrap shrink-0 transition-[transform,background-color] duration-[var(--dur-fast)] ease-[var(--ease-out)] hover:bg-[var(--mint-tint)] active:scale-[0.97] motion-reduce:transform-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ink)]"
+                    className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border px-4 py-2 font-heading text-[13px] font-semibold tracking-[0.02em] whitespace-nowrap shrink-0 transition-[transform,background-color,border-color,color] duration-200 ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:transform-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-3 ${
+                      isOverHero
+                        ? 'border-[var(--white)] bg-transparent text-[var(--white)] hover:bg-[color-mix(in_srgb,var(--white)_12%,transparent)] focus-visible:outline-[var(--white)]'
+                        : 'border-[var(--ink)] bg-transparent text-[var(--ink)] hover:bg-[var(--mint-tint)] focus-visible:outline-[var(--ink)]'
+                    }`}
                   >
                     <User className="h-3.5 w-3.5 stroke-[2]" aria-hidden="true" />
                     <span>Account</span>
@@ -343,7 +380,14 @@ export function NavBar() {
                 </div>
               ) : (
                 <>
-                  <Button variant="secondary" size="md" to="/login">
+                  <Button
+                    variant={isOverHero ? 'secondaryOnInk' : 'secondary'}
+                    size="md"
+                    to="/login"
+                    className={
+                      isOverHero ? 'focus-visible:!outline-[var(--white)]' : ''
+                    }
+                  >
                     <span>Login</span>
                     <ArrowRight className="h-3.5 w-3.5 stroke-[2]" aria-hidden="true" />
                   </Button>
@@ -362,7 +406,11 @@ export function NavBar() {
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-navigation-menu"
               aria-label="Open navigation menu"
-              className="inline-flex lg:hidden min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full border border-[var(--ink)] bg-transparent px-3.5 text-[13px] font-heading font-semibold text-[var(--ink)] transition-[transform,background-color] duration-[var(--dur-fast)] ease-[var(--ease-out)] hover:bg-[var(--mint-tint)] active:scale-[0.97] motion-reduce:transform-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ink)]"
+              className={`inline-flex lg:hidden min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full border px-3.5 text-[13px] font-heading font-semibold transition-[transform,background-color,border-color,color] duration-200 ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:transform-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-3 ${
+                isOverHero
+                  ? 'border-[var(--white)] bg-transparent text-[var(--white)] hover:bg-[color-mix(in_srgb,var(--white)_12%,transparent)] focus-visible:outline-[var(--white)]'
+                  : 'border-[var(--ink)] bg-transparent text-[var(--ink)] hover:bg-[var(--mint-tint)] focus-visible:outline-[var(--ink)]'
+              }`}
             >
               <span>Menu</span>
               <Menu className="h-4 w-4 stroke-[2]" aria-hidden="true" />
@@ -389,8 +437,11 @@ export function NavBar() {
                 className="inline-flex min-h-[44px] shrink-0 items-center focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ink)]"
               >
                 <img
-                  src={LOGO_SRC}
+                  src={folLogo}
                   alt="FOL Digital Library"
+                  width={844}
+                  height={445}
+                  loading="lazy"
                   className="h-[40px] w-auto object-contain brightness-0 select-none"
                   referrerPolicy="no-referrer"
                 />

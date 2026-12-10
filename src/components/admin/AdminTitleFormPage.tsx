@@ -24,6 +24,7 @@ import {
   formatFileSize,
   getAdminErrorMessage,
   insertAdminTitle,
+  prepareCoverForUpload,
   removeStorageObject,
   SLUG_REGEX,
   slugify,
@@ -154,9 +155,14 @@ export function AdminTitleFormPage() {
     null
   );
   const [existingFilePath, setExistingFilePath] = useState<string | null>(null);
+  const [existingPublishedAt, setExistingPublishedAt] = useState<string | null>(
+    null
+  );
   const [coverImageBroken, setCoverImageBroken] = useState(false);
 
   const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [coverUploadFile, setCoverUploadFile] = useState<File | null>(null);
+  const [preparingCover, setPreparingCover] = useState(false);
   const [coverPreviewUrl, setCoverPreviewUrl] = useState<string | null>(null);
   const [coverError, setCoverError] = useState<string | null>(null);
 
@@ -173,6 +179,11 @@ export function AdminTitleFormPage() {
 
   const [saving, setSaving] = useState(false);
   const [uploadStepLabel, setUploadStepLabel] = useState<string | null>(null);
+  const [activeUploadInfo, setActiveUploadInfo] = useState<{
+    label: string;
+    fileName: string;
+    fileSize: number;
+  } | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveSuccess, setSaveSuccess] = useState<string | null>(
     locationState?.savedMessage ?? null
@@ -180,10 +191,13 @@ export function AdminTitleFormPage() {
   const [cleanupWarning, setCleanupWarning] = useState<string | null>(null);
 
   const [leaveConfirmOpen, setLeaveConfirmOpen] = useState(false);
+  const [publishNoFileConfirmOpen, setPublishNoFileConfirmOpen] =
+    useState(false);
 
   const newTitleIdRef = useRef<string>(crypto.randomUUID());
   const coverInputRef = useRef<HTMLInputElement>(null);
   const contentInputRef = useRef<HTMLInputElement>(null);
+  const coverSelectSeqRef = useRef<number>(0);
 
   // Create & revoke local preview URL cleanly when selecting a cover image
   useEffect(() => {
@@ -236,6 +250,7 @@ export function AdminTitleFormPage() {
           setInitialWasArchived(itemResult.data.status === 'archived');
           setExistingCoverPath(itemResult.data.cover_path);
           setExistingFilePath(itemResult.data.file_path);
+          setExistingPublishedAt(itemResult.data.published_at ?? null);
           setCoverImageBroken(false);
         }
       } else {
@@ -248,6 +263,7 @@ export function AdminTitleFormPage() {
         setInitialWasArchived(false);
         setExistingCoverPath(null);
         setExistingFilePath(null);
+        setExistingPublishedAt(null);
         newTitleIdRef.current = crypto.randomUUID();
       }
 
@@ -269,9 +285,9 @@ export function AdminTitleFormPage() {
     );
   }, [form, baseline, coverFile, contentFile]);
 
-  // Browser tab / refresh unsaved changes warning
+  // Browser tab / refresh unsaved changes & active upload warning
   useEffect(() => {
-    if (!isDirty || saving) return;
+    if (!isDirty && !saving) return;
 
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
       event.preventDefault();
@@ -309,7 +325,7 @@ export function AdminTitleFormPage() {
     }));
   };
 
-  const handleCoverSelect = (event: ChangeEvent<HTMLInputElement>) => {
+  const handleCoverSelect = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0] ?? null;
     setCoverError(null);
     setSaveError(null);
@@ -327,8 +343,19 @@ export function AdminTitleFormPage() {
       return;
     }
 
+    const selectionSeq = ++coverSelectSeqRef.current;
     setCoverFile(file);
+    setCoverUploadFile(null);
+    setPreparingCover(true);
     setCoverImageBroken(false);
+
+    const prepared = await prepareCoverForUpload(file);
+    if (coverSelectSeqRef.current !== selectionSeq) {
+      return;
+    }
+
+    setCoverUploadFile(prepared);
+    setPreparingCover(false);
   };
 
   const handleContentFileSelect = (event: ChangeEvent<HTMLInputElement>) => {
@@ -352,10 +379,7 @@ export function AdminTitleFormPage() {
     setContentFile(file);
   };
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (saving || !isConfigured) return;
-
+  const validateBeforeSave = () => {
     setSaveError(null);
     setSaveSuccess(null);
     setCleanupWarning(null);
@@ -425,13 +449,42 @@ export function AdminTitleFormPage() {
       (contentFile && !fileValidationExt)
     ) {
       setSaveError('Please fix the highlighted fields before saving.');
-      return;
+      return null;
     }
 
     if (!user?.id) {
       setSaveError("You don't have permission to do that.");
-      return;
+      return null;
     }
+
+    return {
+      userId: user.id,
+      trimmedTitle,
+      trimmedSlug,
+      trimmedAuthor,
+      trimmedSummary,
+      trimmedDescription,
+      coverValidationExt,
+      fileValidationExt,
+    };
+  };
+
+  const executeSave = async () => {
+    if (saving || !isConfigured) return;
+
+    const validated = validateBeforeSave();
+    if (!validated) return;
+
+    const {
+      userId,
+      trimmedTitle,
+      trimmedSlug,
+      trimmedAuthor,
+      trimmedSummary,
+      trimmedDescription,
+      coverValidationExt,
+      fileValidationExt,
+    } = validated;
 
     const targetId = id ?? newTitleIdRef.current;
     const previousCoverPath = existingCoverPath;
@@ -443,14 +496,25 @@ export function AdminTitleFormPage() {
     setSaving(true);
 
     try {
-      // 1. Upload newly selected cover image first
+      // 1. Upload newly selected cover image first (WebP resized <= 1000px)
       if (coverFile && coverValidationExt) {
-        setUploadStepLabel('Uploading cover...');
-        const storagePath = `${crypto.randomUUID()}.${coverValidationExt}`;
+        const preparedCover =
+          coverUploadFile ?? (await prepareCoverForUpload(coverFile));
+        const finalCoverExt =
+          preparedCover.type === 'image/webp' ? 'webp' : coverValidationExt;
+        const step = 'Uploading cover…';
+        setUploadStepLabel(step);
+        setActiveUploadInfo({
+          label: step,
+          fileName: preparedCover.name,
+          fileSize: preparedCover.size,
+        });
+
+        const storagePath = `${crypto.randomUUID()}.${finalCoverExt}`;
         const coverResult = await uploadStorageObject(
           'covers',
           storagePath,
-          coverFile
+          preparedCover
         );
         if (coverResult.errorKind || !coverResult.path) {
           setSaveError(getAdminErrorMessage(coverResult.errorKind));
@@ -461,7 +525,14 @@ export function AdminTitleFormPage() {
 
       // 2. Upload newly selected content file next (at {titleId}/{uuid}.{ext})
       if (contentFile && fileValidationExt) {
-        setUploadStepLabel('Uploading file...');
+        const step = 'Uploading file…';
+        setUploadStepLabel(step);
+        setActiveUploadInfo({
+          label: step,
+          fileName: contentFile.name,
+          fileSize: contentFile.size,
+        });
+
         const storagePath = `${targetId}/${crypto.randomUUID()}.${fileValidationExt}`;
         const fileResult = await uploadStorageObject(
           'content-files',
@@ -479,9 +550,14 @@ export function AdminTitleFormPage() {
       }
 
       // 3. Save database row
-      setUploadStepLabel('Saving title...');
+      setUploadStepLabel('Saving title…');
+      setActiveUploadInfo(null);
       const nextCoverPath = uploadedCoverPath ?? previousCoverPath;
       const nextFilePath = uploadedFilePath ?? previousFilePath;
+      const nextPublishedAt =
+        form.status === 'published'
+          ? existingPublishedAt || new Date().toISOString()
+          : existingPublishedAt;
 
       const rowPayload = {
         type: form.type,
@@ -497,13 +573,14 @@ export function AdminTitleFormPage() {
         allow_download: form.allowDownload,
         featured: form.featured,
         status: form.status,
+        published_at: nextPublishedAt,
       };
 
       const saveResult = id
         ? await updateAdminTitle(id, rowPayload)
         : await insertAdminTitle({
             id: targetId,
-            created_by: user.id,
+            created_by: userId,
             ...rowPayload,
           });
 
@@ -557,7 +634,9 @@ export function AdminTitleFormPage() {
       setInitialWasArchived(savedRow.status === 'archived');
       setExistingCoverPath(savedRow.cover_path);
       setExistingFilePath(savedRow.file_path);
+      setExistingPublishedAt(savedRow.published_at ?? nextPublishedAt);
       setCoverFile(null);
+      setCoverUploadFile(null);
       setContentFile(null);
       if (coverInputRef.current) coverInputRef.current.value = '';
       if (contentInputRef.current) contentInputRef.current.value = '';
@@ -574,7 +653,23 @@ export function AdminTitleFormPage() {
     } finally {
       setSaving(false);
       setUploadStepLabel(null);
+      setActiveUploadInfo(null);
     }
+  };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (saving || preparingCover || !isConfigured) return;
+
+    const validated = validateBeforeSave();
+    if (!validated) return;
+
+    if (form.status === 'published' && !existingFilePath && !contentFile) {
+      setPublishNoFileConfirmOpen(true);
+      return;
+    }
+
+    await executeSave();
   };
 
   if (!isConfigured) {
@@ -1196,7 +1291,10 @@ export function AdminTitleFormPage() {
                           type="button"
                           disabled={saving}
                           onClick={() => {
+                            coverSelectSeqRef.current += 1;
                             setCoverFile(null);
+                            setCoverUploadFile(null);
+                            setPreparingCover(false);
                             setCoverError(null);
                             if (coverInputRef.current) {
                               coverInputRef.current.value = '';
@@ -1214,9 +1312,27 @@ export function AdminTitleFormPage() {
                     </p>
 
                     {coverFile && (
-                      <p className="font-sans text-[13px] font-semibold text-[var(--ink)] tabular-nums break-all">
-                        Selected: {coverFile.name} ({formatFileSize(coverFile.size)})
-                      </p>
+                      <div className="space-y-1">
+                        <p className="font-sans text-[13px] font-semibold text-[var(--ink)] tabular-nums break-all">
+                          Selected: {coverFile.name} ({formatFileSize(coverFile.size)})
+                        </p>
+                        {preparingCover ? (
+                          <p className="font-sans text-[13px] text-[var(--ink-soft)]">
+                            Preparing WebP cover…
+                          </p>
+                        ) : (
+                          coverUploadFile && (
+                            <p className="font-sans text-[13px] font-semibold text-[var(--mint-deep)] tabular-nums">
+                              Cover will upload as{' '}
+                              {Math.max(
+                                1,
+                                Math.round(coverUploadFile.size / 1024)
+                              )}{' '}
+                              KB
+                            </p>
+                          )
+                        )}
+                      </div>
                     )}
 
                     {!coverFile && existingCoverPath && (
@@ -1329,13 +1445,44 @@ export function AdminTitleFormPage() {
                 {saving && uploadStepLabel && (
                   <div
                     role="status"
-                    className="mt-3 inline-flex items-center gap-2 font-sans text-[14px] font-semibold text-[var(--mint-deep)]"
+                    className="mt-4 rounded-[14px] border border-[var(--mint)] bg-[var(--mint-surface)] p-4 space-y-2.5"
                   >
-                    <Loader2
-                      className="h-4 w-4 animate-spin motion-reduce:animate-none"
-                      aria-hidden="true"
-                    />
-                    <span>{uploadStepLabel}</span>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="inline-flex items-center gap-2 font-sans text-[14px] font-semibold text-[var(--mint-deep)]">
+                        <Loader2
+                          className="h-4 w-4 shrink-0 animate-spin motion-reduce:animate-none"
+                          aria-hidden="true"
+                        />
+                        <span>{uploadStepLabel}</span>
+                      </div>
+
+                      {activeUploadInfo && (
+                        <span className="font-sans text-[13px] font-semibold text-[var(--ink)] tabular-nums">
+                          {formatFileSize(activeUploadInfo.fileSize)}
+                        </span>
+                      )}
+                    </div>
+
+                    {activeUploadInfo && (
+                      <p className="font-sans text-[13px] text-[var(--ink)] truncate">
+                        {activeUploadInfo.fileName}
+                      </p>
+                    )}
+
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--mint-tint)]">
+                      <div
+                        className="h-full w-2/5 rounded-full bg-[var(--mint-deep)] motion-reduce:w-full motion-reduce:animate-none"
+                        style={{
+                          animation:
+                            'admin-upload-indeterminate 1.4s ease-in-out infinite',
+                        }}
+                      />
+                    </div>
+
+                    <p className="font-sans text-[13px] text-[var(--ink-soft)]">
+                      Large files can take a few minutes. Please keep this page
+                      open.
+                    </p>
                   </div>
                 )}
               </div>
@@ -1358,7 +1505,7 @@ export function AdminTitleFormPage() {
                 type="submit"
                 variant="primary"
                 size="lg"
-                disabled={saving}
+                disabled={saving || preparingCover}
                 className="w-full sm:w-auto disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
               >
                 {saving ? (
@@ -1367,7 +1514,7 @@ export function AdminTitleFormPage() {
                       className="h-4 w-4 animate-spin motion-reduce:animate-none"
                       aria-hidden="true"
                     />
-                    <span>{uploadStepLabel || 'Saving...'}</span>
+                    <span>{uploadStepLabel || 'Saving…'}</span>
                   </>
                 ) : (
                   <span>{isEditing ? 'Save changes' : 'Create title'}</span>
@@ -1377,6 +1524,24 @@ export function AdminTitleFormPage() {
           </form>
         )}
       </Container>
+
+      <style>{`
+        @keyframes admin-upload-indeterminate {
+          0% {
+            transform: translateX(-100%);
+          }
+          100% {
+            transform: translateX(350%);
+          }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          @keyframes admin-upload-indeterminate {
+            0%, 100% {
+              transform: none;
+            }
+          }
+        }
+      `}</style>
 
       <ConfirmDialog
         open={leaveConfirmOpen}
@@ -1390,6 +1555,20 @@ export function AdminTitleFormPage() {
           navigate('/admin?tab=titles');
         }}
         onCancel={() => setLeaveConfirmOpen(false)}
+      />
+
+      <ConfirmDialog
+        open={publishNoFileConfirmOpen}
+        title="Publish without file?"
+        description="This title has no file yet. Visitors will see it but cannot open it. Publish anyway?"
+        confirmLabel="Publish anyway"
+        cancelLabel="Go back"
+        busy={saving}
+        onConfirm={() => {
+          setPublishNoFileConfirmOpen(false);
+          void executeSave();
+        }}
+        onCancel={() => setPublishNoFileConfirmOpen(false)}
       />
     </section>
   );

@@ -80,11 +80,6 @@ body {
   transform: translateY(-4px);
 }
 
-/* Soft shadow strictly under the phone frames */
-.phone-shadow {
-  box-shadow: 0 24px 48px -12px color-mix(in srgb, var(--ink) 22%, transparent);
-}
-
 /* Keyframes (transform & opacity only) */
 @keyframes rise-fade-24 {
   from {
@@ -156,50 +151,41 @@ body {
   animation: drift-c 12s ease-in-out -7s infinite;
 }
 
+@media (min-width: 1024px) {
+  .hero-stage-mask {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 90px);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 90px);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  @keyframes hero-bubble-enter {
+  @keyframes hero-stage-zoom {
+    from {
+      transform: scale(1);
+    }
+    to {
+      transform: scale(1.06);
+    }
+  }
+
+  .hero-stage-zoom {
+    transform-origin: right top;
+    animation: hero-stage-zoom 24s ease-in-out infinite alternate;
+  }
+
+  @keyframes hero-content-rise {
     from {
       opacity: 0;
-      transform: scale(0.92);
+      transform: translate3d(0, 16px, 0);
     }
     to {
       opacity: 1;
-      transform: scale(1);
+      transform: translate3d(0, 0, 0);
     }
   }
 
-  @keyframes hero-bubble-float {
-    0%,
-    100% {
-      transform: translate3d(0, -6px, 0);
-    }
-    50% {
-      transform: translate3d(0, 6px, 0);
-    }
-  }
-
-  .hero-bubble-enter {
-    animation: hero-bubble-enter 520ms var(--ease-out) both;
-  }
-
-  .hero-bubble-float-1 {
-    animation: hero-bubble-float 7s ease-in-out 520ms infinite;
-  }
-
-  .hero-bubble-float-2 {
-    animation: hero-bubble-float 8.5s ease-in-out -2.4s infinite;
-  }
-
-  .hero-bubble-float-3 {
-    animation: hero-bubble-float 6.5s ease-in-out -4.1s infinite;
-  }
-
-  .hero-bubble-hover {
-    transition: transform var(--dur-fast) var(--ease-out);
-  }
-
-  .hero-bubble-hover:hover {
-    transform: translate3d(0, -4px, 0);
+  .hero-content-rise {
+    animation: hero-content-rise var(--dur-base) var(--ease-out) both;
   }
 
   @keyframes app-phone-float {
@@ -266,16 +252,45 @@ body {
 
   .shelf-item-transition {
     transition:
-      transform 500ms cubic-bezier(0.2, 0.8, 0.2, 1),
-      opacity 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      transform 450ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 450ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
-  .shelf-active-book-lift {
-    transition: transform 250ms ease;
+  @keyframes shelf-active-float {
+    0%,
+    100% {
+      transform: translate3d(0, -6px, 0);
+    }
+    50% {
+      transform: translate3d(0, 6px, 0);
+    }
   }
 
-  .shelf-active-book:hover .shelf-active-book-lift {
-    transform: translate3d(0, -6px, 0);
+  .shelf-active-float {
+    animation: shelf-active-float 6s ease-in-out infinite;
+  }
+
+  .shelf-active-lift {
+    transition: transform 450ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .shelf-active-book:hover .shelf-active-lift {
+    transform: perspective(1400px) translate3d(0, -8px, 0) rotateX(4deg) scale(1.03);
+  }
+
+  .shelf-active-cover {
+    transition: filter 450ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .shelf-active-book:hover .shelf-active-cover {
+    filter: drop-shadow(0 0 22px rgba(39, 195, 147, 0.78))
+      drop-shadow(0 12px 18px rgba(0, 0, 0, 0.35));
+  }
+
+  .shelf-view-pill {
+    transition:
+      opacity 250ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      transform 250ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
   @keyframes shelf-caption-fade {
@@ -306,20 +321,79 @@ body {
   .shelf-ghost-shimmer {
     animation: shelf-ghost-shimmer 2.4s ease-in-out infinite;
   }
+
+  @keyframes features-phone-float {
+    0%,
+    100% {
+      transform: translate3d(0, -6px, 0);
+    }
+    50% {
+      transform: translate3d(0, 6px, 0);
+    }
+  }
+
+  .features-phone-float-front {
+    animation: features-phone-float 6.8s ease-in-out infinite;
+  }
+
+  .features-phone-float-back {
+    animation: features-phone-float 8.4s ease-in-out -3.1s infinite;
+  }
+
+  .features-showcase-card {
+    transition:
+      transform 250ms ease,
+      box-shadow 250ms ease;
+  }
+
+  .features-showcase-card:hover {
+    transform: translate3d(0, -4px, 0);
+    box-shadow: 0 18px 36px rgba(14, 13, 28, 0.1);
+  }
+
+  .features-showcase-icon {
+    transition:
+      background-color 250ms ease,
+      color 250ms ease;
+  }
+
+  .features-showcase-card:hover .features-showcase-icon {
+    background-color: var(--mint);
+    color: var(--ink);
+  }
+
+  .reveal-fade-up-20 {
+    transition:
+      opacity var(--dur-base) var(--ease-out),
+      transform var(--dur-base) var(--ease-out);
+  }
+
+  .footer-cta-banner {
+    transition: transform 250ms var(--ease-out);
+  }
+
+  .footer-cta-banner:hover {
+    transform: translate3d(0, -3px, 0);
+  }
+
+  .footer-cta-square {
+    transition:
+      background-color 250ms var(--ease-out),
+      color 250ms var(--ease-out);
+  }
+
+  .footer-cta-arrow {
+    transition: transform 250ms var(--ease-out);
+  }
+
+  .footer-cta-banner:hover .footer-cta-arrow {
+    transform: translate3d(4px, -4px, 0);
+  }
 }
 
-@keyframes card-float-6 {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(0, -6px, 0);
-  }
-}
-
-.anim-card-float-6 {
-  animation: card-float-6 5.5s ease-in-out infinite;
+.footer-cta-banner:hover .footer-cta-square {
+  background-color: var(--ink);
+  color: var(--white);
 }
 
 /* Scroll reveal helper classes (transform & opacity only) */
@@ -329,22 +403,21 @@ body {
     transform var(--dur-base) var(--ease-out);
 }
 
-.reveal-slide-x-40 {
-  transition:
-    opacity var(--dur-slow) var(--ease-out),
-    transform var(--dur-slow) var(--ease-out);
+/* Featured Shelf resting glow + View book pill visibility */
+.shelf-active-cover {
+  filter: drop-shadow(0 0 14px rgba(39, 195, 147, 0.55))
+    drop-shadow(0 12px 18px rgba(0, 0, 0, 0.35));
 }
 
-.reveal-pop-96 {
-  transition:
-    opacity var(--dur-base) var(--ease-out),
-    transform var(--dur-base) var(--ease-out);
+.shelf-view-pill {
+  opacity: 0;
+  transform: translate3d(0, 6px, 0);
 }
 
-.reveal-scale-in {
-  transition:
-    opacity var(--dur-base) var(--ease-out),
-    transform var(--dur-base) var(--ease-out);
+.shelf-active-book:hover .shelf-view-pill,
+.shelf-active-book:focus-visible .shelf-view-pill {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
 }
 
 /* White Navigation Bar with 1px --border-ink bottom border */
@@ -353,7 +426,9 @@ body {
   border-bottom: 1px solid var(--border-ink);
   box-shadow: none;
   transition:
-    box-shadow var(--dur-fast) var(--ease-out);
+    background-color 200ms var(--ease-out),
+    border-color 200ms var(--ease-out),
+    box-shadow 200ms var(--ease-out);
 }
 
 .nav-bar-scrolled {
@@ -361,7 +436,9 @@ body {
   border-bottom: 1px solid var(--border-ink);
   box-shadow: 0 8px 24px color-mix(in srgb, var(--ink) 8%, transparent);
   transition:
-    box-shadow var(--dur-fast) var(--ease-out);
+    background-color 200ms var(--ease-out),
+    border-color 200ms var(--ease-out),
+    box-shadow 200ms var(--ease-out);
 }
 
 .nav-inner-height {
@@ -423,17 +500,14 @@ body {
   .anim-route-fade,
   .anim-drift-a,
   .anim-drift-b,
-  .anim-drift-c,
-  .anim-card-float-6 {
+  .anim-drift-c {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
   }
 
-  .reveal-fade-up-28,
-  .reveal-slide-x-40,
-  .reveal-pop-96,
-  .reveal-scale-in {
+  .reveal-fade-up-20,
+  .reveal-fade-up-28 {
     transition: none !important;
     opacity: 1 !important;
     transform: none !important;

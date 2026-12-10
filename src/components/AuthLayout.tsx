@@ -1,10 +1,8 @@
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
+import folLogo from '../assets/fol-logo-transparent.png';
 import { Container } from './Container';
-
-// TODO: Swap this white transparent logo file with a dedicated dark transparent FOL logo asset once provided.
-const LOGO_SRC = '/assets/aistudio/fol-logo-transparent_fdd00e78.png';
 
 interface AuthLayoutProps {
   pageTitle: string;
@@ -57,8 +55,11 @@ export function AuthLayout({
               className="inline-flex min-h-[44px] items-center rounded-lg px-2 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ink)]"
             >
               <img
-                src={LOGO_SRC}
+                src={folLogo}
                 alt="FOL Digital Library"
+                width={844}
+                height={445}
+                loading="lazy"
                 className="h-[40px] w-auto object-contain brightness-0 select-none"
                 referrerPolicy="no-referrer"
               />

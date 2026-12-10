@@ -41,6 +41,8 @@ export type AdminErrorKind =
   | 'permission'
   | 'unique'
   | 'not_found'
+  | 'too_large'
+  | 'network'
   | 'generic';
 
 export interface AdminResult<T> {
@@ -82,31 +84,64 @@ export function classifySupabaseError(err: unknown): AdminErrorKind {
   if (!err || typeof err !== 'object') return 'generic';
   const record = err as {
     code?: unknown;
+    name?: unknown;
     status?: unknown;
     statusCode?: unknown;
     message?: unknown;
+    originalError?: unknown;
   };
 
   const code = typeof record.code === 'string' ? record.code : '';
+  const name =
+    typeof record.name === 'string' ? record.name.toLowerCase() : '';
   const status = Number(record.statusCode ?? record.status);
   const message =
     typeof record.message === 'string' ? record.message.toLowerCase() : '';
+  const originalMessage =
+    record.originalError &&
+    typeof record.originalError === 'object' &&
+    'message' in record.originalError &&
+    typeof (record.originalError as { message?: unknown }).message === 'string'
+      ? (record.originalError as { message: string }).message.toLowerCase()
+      : '';
+  const combinedMessage = `${message} ${originalMessage}`.trim();
 
   if (code === '23505') {
     return 'unique';
   }
 
   if (
+    status === 413 ||
+    combinedMessage.includes('exceeded the maximum allowed size') ||
+    combinedMessage.includes('payload too large')
+  ) {
+    return 'too_large';
+  }
+
+  if (
+    err instanceof TypeError ||
+    record.originalError instanceof TypeError ||
+    name.includes('fetch') ||
+    combinedMessage.includes('failed to fetch') ||
+    combinedMessage.includes('networkerror') ||
+    combinedMessage.includes('network request failed') ||
+    combinedMessage.includes('load failed') ||
+    combinedMessage.includes('network error')
+  ) {
+    return 'network';
+  }
+
+  if (
     code === '42501' ||
     status === 401 ||
     status === 403 ||
-    message.includes('permission denied') ||
-    message.includes('row-level security') ||
-    message.includes('insufficient_privilege') ||
-    message.includes('policy') ||
-    message.includes('unauthorized') ||
-    message.includes('forbidden') ||
-    message.includes('not allowed')
+    combinedMessage.includes('permission denied') ||
+    combinedMessage.includes('row-level security') ||
+    combinedMessage.includes('insufficient_privilege') ||
+    combinedMessage.includes('policy') ||
+    combinedMessage.includes('unauthorized') ||
+    combinedMessage.includes('forbidden') ||
+    combinedMessage.includes('not allowed')
   ) {
     return 'permission';
   }
@@ -129,6 +164,12 @@ export function getAdminErrorMessage(
   }
   if (kind === 'not_found') {
     return options?.notFoundMessage ?? 'This item could not be found.';
+  }
+  if (kind === 'too_large') {
+    return 'That file is too large to upload. Please use a smaller file.';
+  }
+  if (kind === 'network') {
+    return 'The upload was interrupted. Check your connection and try again.';
   }
   return 'Something went wrong. Please try again.';
 }
@@ -158,6 +199,13 @@ const ALLOWED_COVER_TYPES: Record<string, string> = {
 };
 const ALLOWED_COVER_EXTS = new Set(['jpg', 'jpeg', 'png', 'webp']);
 
+// Match the Supabase upload limit of the current plan.
+export const MAX_DOCUMENT_BYTES = 50 * 1024 * 1024;
+export const MAX_AUDIO_BYTES = 50 * 1024 * 1024;
+
+const MAX_COVER_DIMENSION = 1000;
+const COVER_WEBP_QUALITY = 0.85;
+
 export function validateCoverFile(file: File): {
   valid: boolean;
   ext: string | null;
@@ -185,6 +233,66 @@ export function validateCoverFile(file: File): {
 
   return { valid: true, ext: mimeExt, error: null };
 }
+
+export async function prepareCoverForUpload(file: File): Promise<File> {
+  let objectUrl: string | null = null;
+  try {
+    objectUrl = URL.createObjectURL(file);
+    const url = objectUrl;
+
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('Image load failed.'));
+      el.src = url;
+    });
+
+    const srcWidth = img.naturalWidth || img.width;
+    const srcHeight = img.naturalHeight || img.height;
+    if (!srcWidth || !srcHeight) {
+      return file;
+    }
+
+    const maxSide = Math.max(srcWidth, srcHeight);
+    const scale = maxSide > MAX_COVER_DIMENSION ? MAX_COVER_DIMENSION / maxSide : 1;
+    const targetWidth = Math.max(1, Math.round(srcWidth * scale));
+    const targetHeight = Math.max(1, Math.round(srcHeight * scale));
+
+    const canvas = document.createElement('canvas');
+    canvas.width = targetWidth;
+    canvas.height = targetHeight;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      return file;
+    }
+
+    ctx.clearRect(0, 0, targetWidth, targetHeight);
+    ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+
+    const webpBlob = await new Promise<Blob | null>((resolve) => {
+      canvas.toBlob((blob) => resolve(blob), 'image/webp', COVER_WEBP_QUALITY);
+    });
+
+    if (!webpBlob || webpBlob.size <= 0 || webpBlob.type !== 'image/webp') {
+      return file;
+    }
+
+    const baseName = file.name.replace(/\.[^.]+$/, '') || 'cover';
+    return new File([webpBlob], `${baseName}.webp`, {
+      type: 'image/webp',
+      lastModified: Date.now(),
+    });
+  } catch {
+    return file;
+  } finally {
+    if (objectUrl) {
+      URL.revokeObjectURL(objectUrl);
+    }
+  }
+}
+
+const AUDIO_CONTENT_EXTS = new Set(['mp3', 'm4a', 'wav']);
 
 const ALLOWED_CONTENT_EXTS = new Set([
   'pdf',
@@ -232,6 +340,19 @@ export function validateContentFile(file: File): {
       valid: false,
       ext: null,
       error: 'The selected file is empty.',
+    };
+  }
+
+  const maxBytes = AUDIO_CONTENT_EXTS.has(rawExt)
+    ? MAX_AUDIO_BYTES
+    : MAX_DOCUMENT_BYTES;
+  if (file.size > maxBytes) {
+    const fileMb = (file.size / (1024 * 1024)).toFixed(1);
+    const maxMb = Math.round(maxBytes / (1024 * 1024));
+    return {
+      valid: false,
+      ext: null,
+      error: `This file is ${fileMb} MB. The maximum is ${maxMb} MB. Try compressing it.`,
     };
   }
 
@@ -407,7 +528,8 @@ export async function uploadStorageObject(
     const { data, error } = await supabase.storage
       .from(bucket)
       .upload(path, file, {
-        cacheControl: bucket === 'covers' ? '3600' : '0',
+        cacheControl: bucket === 'covers' ? '31536000' : '0',
+        contentType: file.type || undefined,
         upsert: false,
       });
 
@@ -416,8 +538,8 @@ export async function uploadStorageObject(
     }
 
     return { path: data.path, errorKind: null };
-  } catch {
-    return { path: null, errorKind: 'generic' };
+  } catch (err) {
+    return { path: null, errorKind: classifySupabaseError(err) };
   }
 }
 
@@ -436,6 +558,7 @@ export interface SaveTitlePayload {
   allow_download: boolean;
   featured: boolean;
   status: AdminContentStatus;
+  published_at: string | null;
 }
 
 export async function insertAdminTitle(
@@ -461,8 +584,8 @@ export async function insertAdminTitle(
     }
 
     return { data: data as AdminContentItem, errorKind: null };
-  } catch {
-    return { data: null, errorKind: 'generic' };
+  } catch (err) {
+    return { data: null, errorKind: classifySupabaseError(err) };
   }
 }
 
@@ -491,8 +614,8 @@ export async function updateAdminTitle(
     }
 
     return { data: data as AdminContentItem, errorKind: null };
-  } catch {
-    return { data: null, errorKind: 'generic' };
+  } catch (err) {
+    return { data: null, errorKind: classifySupabaseError(err) };
   }
 }
 
