@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
+import { useLibraryBase } from '../hooks/useLibraryBase';
 import {
   coverUrl,
   getTypeLabel,
@@ -58,6 +59,7 @@ interface ContentCardProps {
 
 export function ContentCard({ item, surface = 'ink' }: ContentCardProps) {
   const [imageError, setImageError] = useState(false);
+  const libraryBase = useLibraryBase();
   const publicCover = coverUrl(item.cover_path);
   const showImage = Boolean(publicCover) && !imageError;
 
@@ -69,7 +71,7 @@ export function ContentCard({ item, surface = 'ink' }: ContentCardProps) {
 
   return (
     <Link
-      to={`/library/${item.slug}`}
+      to={`${libraryBase}/${item.slug}`}
       className={`group flex h-full flex-col rounded-[20px] border p-3.5 sm:p-5 transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)] hover:-translate-y-1.5 hover:rotate-2 active:scale-[0.98] motion-reduce:transform-none motion-reduce:hover:translate-y-0 motion-reduce:hover:rotate-0 ${
         isInkSurface
           ? 'border-[color-mix(in_srgb,var(--white)_12%,transparent)] bg-[color-mix(in_srgb,var(--white)_6%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--mint)]'

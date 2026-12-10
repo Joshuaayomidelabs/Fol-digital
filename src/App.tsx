@@ -56,9 +56,19 @@ const ResetPasswordPage = lazy(() =>
     default: m.ResetPasswordPage,
   }))
 );
+const DashboardLayout = lazy(() =>
+  import('./components/dashboard/DashboardLayout').then((m) => ({
+    default: m.DashboardLayout,
+  }))
+);
 const DashboardPage = lazy(() =>
   import('./components/DashboardPage').then((m) => ({
     default: m.DashboardPage,
+  }))
+);
+const SavedPage = lazy(() =>
+  import('./components/dashboard/SavedPage').then((m) => ({
+    default: m.SavedPage,
   }))
 );
 const AccountPage = lazy(() =>
@@ -139,7 +149,14 @@ export default function App() {
       <NavBar variant={isHome ? 'hero' : 'solid'} />
 
       <main className={`flex-1 ${isHome ? '' : 'pt-[var(--nav-height)]'}`}>
-        <div key={location.pathname} className="anim-route-fade">
+        <div
+          key={
+            location.pathname.startsWith('/dashboard')
+              ? 'dashboard'
+              : location.pathname
+          }
+          className="anim-route-fade"
+        >
           <Suspense fallback={<PageFallback />}>
             <Routes location={location}>
               <Route path="/" element={<HomePage />} />
@@ -212,10 +229,52 @@ export default function App() {
                 path="/dashboard"
                 element={
                   <ProtectedRoute fallback={<DashboardSkeleton />}>
-                    <DashboardPage />
+                    <DashboardLayout />
                   </ProtectedRoute>
                 }
-              />
+              >
+                <Route index element={<DashboardPage />} />
+                <Route path="library" element={<LibraryPage embedded />} />
+                <Route path="library/:slug" element={<TitleDetailPage embedded />} />
+                <Route
+                  path="books"
+                  element={
+                    <LibraryPage
+                      embedded
+                      fixedType="book"
+                      heading="Ebooks"
+                      subtitle="Read and study ebooks at your own pace."
+                      pageTitle="Ebooks | FOL Digital Library"
+                    />
+                  }
+                />
+                <Route
+                  path="media"
+                  element={
+                    <LibraryPage
+                      embedded
+                      fixedType="audio"
+                      heading="Audio"
+                      subtitle="Listen wherever you are."
+                      pageTitle="Audio | FOL Digital Library"
+                    />
+                  }
+                />
+                <Route
+                  path="courses"
+                  element={
+                    <LibraryPage
+                      embedded
+                      fixedType="course"
+                      heading="Courses"
+                      subtitle="Structured learning, step by step."
+                      pageTitle="Courses | FOL Digital Library"
+                    />
+                  }
+                />
+                <Route path="saved" element={<SavedPage />} />
+                <Route path="account" element={<AccountPage embedded />} />
+              </Route>
               <Route
                 path="/account"
                 element={

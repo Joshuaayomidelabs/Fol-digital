@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { AuthLayout, PasswordField } from './AuthLayout';
 import { Button } from './Button';
 
-export function AccountPage() {
+export function AccountPage({ embedded = false }: { embedded?: boolean }) {
   const { user, profile, updateProfile, updatePassword, signOut } = useAuth();
   const navigate = useNavigate();
 
@@ -35,6 +35,17 @@ export function AccountPage() {
       setFullName(profile.full_name);
     }
   }, [profile?.full_name]);
+
+  useEffect(() => {
+    if (!embedded) return;
+    document.title = 'Account settings | FOL Digital Library';
+    const robotsMeta = document.querySelector<HTMLMetaElement>(
+      'meta[name="robots"]'
+    );
+    if (robotsMeta?.getAttribute('content') === 'noindex') {
+      robotsMeta.remove();
+    }
+  }, [embedded]);
 
   const handleProfileSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -128,14 +139,8 @@ export function AccountPage() {
     }
   };
 
-  return (
-    <AuthLayout
-      pageTitle="Account settings | FOL Digital Library"
-      heading="Account settings"
-      subtitle="Manage your profile details and password."
-      maxWidthClass="max-w-[520px]"
-    >
-      <div className="space-y-8">
+  const accountBody = (
+    <div className="space-y-8">
         <div className="-mt-2 flex justify-start">
           <Link
             to="/dashboard"
@@ -314,7 +319,45 @@ export function AccountPage() {
             )}
           </Button>
         </div>
-      </div>
+    </div>
+  );
+
+  if (embedded) {
+    return (
+      <section
+        aria-labelledby="account-embedded-heading"
+        className="text-[var(--ink)]"
+      >
+        <div className="max-w-[640px]">
+          <p className="font-sans text-[12px] font-bold uppercase tracking-[0.16em] text-[var(--ink-soft)]">
+            ACCOUNT
+          </p>
+          <h1
+            id="account-embedded-heading"
+            className="mt-2 font-heading text-[1.85rem] leading-[1.1] sm:text-[2.25rem] lg:text-[2.5rem] font-bold tracking-[-0.025em] text-[var(--ink)] text-balance"
+          >
+            Account settings
+          </h1>
+          <p className="mt-2.5 font-sans text-[15px] sm:text-[16px] leading-[1.6] text-[var(--ink-soft)]">
+            Manage your profile details and password.
+          </p>
+        </div>
+
+        <div className="mt-8 max-w-[560px] rounded-[20px] border border-[var(--border-ink)] bg-[var(--white)] p-6 sm:p-8 shadow-[0_8px_24px_color-mix(in_srgb,var(--ink)_6%,transparent)]">
+          {accountBody}
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <AuthLayout
+      pageTitle="Account settings | FOL Digital Library"
+      heading="Account settings"
+      subtitle="Manage your profile details and password."
+      maxWidthClass="max-w-[520px]"
+    >
+      {accountBody}
     </AuthLayout>
   );
 }

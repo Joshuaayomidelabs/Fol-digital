@@ -3,6 +3,7 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
+  Bookmark,
   Download,
   ExternalLink,
   Headphones,
@@ -10,6 +11,7 @@ import {
   Lock,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useLibraryBase } from '../hooks/useLibraryBase';
 import {
   coverUrl,
   fetchBySlug,
@@ -19,6 +21,7 @@ import {
   type Category,
   type ContentItem,
 } from '../lib/content';
+import { isItemSaved, logActivity, toggleSaved } from '../lib/dashboard';
 import { supabase } from '../lib/supabase';
 import { Button } from './Button';
 import { Container } from './Container';
@@ -104,38 +107,52 @@ function FolStripeMark() {
   );
 }
 
-function TitleSkeleton() {
+function TitleSkeleton({ embedded = false }: { embedded?: boolean }) {
+  const inner = (
+    <>
+      <div className="h-6 w-36 rounded bg-[var(--mint-surface)] animate-pulse motion-reduce:animate-none" />
+      <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+        <div className="lg:col-span-4">
+          <div className="mx-auto max-w-[340px] lg:mx-0 aspect-[2/3] w-full rounded-[20px] bg-[var(--mint-surface)] animate-pulse motion-reduce:animate-none" />
+        </div>
+        <div className="lg:col-span-8 space-y-4">
+          <div className="flex gap-2">
+            <div className="h-6 w-20 rounded-full bg-[var(--mint-surface)] animate-pulse motion-reduce:animate-none" />
+            <div className="h-6 w-20 rounded-full bg-[var(--mint-surface)] animate-pulse motion-reduce:animate-none" />
+          </div>
+          <div className="h-10 w-3/4 rounded-xl bg-[var(--mint-surface)] animate-pulse motion-reduce:animate-none" />
+          <div className="h-5 w-44 rounded bg-[var(--mint-surface)] animate-pulse motion-reduce:animate-none" />
+          <div className="h-20 w-full rounded-xl bg-[var(--mint-surface)] animate-pulse motion-reduce:animate-none" />
+          <div className="h-[48px] w-40 rounded-full bg-[var(--mint-tint)] animate-pulse motion-reduce:animate-none" />
+        </div>
+      </div>
+    </>
+  );
+
+  if (embedded) {
+    return (
+      <section aria-busy="true" aria-label="Loading title details">
+        {inner}
+      </section>
+    );
+  }
+
   return (
     <section
       aria-busy="true"
       aria-label="Loading title details"
       className="min-h-[calc(100vh-var(--nav-height))] bg-[var(--white)] py-12 sm:py-16 lg:py-20"
     >
-      <Container>
-        <div className="h-6 w-36 rounded bg-[var(--mint-surface)] animate-pulse motion-reduce:animate-none" />
-        <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-4">
-            <div className="mx-auto max-w-[340px] lg:mx-0 aspect-[2/3] w-full rounded-[20px] bg-[var(--mint-surface)] animate-pulse motion-reduce:animate-none" />
-          </div>
-          <div className="lg:col-span-8 space-y-4">
-            <div className="flex gap-2">
-              <div className="h-6 w-20 rounded-full bg-[var(--mint-surface)] animate-pulse motion-reduce:animate-none" />
-              <div className="h-6 w-20 rounded-full bg-[var(--mint-surface)] animate-pulse motion-reduce:animate-none" />
-            </div>
-            <div className="h-10 w-3/4 rounded-xl bg-[var(--mint-surface)] animate-pulse motion-reduce:animate-none" />
-            <div className="h-5 w-44 rounded bg-[var(--mint-surface)] animate-pulse motion-reduce:animate-none" />
-            <div className="h-20 w-full rounded-xl bg-[var(--mint-surface)] animate-pulse motion-reduce:animate-none" />
-            <div className="h-[48px] w-40 rounded-full bg-[var(--mint-tint)] animate-pulse motion-reduce:animate-none" />
-          </div>
-        </div>
-      </Container>
+      <Container>{inner}</Container>
     </section>
   );
 }
 
-export function TitleDetailPage() {
+export function TitleDetailPage({ embedded = false }: { embedded?: boolean }) {
   const { slug = '' } = useParams<{ slug: string }>();
   const location = useLocation();
+  const libraryBase = useLibraryBase();
+  const isEmbedded = embedded || libraryBase === '/dashboard/library';
   const { user, loading: authLoading } = useAuth();
 
   const [item, setItem] = useState<ContentItem | null>(null);
@@ -149,6 +166,9 @@ export function TitleDetailPage() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [fallbackOpenUrl, setFallbackOpenUrl] = useState<string | null>(null);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [isSaved, setIsSaved] = useState(false);
+  const [saveBusy, setSaveBusy] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const fallbackTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -160,6 +180,8 @@ export function TitleDetailPage() {
       setActionError(null);
       setFallbackOpenUrl(null);
       setAudioUrl(null);
+      setIsSaved(false);
+      setSaveError(null);
 
       const [itemResult, categoriesResult] = await Promise.all([
         fetchBySlug(slug),
@@ -179,6 +201,28 @@ export function TitleDetailPage() {
       cancelled = true;
     };
   }, [slug]);
+
+  useEffect(() => {
+    if (authLoading || !user?.id || !item?.id) {
+      setIsSaved(false);
+      return;
+    }
+
+    let cancelled = false;
+
+    async function loadSavedState() {
+      const { saved } = await isItemSaved(user!.id, item!.id);
+      if (!cancelled) {
+        setIsSaved(saved);
+      }
+    }
+
+    void loadSavedState();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [authLoading, user, item?.id]);
 
   useEffect(() => {
     const robotsMeta = document.querySelector<HTMLMetaElement>(
@@ -298,6 +342,10 @@ export function TitleDetailPage() {
       } else {
         triggerTemporaryAnchor(signedUrl, { download: true });
       }
+
+      if (user?.id) {
+        void logActivity(user.id, item.id, mode);
+      }
     } catch (err) {
       setActionError(
         isAccessDeniedError(err)
@@ -309,37 +357,74 @@ export function TitleDetailPage() {
     }
   };
 
+  const handleToggleSave = async () => {
+    if (!user?.id || !item?.id || saveBusy) return;
+
+    const previousSaved = isSaved;
+    setSaveError(null);
+    setIsSaved(!previousSaved);
+    setSaveBusy(true);
+
+    try {
+      const { saved, error } = await toggleSaved(user.id, item.id);
+      if (error) {
+        setIsSaved(previousSaved);
+        setSaveError('Unable to update saved status. Please try again.');
+      } else {
+        setIsSaved(saved);
+      }
+    } catch {
+      setIsSaved(previousSaved);
+      setSaveError('Unable to update saved status. Please try again.');
+    } finally {
+      setSaveBusy(false);
+    }
+  };
+
   if (loading) {
-    return <TitleSkeleton />;
+    return <TitleSkeleton embedded={isEmbedded} />;
   }
 
   if (!item) {
+    const notFoundCard = (
+      <div className="mx-auto max-w-[560px] rounded-[24px] border border-[var(--border-ink)] bg-[var(--mint-surface)] p-8 sm:p-10 text-center">
+        <h1
+          id="title-not-found-heading"
+          className="font-heading text-[24px] sm:text-[28px] font-bold tracking-[-0.02em] text-[var(--ink)]"
+        >
+          This title could not be found.
+        </h1>
+        <div className="mt-6 flex justify-center">
+          <Button
+            variant="primary"
+            size="lg"
+            to={libraryBase}
+            className="hover:[&_svg]:-translate-x-1"
+          >
+            <ArrowLeft className="h-4 w-4 stroke-[2]" aria-hidden="true" />
+            <span>Back to library</span>
+          </Button>
+        </div>
+      </div>
+    );
+
+    if (isEmbedded) {
+      return (
+        <section
+          aria-labelledby="title-not-found-heading"
+          className="py-10 text-[var(--ink)]"
+        >
+          {notFoundCard}
+        </section>
+      );
+    }
+
     return (
       <section
         aria-labelledby="title-not-found-heading"
         className="flex min-h-[calc(100vh-var(--nav-height))] items-center bg-[var(--white)] py-16 text-[var(--ink)]"
       >
-        <Container>
-          <div className="mx-auto max-w-[560px] rounded-[24px] border border-[var(--border-ink)] bg-[var(--mint-surface)] p-8 sm:p-10 text-center">
-            <h1
-              id="title-not-found-heading"
-              className="font-heading text-[24px] sm:text-[28px] font-bold tracking-[-0.02em] text-[var(--ink)]"
-            >
-              This title could not be found.
-            </h1>
-            <div className="mt-6 flex justify-center">
-              <Button
-                variant="primary"
-                size="lg"
-                to="/library"
-                className="hover:[&_svg]:-translate-x-1"
-              >
-                <ArrowLeft className="h-4 w-4 stroke-[2]" aria-hidden="true" />
-                <span>Back to library</span>
-              </Button>
-            </div>
-          </div>
-        </Container>
+        <Container>{notFoundCard}</Container>
       </section>
     );
   }
@@ -353,31 +438,23 @@ export function TitleDetailPage() {
     item.access_level === 'paid' || item.access_level === 'members';
   const currentReturnPath = `${location.pathname}${location.search}`;
 
-  return (
-    <section
-      aria-labelledby="title-detail-heading"
-      className="relative min-h-[calc(100vh-var(--nav-height))] overflow-hidden bg-[var(--white)] py-12 sm:py-16 lg:py-20 text-[var(--ink)]"
-    >
-      {/* Decorative soft --mint-tint circle */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden"
-      >
-        <div className="anim-drift-a absolute -right-24 -top-24 h-[340px] w-[340px] rounded-full bg-[var(--mint-tint)] opacity-60" />
+  const detailContent = (
+    <>
+      <div>
+        <Link
+          to={libraryBase}
+          className="inline-flex min-h-[44px] items-center gap-2 font-sans text-[14px] font-semibold text-[var(--mint-deep)] underline underline-offset-4 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ink)]"
+        >
+          <ArrowLeft className="h-4 w-4 stroke-[2]" aria-hidden="true" />
+          <span>Back to library</span>
+        </Link>
       </div>
 
-      <Container className="relative z-10">
-        <div>
-          <Link
-            to="/library"
-            className="inline-flex min-h-[44px] items-center gap-2 font-sans text-[14px] font-semibold text-[var(--mint-deep)] underline underline-offset-4 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ink)]"
-          >
-            <ArrowLeft className="h-4 w-4 stroke-[2]" aria-hidden="true" />
-            <span>Back to library</span>
-          </Link>
-        </div>
-
-        <div className="anim-rise-24 mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start lg:gap-12 xl:gap-14">
+      <div
+        className={`${
+          isEmbedded ? 'mt-5' : 'anim-rise-24 mt-8'
+        } grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start lg:gap-12 xl:gap-14`}
+      >
           {/* Left Column: 2:3 Cover */}
           <div className="lg:col-span-4">
             <div className="mx-auto max-w-[340px] lg:mx-0 aspect-[2/3] w-full overflow-hidden rounded-[20px] border border-[var(--border-ink)] bg-[var(--mint-tint)] shadow-[0_14px_36px_color-mix(in_srgb,var(--ink)_12%,transparent)]">
@@ -449,7 +526,7 @@ export function TitleDetailPage() {
             )}
 
             {/* Actions (strict order: Paid/Members -> No File -> Signed Out -> Signed In) */}
-            <div className="mt-7">
+            <div className="mt-7 space-y-4">
               {isPaidOrMembers ? (
                 <div className="max-w-[540px] rounded-[20px] border border-[var(--border-ink)] bg-[var(--mint-surface)] p-5 sm:p-6">
                   <div className="flex items-start gap-3.5">
@@ -477,18 +554,33 @@ export function TitleDetailPage() {
                 />
               ) : !user ? (
                 <div>
-                  <Button
-                    variant="primary"
-                    size="lg"
-                    to="/login"
-                    state={{ from: currentReturnPath }}
-                  >
-                    <span>Sign in to open</span>
-                    <ArrowRight
-                      className="h-4 w-4 stroke-[2]"
-                      aria-hidden="true"
-                    />
-                  </Button>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <Button
+                      variant="primary"
+                      size="lg"
+                      to="/login"
+                      state={{ from: currentReturnPath }}
+                    >
+                      <span>Sign in to open</span>
+                      <ArrowRight
+                        className="h-4 w-4 stroke-[2]"
+                        aria-hidden="true"
+                      />
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="lg"
+                      to="/login"
+                      state={{ from: currentReturnPath }}
+                      className="hover:[&_svg]:translate-x-0"
+                    >
+                      <Bookmark
+                        className="h-4 w-4 stroke-[2]"
+                        aria-hidden="true"
+                      />
+                      <span>Save</span>
+                    </Button>
+                  </div>
                   <p className="mt-2.5 font-sans text-[14px] text-[var(--ink-soft)]">
                     A free account is needed to open and download files.
                   </p>
@@ -589,6 +681,28 @@ export function TitleDetailPage() {
                         )}
                       </Button>
                     )}
+
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="lg"
+                      aria-pressed={isSaved}
+                      disabled={saveBusy}
+                      onClick={handleToggleSave}
+                      className={`disabled:cursor-not-allowed disabled:opacity-60 hover:[&_svg]:translate-x-0 ${
+                        isSaved
+                          ? 'bg-[var(--mint-tint)] border-[var(--mint-deep)] text-[var(--ink)]'
+                          : ''
+                      }`}
+                    >
+                      <Bookmark
+                        className={`h-4 w-4 stroke-[2] ${
+                          isSaved ? 'fill-current text-[var(--mint-deep)]' : ''
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <span>{isSaved ? 'Saved' : 'Save'}</span>
+                    </Button>
                   </div>
 
                   {fallbackOpenUrl && (
@@ -623,6 +737,57 @@ export function TitleDetailPage() {
                   )}
                 </div>
               )}
+
+              {(isPaidOrMembers || !item.file_path) && !authLoading && (
+                <div>
+                  {user ? (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="lg"
+                      aria-pressed={isSaved}
+                      disabled={saveBusy}
+                      onClick={handleToggleSave}
+                      className={`disabled:cursor-not-allowed disabled:opacity-60 hover:[&_svg]:translate-x-0 ${
+                        isSaved
+                          ? 'bg-[var(--mint-tint)] border-[var(--mint-deep)] text-[var(--ink)]'
+                          : ''
+                      }`}
+                    >
+                      <Bookmark
+                        className={`h-4 w-4 stroke-[2] ${
+                          isSaved ? 'fill-current text-[var(--mint-deep)]' : ''
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <span>{isSaved ? 'Saved' : 'Save'}</span>
+                    </Button>
+                  ) : (
+                    <Button
+                      variant="secondary"
+                      size="lg"
+                      to="/login"
+                      state={{ from: currentReturnPath }}
+                      className="hover:[&_svg]:translate-x-0"
+                    >
+                      <Bookmark
+                        className="h-4 w-4 stroke-[2]"
+                        aria-hidden="true"
+                      />
+                      <span>Save</span>
+                    </Button>
+                  )}
+                </div>
+              )}
+
+              {saveError && (
+                <p
+                  role="alert"
+                  className="font-sans text-[13px] font-semibold text-red-700"
+                >
+                  {saveError}
+                </p>
+              )}
             </div>
 
             {item.description && (
@@ -634,7 +799,31 @@ export function TitleDetailPage() {
             )}
           </div>
         </div>
-      </Container>
+    </>
+  );
+
+  if (isEmbedded) {
+    return (
+      <section aria-labelledby="title-detail-heading" className="text-[var(--ink)]">
+        {detailContent}
+      </section>
+    );
+  }
+
+  return (
+    <section
+      aria-labelledby="title-detail-heading"
+      className="relative min-h-[calc(100vh-var(--nav-height))] overflow-hidden bg-[var(--white)] py-12 sm:py-16 lg:py-20 text-[var(--ink)]"
+    >
+      {/* Decorative soft --mint-tint circle */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden"
+      >
+        <div className="anim-drift-a absolute -right-24 -top-24 h-[340px] w-[340px] rounded-full bg-[var(--mint-tint)] opacity-60" />
+      </div>
+
+      <Container className="relative z-10">{detailContent}</Container>
     </section>
   );
 }

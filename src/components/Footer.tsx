@@ -102,6 +102,7 @@ const socialBoxBaseClass =
 export function Footer() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const isDashboard = pathname.startsWith('/dashboard');
 
   const scrollToHomeSection = (sectionId: string) => {
     const prefersReducedMotion = window.matchMedia(
@@ -194,44 +195,50 @@ export function Footer() {
       </div>
 
       <div className="relative z-10 mx-auto w-full max-w-[1240px] px-5 pt-12 pb-10 sm:px-8 sm:pt-16 sm:pb-12">
-        {/* 1. Closing CTA Banner */}
-        <Link
-          to="/library"
-          aria-label="Explore the library"
-          className="footer-cta-banner group block rounded-[28px] px-[24px] py-[28px] text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--ink)] lg:px-[48px] lg:py-[40px]"
-          style={{
-            background:
-              'linear-gradient(100deg, var(--mint) 0%, color-mix(in srgb, var(--mint) 65%, white) 100%)',
-          }}
+        {/* 1. Closing CTA Banner (hidden on /dashboard routes) */}
+        {!isDashboard && (
+          <Link
+            to="/library"
+            aria-label="Explore the library"
+            className="footer-cta-banner group block rounded-[28px] px-[24px] py-[28px] text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--ink)] lg:px-[48px] lg:py-[40px]"
+            style={{
+              background:
+                'linear-gradient(100deg, var(--mint) 0%, color-mix(in srgb, var(--mint) 65%, white) 100%)',
+            }}
+          >
+            <div className="flex flex-col items-start gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
+              <h2 className="shrink-0 font-heading text-[clamp(1.75rem,3.4vw,2.75rem)] font-bold leading-[1.08] tracking-[-0.03em] text-[var(--ink)]">
+                Let&apos;s Explore
+                <br />
+                The Library Together
+              </h2>
+
+              <div
+                aria-hidden="true"
+                className="hidden h-[68px] w-px shrink-0 bg-[rgba(14,13,28,0.25)] lg:block"
+              />
+
+              <p className="max-w-[360px] font-sans text-[1.0625rem] leading-[1.55] text-[rgba(14,13,28,0.85)]">
+                Discover books, courses and resources for growth, leadership and
+                purposeful living.
+              </p>
+
+              <span
+                aria-hidden="true"
+                className="footer-cta-square inline-flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-[18px] border-[1.5px] border-[var(--ink)] text-[var(--ink)]"
+              >
+                <ArrowUpRight className="footer-cta-arrow h-7 w-7 stroke-[2]" />
+              </span>
+            </div>
+          </Link>
+        )}
+
+        {/* 2. Main Footer */}
+        <div
+          className={`${
+            isDashboard ? '' : 'mt-16 '
+          }grid grid-cols-1 gap-y-10 md:gap-y-12 lg:grid-cols-[32%_1px_1fr] lg:items-start lg:gap-x-10`}
         >
-          <div className="flex flex-col items-start gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
-            <h2 className="shrink-0 font-heading text-[clamp(1.75rem,3.4vw,2.75rem)] font-bold leading-[1.08] tracking-[-0.03em] text-[var(--ink)]">
-              Let&apos;s Explore
-              <br />
-              The Library Together
-            </h2>
-
-            <div
-              aria-hidden="true"
-              className="hidden h-[68px] w-px shrink-0 bg-[rgba(14,13,28,0.25)] lg:block"
-            />
-
-            <p className="max-w-[360px] font-sans text-[1.0625rem] leading-[1.55] text-[rgba(14,13,28,0.85)]">
-              Discover books, courses and resources for growth, leadership and
-              purposeful living.
-            </p>
-
-            <span
-              aria-hidden="true"
-              className="footer-cta-square inline-flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-[18px] border-[1.5px] border-[var(--ink)] text-[var(--ink)]"
-            >
-              <ArrowUpRight className="footer-cta-arrow h-7 w-7 stroke-[2]" />
-            </span>
-          </div>
-        </Link>
-
-        {/* 2. Main Footer (64px below banner) */}
-        <div className="mt-16 grid grid-cols-1 gap-y-10 md:gap-y-12 lg:grid-cols-[32%_1px_1fr] lg:items-start lg:gap-x-10">
           {/* Brand Column */}
           <div>
             <Link

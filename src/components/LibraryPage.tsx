@@ -41,6 +41,7 @@ interface LibraryPageProps {
   heading?: string;
   subtitle?: string;
   pageTitle?: string;
+  embedded?: boolean;
 }
 
 function LibraryGridSkeleton() {
@@ -73,6 +74,7 @@ export function LibraryPage({
   heading = 'Browse the library.',
   subtitle = 'Explore books, teachings, audio and courses at your own pace.',
   pageTitle = 'Library | FOL Digital Library',
+  embedded = false,
 }: LibraryPageProps) {
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -310,35 +312,27 @@ export function LibraryPage({
     return match ? match.id : '';
   }, [categories, urlCategory]);
 
-  return (
-    <section
-      aria-labelledby="library-page-heading"
-      className="relative min-h-[calc(100vh-var(--nav-height))] overflow-hidden bg-[var(--white)] text-[var(--ink)]"
-    >
-      {/* Decorative soft --mint-tint circle cropped at corner */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden"
-      >
-        <div className="anim-drift-a absolute -right-24 -top-24 h-[340px] w-[340px] rounded-full bg-[var(--mint-tint)] opacity-65" />
+  const content = (
+    <>
+      {/* Header */}
+      <div className={embedded ? 'max-w-[680px]' : 'anim-rise-24 max-w-[680px]'}>
+        <p className="font-sans text-[12px] sm:text-[13px] font-bold uppercase tracking-[0.16em] text-[var(--ink-soft)]">
+          THE LIBRARY
+        </p>
+        <h1
+          id="library-page-heading"
+          className={`mt-2.5 font-heading font-bold tracking-[-0.025em] text-[var(--ink)] text-balance ${
+            embedded
+              ? 'text-[1.85rem] leading-[1.1] sm:text-[2.25rem] lg:text-[2.5rem]'
+              : 'text-[2rem] leading-[1.08] sm:text-[2.5rem] lg:text-[2.85rem]'
+          }`}
+        >
+          {heading}
+        </h1>
+        <p className="mt-2.5 font-sans text-[15px] sm:text-[17px] leading-[1.6] text-[color-mix(in_srgb,var(--ink)_85%,transparent)]">
+          {subtitle}
+        </p>
       </div>
-
-      <Container className="relative z-10 py-12 sm:py-16 lg:py-20">
-        {/* Header */}
-        <div className="anim-rise-24 max-w-[680px]">
-          <p className="font-sans text-[13px] font-bold uppercase tracking-[0.16em] text-[var(--ink)]">
-            THE LIBRARY
-          </p>
-          <h1
-            id="library-page-heading"
-            className="mt-3 font-heading text-[2rem] leading-[1.08] sm:text-[2.5rem] lg:text-[2.85rem] font-bold tracking-[-0.025em] text-[var(--ink)] text-balance"
-          >
-            {heading}
-          </h1>
-          <p className="mt-3 font-sans text-[16px] sm:text-[17px] leading-[1.6] text-[color-mix(in_srgb,var(--ink)_85%,transparent)]">
-            {subtitle}
-          </p>
-        </div>
 
         {/* Controls */}
         <div className="mt-8 space-y-4">
@@ -524,6 +518,35 @@ export function LibraryPage({
             )}
           </>
         )}
+    </>
+  );
+
+  if (embedded) {
+    return (
+      <section
+        aria-labelledby="library-page-heading"
+        className="text-[var(--ink)]"
+      >
+        {content}
+      </section>
+    );
+  }
+
+  return (
+    <section
+      aria-labelledby="library-page-heading"
+      className="relative min-h-[calc(100vh-var(--nav-height))] overflow-hidden bg-[var(--white)] text-[var(--ink)]"
+    >
+      {/* Decorative soft --mint-tint circle cropped at corner */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden"
+      >
+        <div className="anim-drift-a absolute -right-24 -top-24 h-[340px] w-[340px] rounded-full bg-[var(--mint-tint)] opacity-65" />
+      </div>
+
+      <Container className="relative z-10 py-12 sm:py-16 lg:py-20">
+        {content}
       </Container>
     </section>
   );
