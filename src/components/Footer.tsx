@@ -194,7 +194,13 @@ export function Footer() {
         </svg>
       </div>
 
-      <div className="relative z-10 mx-auto w-full max-w-[1240px] px-5 pt-12 pb-10 sm:px-8 sm:pt-16 sm:pb-12">
+      <div
+        className={`relative z-10 mx-auto w-full max-w-[1240px] px-5 ${
+          isDashboard
+            ? 'pt-8 pb-[calc(88px+env(safe-area-inset-bottom))] md:pt-16 md:pb-12'
+            : 'pt-12 pb-10 sm:pt-16 sm:pb-12'
+        } sm:px-8`}
+      >
         {/* 1. Closing CTA Banner (hidden on /dashboard routes) */}
         {!isDashboard && (
           <Link
@@ -236,8 +242,8 @@ export function Footer() {
         {/* 2. Main Footer */}
         <div
           className={`${
-            isDashboard ? '' : 'mt-16 '
-          }grid grid-cols-1 gap-y-10 md:gap-y-12 lg:grid-cols-[32%_1px_1fr] lg:items-start lg:gap-x-10`}
+            isDashboard ? 'gap-y-8 ' : 'mt-16 gap-y-10 '
+          }grid grid-cols-1 md:gap-y-12 lg:grid-cols-[32%_1px_1fr] lg:items-start lg:gap-x-10`}
         >
           {/* Brand Column */}
           <div>
@@ -404,7 +410,11 @@ export function Footer() {
         </div>
 
         {/* 3. Bottom Bar */}
-        <div className="mt-14 flex flex-col gap-[12px] border-t border-[rgba(255,255,255,0.12)] pt-6 font-sans text-[0.875rem] text-[rgba(255,255,255,0.65)] sm:flex-row sm:items-center sm:justify-between">
+        <div
+          className={`${
+            isDashboard ? 'mt-8 md:mt-14 ' : 'mt-14 '
+          }flex flex-col gap-[12px] border-t border-[rgba(255,255,255,0.12)] pt-6 font-sans text-[0.875rem] text-[rgba(255,255,255,0.65)] sm:flex-row sm:items-center sm:justify-between`}
+        >
           <p>
             © {new Date().getFullYear()} FOL Digital Library. All rights reserved.
           </p>

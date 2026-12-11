@@ -1,7 +1,7 @@
 import { Play, Smartphone } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import appPhoneHandImg from '../assets/app-phone-hand.webp';
-import heroGuideImg from '../assets/hero/hero-guide.webp';
+import heroGuideImg from '../assets/hero-guide.webp';
 import { useInViewOnce } from '../hooks/useInViewOnce';
 import { Container } from './Container';
 

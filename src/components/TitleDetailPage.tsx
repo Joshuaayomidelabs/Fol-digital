@@ -3,7 +3,9 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
+  Award,
   Bookmark,
+  CheckCircle2,
   Download,
   ExternalLink,
   Headphones,
@@ -11,6 +13,7 @@ import {
   Lock,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useGrowth } from '../context/GrowthContext';
 import { useLibraryBase } from '../hooks/useLibraryBase';
 import {
   coverUrl,
@@ -22,9 +25,11 @@ import {
   type ContentItem,
 } from '../lib/content';
 import { isItemSaved, logActivity, toggleSaved } from '../lib/dashboard';
+import { fetchQuiz, type QuizQuestionPublic } from '../lib/growth';
 import { supabase } from '../lib/supabase';
 import { Button } from './Button';
 import { Container } from './Container';
+import { TitleQuizModal } from './growth/TitleQuizModal';
 
 const ACCESS_LABELS: Record<AccessLevel, string> = {
   free: 'Free',
@@ -154,6 +159,7 @@ export function TitleDetailPage({ embedded = false }: { embedded?: boolean }) {
   const libraryBase = useLibraryBase();
   const isEmbedded = embedded || libraryBase === '/dashboard/library';
   const { user, loading: authLoading } = useAuth();
+  const { isItemCompleted, refreshProgress } = useGrowth();
 
   const [item, setItem] = useState<ContentItem | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -169,6 +175,8 @@ export function TitleDetailPage({ embedded = false }: { embedded?: boolean }) {
   const [isSaved, setIsSaved] = useState(false);
   const [saveBusy, setSaveBusy] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [quizQuestions, setQuizQuestions] = useState<QuizQuestionPublic[]>([]);
+  const [quizModalOpen, setQuizModalOpen] = useState(false);
   const fallbackTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -182,6 +190,8 @@ export function TitleDetailPage({ embedded = false }: { embedded?: boolean }) {
       setAudioUrl(null);
       setIsSaved(false);
       setSaveError(null);
+      setQuizQuestions([]);
+      setQuizModalOpen(false);
 
       const [itemResult, categoriesResult] = await Promise.all([
         fetchBySlug(slug),
@@ -223,6 +233,31 @@ export function TitleDetailPage({ embedded = false }: { embedded?: boolean }) {
       cancelled = true;
     };
   }, [authLoading, user, item?.id]);
+
+  useEffect(() => {
+    if (authLoading || !item?.id || item.access_level !== 'free') {
+      setQuizQuestions([]);
+      return;
+    }
+
+    let cancelled = false;
+
+    async function loadQuiz() {
+      const { data, error } = await fetchQuiz(item!.id);
+      if (cancelled) return;
+      if (error || data.length === 0) {
+        setQuizQuestions([]);
+      } else {
+        setQuizQuestions(data);
+      }
+    }
+
+    void loadQuiz();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [authLoading, user?.id, item?.id, item?.access_level]);
 
   useEffect(() => {
     const robotsMeta = document.querySelector<HTMLMetaElement>(
@@ -437,6 +472,8 @@ export function TitleDetailPage({ embedded = false }: { embedded?: boolean }) {
   const isPaidOrMembers =
     item.access_level === 'paid' || item.access_level === 'members';
   const currentReturnPath = `${location.pathname}${location.search}`;
+  const isCompleted = Boolean(user && isItemCompleted(item.id));
+  const hasQuiz = item.access_level === 'free' && quizQuestions.length > 0;
 
   const detailContent = (
     <>
@@ -452,8 +489,8 @@ export function TitleDetailPage({ embedded = false }: { embedded?: boolean }) {
 
       <div
         className={`${
-          isEmbedded ? 'mt-5' : 'anim-rise-24 mt-8'
-        } grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start lg:gap-12 xl:gap-14`}
+          isEmbedded ? 'mt-4 md:mt-5 gap-6 md:gap-10' : 'anim-rise-24 mt-8 gap-10'
+        } grid grid-cols-1 lg:grid-cols-12 lg:items-start lg:gap-12 xl:gap-14`}
       >
           {/* Left Column: 2:3 Cover */}
           <div className="lg:col-span-4">
@@ -502,6 +539,13 @@ export function TitleDetailPage({ embedded = false }: { embedded?: boolean }) {
                   className={`inline-flex items-center rounded-full px-3 py-1 font-sans text-[12px] font-bold uppercase tracking-[0.08em] ${accessBadge.classes}`}
                 >
                   {accessBadge.label}
+                </span>
+              )}
+
+              {isCompleted && (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--mint-deep)] bg-[var(--mint-tint)] px-3 py-1 font-heading text-[12px] font-bold text-[var(--mint-deep)]">
+                  <CheckCircle2 className="h-3.5 w-3.5 stroke-[2.3]" aria-hidden="true" />
+                  <span>Completed</span>
                 </span>
               )}
             </div>
@@ -554,12 +598,19 @@ export function TitleDetailPage({ embedded = false }: { embedded?: boolean }) {
                 />
               ) : !user ? (
                 <div>
-                  <div className="flex flex-wrap items-center gap-3">
+                  <div
+                    className={
+                      isEmbedded
+                        ? 'flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center'
+                        : 'flex flex-wrap items-center gap-3'
+                    }
+                  >
                     <Button
                       variant="primary"
                       size="lg"
                       to="/login"
                       state={{ from: currentReturnPath }}
+                      className={isEmbedded ? 'w-full md:w-auto' : undefined}
                     >
                       <span>Sign in to open</span>
                       <ArrowRight
@@ -572,7 +623,9 @@ export function TitleDetailPage({ embedded = false }: { embedded?: boolean }) {
                       size="lg"
                       to="/login"
                       state={{ from: currentReturnPath }}
-                      className="hover:[&_svg]:translate-x-0"
+                      className={`hover:[&_svg]:translate-x-0 ${
+                        isEmbedded ? 'w-full md:w-auto' : ''
+                      }`}
                     >
                       <Bookmark
                         className="h-4 w-4 stroke-[2]"
@@ -596,7 +649,13 @@ export function TitleDetailPage({ embedded = false }: { embedded?: boolean }) {
                     </div>
                   )}
 
-                  <div className="flex flex-wrap items-center gap-3">
+                  <div
+                    className={
+                      isEmbedded
+                        ? 'flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center'
+                        : 'flex flex-wrap items-center gap-3'
+                    }
+                  >
                     {item.type === 'audio' ? (
                       <Button
                         type="button"
@@ -604,7 +663,9 @@ export function TitleDetailPage({ embedded = false }: { embedded?: boolean }) {
                         size="lg"
                         disabled={actionBusy !== null}
                         onClick={() => handleCreateSignedFileAction('listen')}
-                        className="disabled:cursor-not-allowed disabled:opacity-60 hover:[&_svg]:translate-x-0"
+                        className={`disabled:cursor-not-allowed disabled:opacity-60 hover:[&_svg]:translate-x-0 ${
+                          isEmbedded ? 'w-full md:w-auto' : ''
+                        }`}
                       >
                         {actionBusy === 'listen' ? (
                           <>
@@ -631,7 +692,9 @@ export function TitleDetailPage({ embedded = false }: { embedded?: boolean }) {
                         size="lg"
                         disabled={actionBusy !== null}
                         onClick={() => handleCreateSignedFileAction('open')}
-                        className="disabled:cursor-not-allowed disabled:opacity-60 hover:[&_svg]:translate-x-0"
+                        className={`disabled:cursor-not-allowed disabled:opacity-60 hover:[&_svg]:translate-x-0 ${
+                          isEmbedded ? 'w-full md:w-auto' : ''
+                        }`}
                       >
                         {actionBusy === 'open' ? (
                           <>
@@ -660,7 +723,9 @@ export function TitleDetailPage({ embedded = false }: { embedded?: boolean }) {
                         size="lg"
                         disabled={actionBusy !== null}
                         onClick={() => handleCreateSignedFileAction('download')}
-                        className="disabled:cursor-not-allowed disabled:opacity-60 hover:[&_svg]:translate-x-0"
+                        className={`disabled:cursor-not-allowed disabled:opacity-60 hover:[&_svg]:translate-x-0 ${
+                          isEmbedded ? 'w-full md:w-auto' : ''
+                        }`}
                       >
                         {actionBusy === 'download' ? (
                           <>
@@ -690,6 +755,8 @@ export function TitleDetailPage({ embedded = false }: { embedded?: boolean }) {
                       disabled={saveBusy}
                       onClick={handleToggleSave}
                       className={`disabled:cursor-not-allowed disabled:opacity-60 hover:[&_svg]:translate-x-0 ${
+                        isEmbedded ? 'w-full md:w-auto ' : ''
+                      }${
                         isSaved
                           ? 'bg-[var(--mint-tint)] border-[var(--mint-deep)] text-[var(--ink)]'
                           : ''
@@ -749,6 +816,8 @@ export function TitleDetailPage({ embedded = false }: { embedded?: boolean }) {
                       disabled={saveBusy}
                       onClick={handleToggleSave}
                       className={`disabled:cursor-not-allowed disabled:opacity-60 hover:[&_svg]:translate-x-0 ${
+                        isEmbedded ? 'w-full md:w-auto ' : ''
+                      }${
                         isSaved
                           ? 'bg-[var(--mint-tint)] border-[var(--mint-deep)] text-[var(--ink)]'
                           : ''
@@ -768,7 +837,9 @@ export function TitleDetailPage({ embedded = false }: { embedded?: boolean }) {
                       size="lg"
                       to="/login"
                       state={{ from: currentReturnPath }}
-                      className="hover:[&_svg]:translate-x-0"
+                      className={`hover:[&_svg]:translate-x-0 ${
+                        isEmbedded ? 'w-full md:w-auto' : ''
+                      }`}
                     >
                       <Bookmark
                         className="h-4 w-4 stroke-[2]"
@@ -788,6 +859,13 @@ export function TitleDetailPage({ embedded = false }: { embedded?: boolean }) {
                   {saveError}
                 </p>
               )}
+
+              {hasQuiz && user && !isCompleted && (
+                <p className="flex items-center gap-1.5 font-sans text-[13px] font-semibold text-[var(--mint-deep)]">
+                  <Award className="h-4 w-4 shrink-0 stroke-[2]" aria-hidden="true" />
+                  <span>Quiz available — earn 50+ Growth Points after finishing.</span>
+                </p>
+              )}
             </div>
 
             {item.description && (
@@ -797,8 +875,83 @@ export function TitleDetailPage({ embedded = false }: { embedded?: boolean }) {
                 </p>
               </div>
             )}
+
+            {hasQuiz && !authLoading && (
+              <div
+                aria-labelledby="quiz-section-heading"
+                className="mt-9 rounded-[20px] border border-[var(--border-ink)] bg-[var(--mint-surface)] p-5 sm:p-6"
+              >
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="min-w-0 max-w-[52ch]">
+                    <p className="font-sans text-[12px] font-bold uppercase tracking-[0.14em] text-[var(--mint-deep)]">
+                      GROWTH JOURNEY
+                    </p>
+                    <h2
+                      id="quiz-section-heading"
+                      className="mt-1 font-heading text-[20px] sm:text-[22px] font-bold tracking-[-0.02em] text-[var(--ink)]"
+                    >
+                      Test what you learned
+                    </h2>
+                    <p className="mt-1.5 font-sans text-[14px] sm:text-[15px] leading-[1.6] text-[var(--ink-soft)]">
+                      {user
+                        ? 'Finish this title, then take a 5-question quiz. Score 60% or more to complete it and earn 50 Growth Points (plus bonuses).'
+                        : 'Sign in with your free account to take the 5-question quiz and earn Growth Points.'}
+                    </p>
+                  </div>
+
+                  <div className="shrink-0">
+                    {user ? (
+                      <Button
+                        type="button"
+                        variant={isCompleted ? 'secondary' : 'primary'}
+                        size="lg"
+                        onClick={() => setQuizModalOpen(true)}
+                        className="w-full sm:w-auto"
+                      >
+                        <span>
+                          {isCompleted
+                            ? 'Retake quiz'
+                            : "I've finished this - start quiz"}
+                        </span>
+                        <ArrowRight
+                          className="h-4 w-4 stroke-[2]"
+                          aria-hidden="true"
+                        />
+                      </Button>
+                    ) : (
+                      <Button
+                        variant="primary"
+                        size="lg"
+                        to="/login"
+                        state={{ from: currentReturnPath }}
+                        className="w-full sm:w-auto"
+                      >
+                        <span>Sign in to take the quiz</span>
+                        <ArrowRight
+                          className="h-4 w-4 stroke-[2]"
+                          aria-hidden="true"
+                        />
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
+
+      {hasQuiz && user && (
+        <TitleQuizModal
+          open={quizModalOpen}
+          title={item.title}
+          itemId={item.id}
+          questions={quizQuestions}
+          onClose={() => setQuizModalOpen(false)}
+          onSubmitted={async () => {
+            await refreshProgress();
+          }}
+        />
+      )}
     </>
   );
 

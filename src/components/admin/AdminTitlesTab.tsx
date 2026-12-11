@@ -15,6 +15,7 @@ import {
 import {
   deleteAdminTitleRow,
   fetchAdminTitles,
+  fetchQuizCountsByItem,
   formatAdminDate,
   getAdminErrorMessage,
   removeStorageObject,
@@ -117,6 +118,7 @@ export function AdminTitlesTab() {
   const [typeFilter, setTypeFilter] = useState<'' | ContentType>('');
 
   const [items, setItems] = useState<AdminContentItem[]>([]);
+  const [quizCounts, setQuizCounts] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(false);
@@ -148,23 +150,29 @@ export function AdminTitlesTab() {
       setLoading(true);
       setLoadError(null);
 
-      const { data, errorKind } = await fetchAdminTitles({
-        search: debouncedSearch || undefined,
-        status: statusFilter || undefined,
-        type: typeFilter || undefined,
-        limit: PAGE_SIZE + 1,
-        offset: 0,
-      });
+      const [titlesRes, quizCountsRes] = await Promise.all([
+        fetchAdminTitles({
+          search: debouncedSearch || undefined,
+          status: statusFilter || undefined,
+          type: typeFilter || undefined,
+          limit: PAGE_SIZE + 1,
+          offset: 0,
+        }),
+        fetchQuizCountsByItem(),
+      ]);
 
       if (cancelled) return;
 
-      if (errorKind) {
-        setLoadError(getAdminErrorMessage(errorKind));
+      if (titlesRes.errorKind) {
+        setLoadError(getAdminErrorMessage(titlesRes.errorKind));
         setItems([]);
         setHasMore(false);
       } else {
-        setHasMore(data.length > PAGE_SIZE);
-        setItems(data.slice(0, PAGE_SIZE));
+        setHasMore(titlesRes.data.length > PAGE_SIZE);
+        setItems(titlesRes.data.slice(0, PAGE_SIZE));
+        if (!quizCountsRes.errorKind) {
+          setQuizCounts(quizCountsRes.data);
+        }
       }
       setLoading(false);
     }
@@ -463,6 +471,7 @@ export function AdminTitlesTab() {
               const isBusy = busyItemId === item.id;
               const isPublished = item.status === 'published';
               const isArchived = item.status === 'archived';
+              const isQuizReady = (quizCounts[item.id] ?? 0) === 5;
               const updatedLabel = formatAdminDate(
                 item.updated_at || item.published_at || item.created_at
               );
@@ -502,9 +511,20 @@ export function AdminTitlesTab() {
                           </>
                         )}
                       </div>
-                      <p className="mt-1 font-sans text-[12px] text-[var(--ink-soft)] tabular-nums">
-                        Updated {updatedLabel}
-                      </p>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                        <span
+                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 font-heading text-[11px] font-bold whitespace-nowrap ${
+                            isQuizReady
+                              ? 'bg-[var(--mint)] text-[var(--ink)]'
+                              : 'border border-[var(--border-ink)] bg-[color-mix(in_srgb,var(--ink)_6%,transparent)] text-[var(--ink-soft)]'
+                          }`}
+                        >
+                          {isQuizReady ? 'Quiz ready' : 'No quiz'}
+                        </span>
+                        <span className="font-sans text-[12px] text-[var(--ink-soft)] tabular-nums">
+                          Updated {updatedLabel}
+                        </span>
+                      </div>
                     </div>
                   </div>
 
@@ -596,6 +616,9 @@ export function AdminTitlesTab() {
                     Featured
                   </th>
                   <th scope="col" className="px-3 py-3.5 whitespace-nowrap">
+                    Quiz
+                  </th>
+                  <th scope="col" className="px-3 py-3.5 whitespace-nowrap">
                     Updated
                   </th>
                   <th
@@ -611,6 +634,7 @@ export function AdminTitlesTab() {
                   const isBusy = busyItemId === item.id;
                   const isPublished = item.status === 'published';
                   const isArchived = item.status === 'archived';
+                  const isQuizReady = (quizCounts[item.id] ?? 0) === 5;
                   const updatedLabel = formatAdminDate(
                     item.updated_at || item.published_at || item.created_at
                   );
@@ -652,6 +676,17 @@ export function AdminTitlesTab() {
                         ) : (
                           <span className="text-[var(--ink-soft)]">—</span>
                         )}
+                      </td>
+                      <td className="px-3 py-3 whitespace-nowrap">
+                        <span
+                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 font-heading text-[11px] font-bold whitespace-nowrap ${
+                            isQuizReady
+                              ? 'bg-[var(--mint)] text-[var(--ink)]'
+                              : 'border border-[var(--border-ink)] bg-[color-mix(in_srgb,var(--ink)_6%,transparent)] text-[var(--ink-soft)]'
+                          }`}
+                        >
+                          {isQuizReady ? 'Quiz ready' : 'No quiz'}
+                        </span>
                       </td>
                       <td className="px-3 py-3 font-sans text-[14px] text-[var(--ink-soft)] tabular-nums whitespace-nowrap">
                         {updatedLabel}

@@ -44,6 +44,7 @@ import {
 } from '../../lib/content';
 import { Button } from '../Button';
 import { Container } from '../Container';
+import { AdminQuizSection } from './AdminQuizSection';
 import { ConfirmDialog } from './ConfirmDialog';
 import { useAdminPageMeta } from './useAdminPageMeta';
 
@@ -193,6 +194,7 @@ export function AdminTitleFormPage() {
   const [leaveConfirmOpen, setLeaveConfirmOpen] = useState(false);
   const [publishNoFileConfirmOpen, setPublishNoFileConfirmOpen] =
     useState(false);
+  const [quizDirty, setQuizDirty] = useState(false);
 
   const newTitleIdRef = useRef<string>(crypto.randomUUID());
   const coverInputRef = useRef<HTMLInputElement>(null);
@@ -281,9 +283,10 @@ export function AdminTitleFormPage() {
     return (
       !areSnapshotsEqual(form, baseline) ||
       Boolean(coverFile) ||
-      Boolean(contentFile)
+      Boolean(contentFile) ||
+      quizDirty
     );
-  }, [form, baseline, coverFile, contentFile]);
+  }, [form, baseline, coverFile, contentFile, quizDirty]);
 
   // Browser tab / refresh unsaved changes & active upload warning
   useEffect(() => {
@@ -749,11 +752,12 @@ export function AdminTitleFormPage() {
             </div>
           </div>
         ) : (
-          <form
-            onSubmit={handleSubmit}
-            noValidate
-            className="mt-8 max-w-[860px] space-y-8"
-          >
+          <div className="mt-8 max-w-[860px] space-y-8">
+            <form
+              onSubmit={handleSubmit}
+              noValidate
+              className="space-y-8"
+            >
             {saveError && (
               <div
                 role="alert"
@@ -1521,7 +1525,17 @@ export function AdminTitleFormPage() {
                 )}
               </Button>
             </div>
-          </form>
+            </form>
+
+            {isEditing && id && (
+              <AdminQuizSection
+                itemId={id}
+                accessLevel={form.accessLevel}
+                titleSaving={saving}
+                onDirtyChange={setQuizDirty}
+              />
+            )}
+          </div>
         )}
       </Container>
 

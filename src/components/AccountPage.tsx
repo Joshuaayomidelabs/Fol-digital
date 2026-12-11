@@ -222,7 +222,9 @@ export function AccountPage({ embedded = false }: { embedded?: boolean }) {
             variant="primary"
             size="md"
             disabled={savingProfile}
-            className="w-full sm:w-auto disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+            className={`${
+              embedded ? 'w-full md:w-auto' : 'w-full sm:w-auto'
+            } disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0`}
           >
             {savingProfile ? (
               <>
@@ -282,7 +284,9 @@ export function AccountPage({ embedded = false }: { embedded?: boolean }) {
               variant="secondary"
               size="md"
               disabled={savingPassword}
-              className="w-full sm:w-auto disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+              className={`${
+                embedded ? 'w-full md:w-auto' : 'w-full sm:w-auto'
+              } disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0`}
             >
               {savingPassword ? (
                 <>
@@ -304,7 +308,9 @@ export function AccountPage({ embedded = false }: { embedded?: boolean }) {
             size="md"
             onClick={handleSignOut}
             disabled={signingOut}
-            className="w-full sm:w-auto hover:[&_svg]:translate-x-0 disabled:cursor-not-allowed disabled:opacity-60"
+            className={`${
+              embedded ? 'w-full md:w-auto' : 'w-full sm:w-auto'
+            } hover:[&_svg]:translate-x-0 disabled:cursor-not-allowed disabled:opacity-60`}
           >
             {signingOut ? (
               <>
@@ -343,7 +349,7 @@ export function AccountPage({ embedded = false }: { embedded?: boolean }) {
           </p>
         </div>
 
-        <div className="mt-8 max-w-[560px] rounded-[20px] border border-[var(--border-ink)] bg-[var(--white)] p-6 sm:p-8 shadow-[0_8px_24px_color-mix(in_srgb,var(--ink)_6%,transparent)]">
+        <div className="mt-6 md:mt-8 max-w-[560px] rounded-[20px] border border-[var(--border-ink)] bg-[var(--white)] p-4 md:p-8 shadow-[0_8px_24px_color-mix(in_srgb,var(--ink)_6%,transparent)]">
           {accountBody}
         </div>
       </section>

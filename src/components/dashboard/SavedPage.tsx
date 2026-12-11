@@ -14,12 +14,12 @@ function SavedGridSkeleton() {
     <div
       aria-busy="true"
       aria-label="Loading saved resources"
-      className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6 lg:grid-cols-4"
+      className="mt-6 md:mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-6 lg:grid-cols-4"
     >
       {Array.from({ length: 8 }).map((_, index) => (
         <div
           key={index}
-          className="flex flex-col rounded-[20px] border border-[var(--border-ink)] bg-[var(--white)] p-3.5 sm:p-5 shadow-[0_8px_24px_color-mix(in_srgb,var(--ink)_6%,transparent)]"
+          className="flex min-w-0 flex-col rounded-[20px] border border-[var(--border-ink)] bg-[var(--white)] p-3.5 sm:p-5 shadow-[0_8px_24px_color-mix(in_srgb,var(--ink)_6%,transparent)]"
         >
           <div className="aspect-[2/3] w-full rounded-[14px] bg-[var(--mint-surface)] animate-pulse motion-reduce:animate-none" />
           <div className="mt-4 h-5 w-4/5 rounded bg-[var(--mint-surface)] animate-pulse motion-reduce:animate-none" />
@@ -128,7 +128,7 @@ export function SavedPage() {
       ) : loadError ? (
         <div
           role="status"
-          className="mt-8 rounded-[20px] border border-[var(--border-ink)] bg-[var(--mint-surface)] p-8 sm:p-10 text-center"
+          className="mt-6 md:mt-8 rounded-[20px] border border-[var(--border-ink)] bg-[var(--mint-surface)] p-5 md:p-10 text-center"
         >
           <p className="font-sans text-[16px] text-[var(--ink)]">
             Unable to load your saved titles right now.
@@ -141,23 +141,28 @@ export function SavedPage() {
           </div>
         </div>
       ) : entries.length === 0 ? (
-        <div className="mt-8 rounded-[20px] border border-[var(--border-ink)] bg-[var(--mint-surface)] p-8 sm:p-10 text-center">
+        <div className="mt-6 md:mt-8 rounded-[20px] border border-[var(--border-ink)] bg-[var(--mint-surface)] p-5 md:p-10 text-center">
           <p className="font-heading text-[18px] sm:text-[20px] font-bold text-[var(--ink)]">
             Your library is waiting to be filled.
           </p>
           <div className="mt-5 flex justify-center">
-            <Button variant="primary" size="md" to="/dashboard/books">
+            <Button
+              variant="primary"
+              size="md"
+              to="/dashboard/books"
+              className="w-full md:w-auto"
+            >
               <span>Explore Books</span>
               <ArrowRight className="h-4 w-4 stroke-[2]" aria-hidden="true" />
             </Button>
           </div>
         </div>
       ) : (
-        <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6 lg:grid-cols-4">
+        <div className="mt-6 md:mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-6 lg:grid-cols-4">
           {entries.map((entry) => {
             const isRemoving = Boolean(removingIds[entry.item.id]);
             return (
-              <div key={entry.item.id} className="flex flex-col gap-2">
+              <div key={entry.item.id} className="flex min-w-0 flex-col gap-2">
                 <div className="flex-1">
                   <ContentCard item={entry.item} surface="light" />
                 </div>
@@ -166,7 +171,7 @@ export function SavedPage() {
                   onClick={() => handleRemove(entry)}
                   disabled={isRemoving}
                   aria-label={`Remove ${entry.item.title} from saved`}
-                  className="inline-flex min-h-[40px] w-fit items-center gap-1.5 rounded-full border border-[var(--border-ink)] bg-[var(--white)] px-3.5 py-1.5 font-sans text-[12px] font-semibold text-[var(--ink-soft)] transition-colors duration-[var(--dur-fast)] hover:border-[var(--ink)] hover:bg-[var(--mint-surface)] hover:text-[var(--ink)] cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]"
+                  className="inline-flex min-h-[44px] w-fit items-center gap-1.5 rounded-full border border-[var(--border-ink)] bg-[var(--white)] px-3.5 py-2 font-sans text-[12px] font-semibold text-[var(--ink-soft)] transition-colors duration-[var(--dur-fast)] hover:border-[var(--ink)] hover:bg-[var(--mint-surface)] hover:text-[var(--ink)] cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]"
                 >
                   <BookmarkMinus className="h-3.5 w-3.5 stroke-[2]" aria-hidden="true" />
                   <span>Remove</span>

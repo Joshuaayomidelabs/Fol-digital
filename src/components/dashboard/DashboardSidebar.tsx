@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
   Bookmark,
   BookOpen,
@@ -10,6 +10,7 @@ import {
   NotebookPen,
   PlayCircle,
   Settings,
+  User,
 } from 'lucide-react';
 import folWhiteLogo from '../../assets/fol-logo-transparent.png';
 import { GUIDE_NAME, SUPPORT_EMAIL } from '../../config/site';
@@ -66,18 +67,50 @@ const SECONDARY_ITEMS: SidebarNavItem[] = [
 ];
 
 export function DashboardSidebar() {
+  const { pathname } = useLocation();
+
+  const isMobileLibraryActive =
+    pathname.startsWith('/dashboard/library') ||
+    pathname.startsWith('/dashboard/books') ||
+    pathname.startsWith('/dashboard/media') ||
+    pathname.startsWith('/dashboard/courses');
+
+  const mobileTabs = [
+    {
+      id: 'dashboard',
+      label: 'Dashboard',
+      to: '/dashboard',
+      icon: LayoutDashboard,
+      isActive: pathname === '/dashboard',
+    },
+    {
+      id: 'library',
+      label: 'Library',
+      to: '/dashboard/library',
+      icon: Library,
+      isActive: isMobileLibraryActive,
+    },
+    {
+      id: 'saved',
+      label: 'Saved',
+      to: '/dashboard/saved',
+      icon: Bookmark,
+      isActive: pathname.startsWith('/dashboard/saved'),
+    },
+    {
+      id: 'account',
+      label: 'Account',
+      to: '/dashboard/account',
+      icon: User,
+      isActive: pathname.startsWith('/dashboard/account'),
+    },
+  ];
+
   const desktopItemClass = (isActive: boolean) =>
     `group relative flex min-h-[44px] w-full items-center justify-center lg:justify-start gap-3 rounded-[12px] px-3 py-2.5 font-sans text-[14px] transition-colors duration-[var(--dur-fast)] ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mint)] ${
       isActive
         ? 'bg-[var(--mint)] font-bold text-[var(--ink)]'
         : 'font-semibold text-[rgba(255,255,255,0.82)] hover:bg-[rgba(255,255,255,0.09)] hover:text-[var(--white)]'
-    }`;
-
-  const mobilePillClass = (isActive: boolean) =>
-    `inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 font-sans text-[13px] whitespace-nowrap transition-colors duration-[var(--dur-fast)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)] ${
-      isActive
-        ? 'border border-[var(--mint)] bg-[var(--mint)] font-bold text-[var(--ink)]'
-        : 'border border-[var(--border-ink)] bg-[var(--white)] font-semibold text-[var(--ink)] hover:bg-[var(--mint-tint)]'
     }`;
 
   const renderDesktopItem = (item: SidebarNavItem) => {
@@ -136,54 +169,43 @@ export function DashboardSidebar() {
 
   return (
     <>
-      {/* Mobile (< md): Horizontally scrollable pill row under NavBar */}
+      {/* Mobile (< md): Fixed bottom tab bar */}
       <nav
-        aria-label="Dashboard quick navigation"
-        className="flex items-center gap-2 overflow-x-auto border-b border-[var(--border-ink)] bg-[var(--white)] px-4 py-3 md:hidden"
+        aria-label="Mobile dashboard navigation"
+        className="fixed bottom-0 inset-x-0 z-40 border-t border-[var(--border-ink)] bg-[var(--white)] shadow-[0_-6px_20px_color-mix(in_srgb,var(--ink)_8%,transparent)] md:hidden"
+        style={{
+          paddingBottom: 'env(safe-area-inset-bottom)',
+        }}
       >
-        {[...PRIMARY_ITEMS, ...SECONDARY_ITEMS].map((item) => {
-          const Icon = item.icon;
-
-          if (item.comingSoon) {
-            return (
-              <span
-                key={item.id}
-                className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full border border-[var(--border-ink)] bg-[var(--mint-surface)] px-3.5 py-1.5 font-sans text-[13px] font-semibold text-[var(--ink-soft)] whitespace-nowrap"
-              >
-                <Icon className="h-3.5 w-3.5 stroke-[1.75]" aria-hidden="true" />
-                <span>{item.label}</span>
-                <span className="rounded-full bg-[var(--mint-tint)] px-1.5 py-0.5 font-heading text-[10px] font-bold text-[var(--mint-deep)]">
-                  Soon
-                </span>
-              </span>
-            );
-          }
-
-          if (item.href) {
-            return (
-              <a
-                key={item.id}
-                href={item.href}
-                className={mobilePillClass(false)}
-              >
-                <Icon className="h-3.5 w-3.5 stroke-[1.75]" aria-hidden="true" />
-                <span>{item.label}</span>
-              </a>
-            );
-          }
-
-          return (
-            <NavLink
-              key={item.id}
-              to={item.to ?? '/dashboard'}
-              end={item.end}
-              className={({ isActive }) => mobilePillClass(isActive)}
+        <div className="grid h-16 grid-cols-4 items-center px-1">
+          {mobileTabs.map(({ id, label, to, icon: Icon, isActive }) => (
+            <Link
+              key={id}
+              to={to}
+              aria-current={isActive ? 'page' : undefined}
+              className={`flex min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-0.5 rounded-[12px] px-1 py-1 transition-colors duration-[var(--dur-fast)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)] ${
+                isActive
+                  ? 'text-[var(--mint-deep)]'
+                  : 'text-[var(--ink-soft)] hover:text-[var(--ink)]'
+              }`}
             >
-              <Icon className="h-3.5 w-3.5 stroke-[1.75]" aria-hidden="true" />
-              <span>{item.label}</span>
-            </NavLink>
-          );
-        })}
+              <span
+                className={`inline-flex h-7 items-center justify-center rounded-full px-3 transition-colors duration-[var(--dur-fast)] ${
+                  isActive ? 'bg-[var(--mint-tint)]' : 'bg-transparent'
+                }`}
+              >
+                <Icon className="h-[18px] w-[18px] stroke-[2]" aria-hidden="true" />
+              </span>
+              <span
+                className={`font-heading text-[11px] leading-none tracking-[0.01em] ${
+                  isActive ? 'font-bold' : 'font-semibold'
+                }`}
+              >
+                {label}
+              </span>
+            </Link>
+          ))}
+        </div>
       </nav>
 
       {/* Tablet (md icon rail) & Desktop (lg+ full sidebar) */}

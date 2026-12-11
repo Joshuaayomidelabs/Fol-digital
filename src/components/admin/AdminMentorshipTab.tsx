@@ -194,9 +194,16 @@ export function AdminMentorshipTab() {
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <h3 className="font-heading text-[16px] font-bold text-[var(--ink)] break-words">
-                        {item.full_name}
-                      </h3>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="font-heading text-[16px] font-bold text-[var(--ink)] break-words">
+                          {item.full_name}
+                        </h3>
+                        {item.priority && (
+                          <span className="inline-flex items-center rounded-full border border-amber-300 bg-amber-100 px-2.5 py-0.5 font-heading text-[11px] font-bold uppercase tracking-[0.06em] text-amber-900 whitespace-nowrap">
+                            Priority
+                          </span>
+                        )}
+                      </div>
                       <p className="mt-0.5 font-sans text-[13px] text-[var(--ink-soft)] tabular-nums">
                         {formatAdminDate(item.created_at)}
                       </p>
@@ -296,8 +303,15 @@ export function AdminMentorshipTab() {
                       key={item.id}
                       className="transition-colors hover:bg-[color-mix(in_srgb,var(--mint-surface)_55%,transparent)]"
                     >
-                      <td className="px-4 py-4 font-heading text-[14px] font-bold text-[var(--ink)] whitespace-nowrap">
-                        {item.full_name}
+                      <td className="px-4 py-4 font-heading text-[14px] font-bold text-[var(--ink)]">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="whitespace-nowrap">{item.full_name}</span>
+                          {item.priority && (
+                            <span className="inline-flex items-center rounded-full border border-amber-300 bg-amber-100 px-2.5 py-0.5 font-heading text-[11px] font-bold uppercase tracking-[0.06em] text-amber-900 whitespace-nowrap">
+                              Priority
+                            </span>
+                          )}
+                        </div>
                       </td>
                       <td className="px-3 py-4 font-sans text-[14px] space-y-1">
                         <div>

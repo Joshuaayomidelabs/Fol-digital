@@ -44,17 +44,19 @@ interface LibraryPageProps {
   embedded?: boolean;
 }
 
-function LibraryGridSkeleton() {
+function LibraryGridSkeleton({ embedded = false }: { embedded?: boolean }) {
   return (
     <div
       aria-busy="true"
       aria-label="Loading library titles"
-      className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6 lg:grid-cols-4"
+      className={`grid grid-cols-2 md:grid-cols-3 md:gap-6 lg:grid-cols-4 ${
+        embedded ? 'mt-6 md:mt-8 gap-3' : 'mt-8 gap-4'
+      }`}
     >
       {Array.from({ length: 8 }).map((_, index) => (
         <div
           key={index}
-          className="flex flex-col rounded-[20px] border border-[var(--border-ink)] bg-[var(--white)] p-3.5 sm:p-5 shadow-[0_8px_24px_color-mix(in_srgb,var(--ink)_8%,transparent)]"
+          className="flex min-w-0 flex-col rounded-[20px] border border-[var(--border-ink)] bg-[var(--white)] p-3.5 sm:p-5 shadow-[0_8px_24px_color-mix(in_srgb,var(--ink)_8%,transparent)]"
         >
           <div className="aspect-[2/3] w-full rounded-[14px] bg-[var(--mint-surface)] animate-pulse motion-reduce:animate-none" />
           <div className="mt-4 h-5 w-4/5 rounded bg-[var(--mint-surface)] animate-pulse motion-reduce:animate-none" />
@@ -335,12 +337,16 @@ export function LibraryPage({
       </div>
 
         {/* Controls */}
-        <div className="mt-8 space-y-4">
+        <div className={embedded ? 'mt-5 md:mt-8 space-y-4' : 'mt-8 space-y-4'}>
           {!fixedType && (
             <div
               role="group"
               aria-label="Filter by type"
-              className="flex flex-wrap items-center gap-2"
+              className={
+                embedded
+                  ? 'flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden md:flex-wrap md:overflow-visible md:pb-0'
+                  : 'flex flex-wrap items-center gap-2'
+              }
             >
               {TYPE_TABS.map((tab) => {
                 const isSelected = activeType === tab.value;
@@ -401,7 +407,9 @@ export function LibraryPage({
                   id="library-category"
                   value={selectedCategoryValue}
                   onChange={(e) => handleSelectCategory(e.target.value)}
-                  className="min-h-[44px] w-full appearance-none rounded-full border border-[var(--border-ink)] bg-[var(--white)] pl-4 pr-10 py-2 font-sans text-[15px] font-semibold text-[var(--ink)] transition-colors duration-[var(--dur-fast)] hover:border-[color-mix(in_srgb,var(--ink)_30%,transparent)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ink)]"
+                  className={`min-h-[44px] w-full appearance-none rounded-full border border-[var(--border-ink)] bg-[var(--white)] pl-4 pr-10 py-2 font-sans font-semibold text-[var(--ink)] transition-colors duration-[var(--dur-fast)] hover:border-[color-mix(in_srgb,var(--ink)_30%,transparent)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ink)] ${
+                    embedded ? 'text-[16px] md:text-[15px]' : 'text-[15px]'
+                  }`}
                 >
                   <option value="">All categories</option>
                   {categories.map((category) => (
@@ -421,7 +429,7 @@ export function LibraryPage({
 
         {/* Results */}
         {loading ? (
-          <LibraryGridSkeleton />
+          <LibraryGridSkeleton embedded={embedded} />
         ) : loadError && items.length === 0 ? (
           <div
             role="status"
@@ -467,7 +475,11 @@ export function LibraryPage({
           )
         ) : (
           <>
-            <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6 lg:grid-cols-4">
+            <div
+              className={`grid grid-cols-2 md:grid-cols-3 md:gap-6 lg:grid-cols-4 ${
+                embedded ? 'mt-6 md:mt-8 gap-3' : 'mt-8 gap-4'
+              }`}
+            >
               {items.map((item) => (
                 <ContentCard key={item.id} item={item} surface="light" />
               ))}

@@ -33,7 +33,27 @@ export interface MentorshipRequestItem {
   phone: string | null;
   message: string;
   status: MentorshipStatus;
+  priority: boolean;
   created_at: string;
+}
+
+export interface QuizQuestionRow {
+  id: string;
+  item_id: string;
+  position: number;
+  question: string;
+  options: [string, string, string, string];
+  correct_index: number;
+  explanation: string | null;
+  created_at: string;
+}
+
+export interface QuizQuestionInput {
+  position: number;
+  question: string;
+  options: [string, string, string, string];
+  correct_index: number;
+  explanation: string | null;
 }
 
 export type AdminErrorKind =
@@ -56,7 +76,10 @@ const ADMIN_CONTENT_COLUMNS =
 const CATEGORY_COLUMNS = 'id, name, slug';
 
 const MENTORSHIP_COLUMNS =
-  'id, full_name, email, phone, message, status, created_at';
+  'id, full_name, email, phone, message, status, priority, created_at';
+
+const QUIZ_QUESTION_COLUMNS =
+  'id, item_id, position, question, options, correct_index, explanation, created_at';
 
 export const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -729,6 +752,190 @@ export async function deleteAdminCategory(
   }
 }
 
+function normalizeMentorshipRequest(
+  raw: Record<string, unknown>
+): MentorshipRequestItem {
+  return {
+    id: String(raw.id ?? ''),
+    full_name: String(raw.full_name ?? ''),
+    email: String(raw.email ?? ''),
+    phone: typeof raw.phone === 'string' ? raw.phone : null,
+    message: String(raw.message ?? ''),
+    status: (raw.status as MentorshipStatus) ?? 'new',
+    priority: Boolean(raw.priority),
+    created_at: String(raw.created_at ?? ''),
+  };
+}
+
+function normalizeQuizQuestionRow(
+  raw: Record<string, unknown>
+): QuizQuestionRow {
+  const rawOptions = Array.isArray(raw.options) ? raw.options : [];
+  const options: [string, string, string, string] = [
+    typeof rawOptions[0] === 'string' ? rawOptions[0] : '',
+    typeof rawOptions[1] === 'string' ? rawOptions[1] : '',
+    typeof rawOptions[2] === 'string' ? rawOptions[2] : '',
+    typeof rawOptions[3] === 'string' ? rawOptions[3] : '',
+  ];
+
+  return {
+    id: String(raw.id ?? ''),
+    item_id: String(raw.item_id ?? ''),
+    position: Number(raw.position ?? 1),
+    question: String(raw.question ?? ''),
+    options,
+    correct_index: Number(raw.correct_index ?? 0),
+    explanation: typeof raw.explanation === 'string' ? raw.explanation : null,
+    created_at: String(raw.created_at ?? ''),
+  };
+}
+
+export async function fetchQuizCountsByItem(): Promise<
+  AdminResult<Record<string, number>>
+> {
+  if (!supabase || !isSupabaseConfigured) {
+    return { data: {}, errorKind: 'not_configured' };
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from('quiz_questions')
+      .select('item_id');
+
+    if (error) {
+      return { data: {}, errorKind: classifySupabaseError(error) };
+    }
+
+    const counts: Record<string, number> = {};
+    for (const row of (data ?? []) as Array<{ item_id?: unknown }>) {
+      if (typeof row.item_id === 'string' && row.item_id) {
+        counts[row.item_id] = (counts[row.item_id] ?? 0) + 1;
+      }
+    }
+
+    return { data: counts, errorKind: null };
+  } catch {
+    return { data: {}, errorKind: 'generic' };
+  }
+}
+
+export async function fetchQuizQuestions(
+  itemId: string
+): Promise<AdminResult<QuizQuestionRow[]>> {
+  if (!supabase || !isSupabaseConfigured) {
+    return { data: [], errorKind: 'not_configured' };
+  }
+
+  const cleanId = itemId.trim();
+  if (!cleanId) {
+    return { data: [], errorKind: 'not_found' };
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from('quiz_questions')
+      .select(QUIZ_QUESTION_COLUMNS)
+      .eq('item_id', cleanId)
+      .order('position', { ascending: true });
+
+    if (error) {
+      return { data: [], errorKind: classifySupabaseError(error) };
+    }
+
+    const rows = ((data ?? []) as Array<Record<string, unknown>>).map(
+      normalizeQuizQuestionRow
+    );
+    return { data: rows, errorKind: null };
+  } catch {
+    return { data: [], errorKind: 'generic' };
+  }
+}
+
+export async function saveQuizQuestions(
+  itemId: string,
+  questions: QuizQuestionInput[]
+): Promise<{
+  data: QuizQuestionRow[];
+  errorKind: AdminErrorKind | null;
+  stage: 'delete' | 'insert' | null;
+}> {
+  if (!supabase || !isSupabaseConfigured) {
+    return { data: [], errorKind: 'not_configured', stage: 'delete' };
+  }
+
+  try {
+    const { error: deleteError } = await supabase
+      .from('quiz_questions')
+      .delete()
+      .eq('item_id', itemId);
+
+    if (deleteError) {
+      return {
+        data: [],
+        errorKind: classifySupabaseError(deleteError),
+        stage: 'delete',
+      };
+    }
+
+    const payload = questions.map((q, idx) => ({
+      item_id: itemId,
+      position: idx + 1,
+      question: q.question,
+      options: q.options,
+      correct_index: q.correct_index,
+      explanation: q.explanation,
+    }));
+
+    const { data: inserted, error: insertError } = await supabase
+      .from('quiz_questions')
+      .insert(payload)
+      .select(QUIZ_QUESTION_COLUMNS)
+      .order('position', { ascending: true });
+
+    if (insertError) {
+      return {
+        data: [],
+        errorKind: classifySupabaseError(insertError),
+        stage: 'insert',
+      };
+    }
+
+    const rows = ((inserted ?? []) as Array<Record<string, unknown>>).map(
+      normalizeQuizQuestionRow
+    );
+    return { data: rows, errorKind: null, stage: null };
+  } catch (err) {
+    return {
+      data: [],
+      errorKind: classifySupabaseError(err),
+      stage: 'insert',
+    };
+  }
+}
+
+export async function deleteQuizQuestions(
+  itemId: string
+): Promise<AdminResult<boolean>> {
+  if (!supabase || !isSupabaseConfigured) {
+    return { data: false, errorKind: 'not_configured' };
+  }
+
+  try {
+    const { error } = await supabase
+      .from('quiz_questions')
+      .delete()
+      .eq('item_id', itemId);
+
+    if (error) {
+      return { data: false, errorKind: classifySupabaseError(error) };
+    }
+
+    return { data: true, errorKind: null };
+  } catch (err) {
+    return { data: false, errorKind: classifySupabaseError(err) };
+  }
+}
+
 export async function fetchMentorshipRequests(options: {
   limit: number;
   offset: number;
@@ -741,6 +948,7 @@ export async function fetchMentorshipRequests(options: {
     const { data, error } = await supabase
       .from('mentorship_requests')
       .select(MENTORSHIP_COLUMNS)
+      .order('priority', { ascending: false, nullsFirst: false })
       .order('created_at', { ascending: false })
       .range(options.offset, options.offset + options.limit - 1);
 
@@ -748,8 +956,11 @@ export async function fetchMentorshipRequests(options: {
       return { data: [], errorKind: classifySupabaseError(error) };
     }
 
+    const items = ((data ?? []) as Array<Record<string, unknown>>).map(
+      normalizeMentorshipRequest
+    );
     return {
-      data: (data ?? []) as MentorshipRequestItem[],
+      data: items,
       errorKind: null,
     };
   } catch {
@@ -781,7 +992,10 @@ export async function updateMentorshipRequestStatus(
       return { data: null, errorKind: 'permission' };
     }
 
-    return { data: data as MentorshipRequestItem, errorKind: null };
+    return {
+      data: normalizeMentorshipRequest(data as Record<string, unknown>),
+      errorKind: null,
+    };
   } catch {
     return { data: null, errorKind: 'generic' };
   }

@@ -72,7 +72,7 @@ export function ContentCard({ item, surface = 'ink' }: ContentCardProps) {
   return (
     <Link
       to={`${libraryBase}/${item.slug}`}
-      className={`group flex h-full flex-col rounded-[20px] border p-3.5 sm:p-5 transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)] hover:-translate-y-1.5 hover:rotate-2 active:scale-[0.98] motion-reduce:transform-none motion-reduce:hover:translate-y-0 motion-reduce:hover:rotate-0 ${
+      className={`group flex min-w-0 h-full flex-col rounded-[20px] border p-3.5 sm:p-5 transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)] hover:-translate-y-1.5 hover:rotate-2 active:scale-[0.98] motion-reduce:transform-none motion-reduce:hover:translate-y-0 motion-reduce:hover:rotate-0 ${
         isInkSurface
           ? 'border-[color-mix(in_srgb,var(--white)_12%,transparent)] bg-[color-mix(in_srgb,var(--white)_6%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--mint)]'
           : 'border-[var(--border-ink)] bg-[var(--white)] shadow-[0_8px_24px_color-mix(in_srgb,var(--ink)_8%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ink)]'
@@ -112,7 +112,7 @@ export function ContentCard({ item, surface = 'ink' }: ContentCardProps) {
 
       <div className="mt-4 flex-1">
         <h3
-          className={`line-clamp-2 font-heading text-[17px] font-bold leading-snug ${
+          className={`line-clamp-2 break-words font-heading text-[17px] font-bold leading-snug ${
             isInkSurface ? 'text-[var(--white)]' : 'text-[var(--ink)]'
           }`}
         >

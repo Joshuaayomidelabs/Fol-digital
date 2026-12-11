@@ -1,7 +1,14 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, CheckCircle2, Loader2 } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  Loader2,
+  Sparkles,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useGrowth } from '../context/GrowthContext';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { Button } from './Button';
 import { Container } from './Container';
@@ -40,6 +47,7 @@ function writeCooldownUntil(untilMs: number): void {
 
 export function MentorshipPage() {
   const { user, profile } = useAuth();
+  const { progress, loading: growthLoading } = useGrowth();
 
   const [fullName, setFullName] = useState('');
   const [fullNameEdited, setFullNameEdited] = useState(false);
@@ -282,7 +290,36 @@ export function MentorshipPage() {
                   </div>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} noValidate className="space-y-5">
+                <>
+                  {progress?.level.key === 'mentor' ? (
+                    <div
+                      role="status"
+                      className="mb-5 flex items-start gap-2.5 rounded-[14px] border border-[#E0A91F] bg-[color-mix(in_srgb,#E0A91F_12%,var(--white))] px-4 py-3 font-sans text-[14px] font-semibold text-[var(--ink)]"
+                    >
+                      <Sparkles
+                        className="mt-0.5 h-4 w-4 shrink-0 text-[#9A6F05]"
+                        aria-hidden="true"
+                      />
+                      <span>
+                        Priority access unlocked. Your request will be reviewed first.
+                      </span>
+                    </div>
+                  ) : (
+                    (!user || !growthLoading) && (
+                      <p className="mb-5 rounded-[12px] border border-[var(--border-ink)] bg-[var(--mint-surface)] px-4 py-3 font-sans text-[13px] leading-[1.55] text-[var(--ink-soft)]">
+                        Reach the Mentor level in your{' '}
+                        <Link
+                          to="/dashboard"
+                          className="font-semibold text-[var(--mint-deep)] underline underline-offset-4 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]"
+                        >
+                          Growth Journey
+                        </Link>{' '}
+                        to unlock priority access.
+                      </p>
+                    )
+                  )}
+
+                  <form onSubmit={handleSubmit} noValidate className="space-y-5">
                   {cooldownSeconds > 0 && (
                     <div
                       role="status"
@@ -566,6 +603,7 @@ export function MentorshipPage() {
                     </Button>
                   </div>
                 </form>
+                </>
               )}
             </div>
           </div>

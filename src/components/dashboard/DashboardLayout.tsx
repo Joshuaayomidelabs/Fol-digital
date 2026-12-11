@@ -27,7 +27,7 @@ export function DashboardLayout() {
       <div className="flex flex-col md:flex-row">
         <DashboardSidebar />
 
-        <div className="min-w-0 flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8 xl:px-10">
+        <div className="min-w-0 flex-1 px-4 pt-4 pb-[calc(88px+env(safe-area-inset-bottom))] md:px-6 md:py-8 lg:px-8 xl:px-10">
           <div className="mx-auto max-w-[1240px]">
             <div key={pathname} className="anim-route-fade">
               <Suspense fallback={<DashboardOutletFallback />}>

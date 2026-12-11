@@ -2,7 +2,6 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboard
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight, ChevronDown, Menu, User, X } from 'lucide-react';
 import folLogo from '../assets/fol-logo-transparent.png';
-import heroWhiteLogo from '../assets/hero/fol-logo-transparent.png';
 import { useAuth } from '../context/AuthContext';
 import { Button } from './Button';
 import { Container } from './Container';
@@ -232,7 +231,7 @@ export function NavBar({ variant = 'solid' }: NavBarProps) {
           >
             {/* TODO: Replace brightness-0 filter with dedicated dark logo asset when available */}
             <img
-              src={isOverHero ? heroWhiteLogo : folLogo}
+              src={folLogo}
               alt="FOL Digital Library"
               width={844}
               height={445}
@@ -506,9 +505,31 @@ export function NavBar({ variant = 'solid' }: NavBarProps) {
                     <span>Dashboard</span>
                   </Button>
                   <Button
-                    variant={pathname === '/account' ? 'primary' : 'secondary'}
+                    variant={
+                      pathname.startsWith('/dashboard/saved')
+                        ? 'primary'
+                        : 'secondary'
+                    }
                     size="lg"
-                    to="/account"
+                    to="/dashboard/saved"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full"
+                  >
+                    <span>Saved</span>
+                  </Button>
+                  <Button
+                    variant={
+                      pathname === '/account' ||
+                      pathname.startsWith('/dashboard/account')
+                        ? 'primary'
+                        : 'secondary'
+                    }
+                    size="lg"
+                    to={
+                      pathname.startsWith('/dashboard')
+                        ? '/dashboard/account'
+                        : '/account'
+                    }
                     onClick={() => setMobileMenuOpen(false)}
                     className="w-full"
                   >

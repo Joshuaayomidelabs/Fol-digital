@@ -1,8 +1,8 @@
 import type { MouseEvent } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import heroStageDesktop from '../assets/hero/hero-stage-desktop.webp';
-import heroStageMobile from '../assets/hero/hero-stage-mobile.webp';
+import heroStageDesktop from '../assets/hero-stage-desktop.webp';
+import heroStageMobile from '../assets/hero-stage-mobile.webp';
 
 function HeroBackground() {
   return (
