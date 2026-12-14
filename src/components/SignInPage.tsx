@@ -7,7 +7,9 @@ import { Button } from './Button';
 
 function getSafeRedirectPath(raw: unknown): string | null {
   if (typeof raw !== 'string') return null;
-  if (!raw.startsWith('/') || raw.startsWith('//')) return null;
+  if (!raw.startsWith('/') || raw.startsWith('//') || raw.startsWith('/\\')) {
+    return null;
+  }
   if (raw === '/login' || raw === '/signup') return '/dashboard';
   return raw;
 }
@@ -18,7 +20,10 @@ export function SignInPage() {
   const navigate = useNavigate();
 
   const redirectState = location.state as { from?: unknown } | null;
-  const safeFrom = getSafeRedirectPath(redirectState?.from);
+  const queryRedirect = new URLSearchParams(location.search).get('redirect');
+  const safeFrom =
+    getSafeRedirectPath(redirectState?.from) ??
+    getSafeRedirectPath(queryRedirect);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

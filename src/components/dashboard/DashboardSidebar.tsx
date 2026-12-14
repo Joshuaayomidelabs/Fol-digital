@@ -43,12 +43,7 @@ const PRIMARY_ITEMS: SidebarNavItem[] = [
     to: '/dashboard/courses',
   },
   { id: 'saved', label: 'Saved', icon: Bookmark, to: '/dashboard/saved' },
-  {
-    id: 'study-journal',
-    label: 'Study Journal',
-    icon: NotebookPen,
-    comingSoon: true,
-  },
+  { id: 'journal', label: 'Journal', icon: NotebookPen, to: '/dashboard/journal' },
 ];
 
 const SECONDARY_ITEMS: SidebarNavItem[] = [
@@ -89,6 +84,13 @@ export function DashboardSidebar() {
       to: '/dashboard/library',
       icon: Library,
       isActive: isMobileLibraryActive,
+    },
+    {
+      id: 'journal',
+      label: 'Journal',
+      to: '/dashboard/journal',
+      icon: NotebookPen,
+      isActive: pathname.startsWith('/dashboard/journal'),
     },
     {
       id: 'saved',
@@ -177,7 +179,7 @@ export function DashboardSidebar() {
           paddingBottom: 'env(safe-area-inset-bottom)',
         }}
       >
-        <div className="grid h-16 grid-cols-4 items-center px-1">
+        <div className="grid h-16 grid-cols-5 items-center px-1">
           {mobileTabs.map(({ id, label, to, icon: Icon, isActive }) => (
             <Link
               key={id}

@@ -202,16 +202,6 @@ export function LegalPage({
       {/* Header Band */}
       <header className="border-b border-[var(--border-ink)] bg-[var(--mint-tint)] py-12 sm:py-16">
         <div className="mx-auto w-full max-w-[1100px] px-5 sm:px-8">
-          {import.meta.env.DEV && (
-            <p
-              role="note"
-              className="mb-6 w-fit rounded-[10px] border border-[var(--border-ink)] bg-[var(--white)] px-3.5 py-2 font-sans text-[0.875rem] font-semibold text-[var(--ink)]"
-            >
-              Draft: complete the highlighted [bracketed] placeholders before
-              launch
-            </p>
-          )}
-
           <p className="font-sans text-[13px] font-bold uppercase tracking-[0.16em] text-[var(--mint-deep)]">
             LEGAL
           </p>

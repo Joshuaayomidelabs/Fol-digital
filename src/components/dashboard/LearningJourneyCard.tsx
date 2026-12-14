@@ -1,10 +1,13 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
+  ArrowRight,
   Bookmark,
   BookOpen,
   CheckCircle2,
   Headphones,
   HelpCircle,
+  NotebookPen,
   RefreshCw,
 } from 'lucide-react';
 import { useGrowth } from '../../context/GrowthContext';
@@ -98,8 +101,9 @@ export function LearningJourneyCard({
 
   return (
     <section
+      id="learning-journey"
       aria-labelledby="learning-journey-heading"
-      className="rounded-[20px] border border-[var(--border-ink)] bg-[var(--white)] p-4 md:p-6 shadow-[0_8px_24px_color-mix(in_srgb,var(--ink)_6%,transparent)]"
+      className="scroll-mt-[calc(var(--nav-height)+16px)] rounded-[20px] border border-[var(--border-ink)] bg-[var(--white)] p-4 md:p-6 shadow-[0_8px_24px_color-mix(in_srgb,var(--ink)_6%,transparent)]"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2
@@ -215,7 +219,7 @@ export function LearningJourneyCard({
             )}
           </div>
 
-          {/* 2x2 Real Stat Tiles */}
+          {/* 2x2 Real Stat Tiles + Notes link tile */}
           <div className="mt-4 grid grid-cols-2 gap-2.5 md:gap-3">
             {statTiles.map(({ label, value, icon: Icon }) => (
               <div
@@ -234,6 +238,32 @@ export function LearningJourneyCard({
                 </p>
               </div>
             ))}
+
+            <Link
+              to="/dashboard/journal"
+              className="group col-span-2 flex items-center justify-between gap-3 rounded-[14px] border border-[var(--border-ink)] bg-[var(--mint-surface)] p-3 md:p-3.5 transition-colors duration-[var(--dur-fast)] hover:border-[var(--mint-deep)] hover:bg-[var(--mint-tint)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[var(--white)] border border-[var(--border-ink)] text-[var(--mint-deep)]">
+                  <NotebookPen className="h-4 w-4 stroke-[2]" aria-hidden="true" />
+                </div>
+                <div className="min-w-0">
+                  <p className="font-heading text-[20px] md:text-[22px] font-bold leading-none tracking-[-0.02em] text-[var(--ink)] tabular-nums">
+                    {stats.notesCount}
+                  </p>
+                  <p className="mt-1 font-sans text-[12px] font-semibold leading-snug text-[var(--ink-soft)]">
+                    Notes
+                  </p>
+                </div>
+              </div>
+              <span className="inline-flex items-center gap-1 font-heading text-[12px] font-bold text-[var(--mint-deep)]">
+                <span>Journal</span>
+                <ArrowRight
+                  className="h-3.5 w-3.5 stroke-[2] transition-transform duration-[var(--dur-fast)] group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </span>
+            </Link>
           </div>
 
           {/* Your Badges Row */}

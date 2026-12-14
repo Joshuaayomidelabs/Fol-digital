@@ -1,9 +1,53 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Loader2, LogOut } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Loader2, LogOut, Trash2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { supabase } from '../lib/supabase';
 import { AuthLayout, PasswordField } from './AuthLayout';
 import { Button } from './Button';
+
+async function containsAdminProtectedCode(
+  data: unknown,
+  error: unknown
+): Promise<boolean> {
+  const checkRecord = (val: unknown): boolean => {
+    if (!val) return false;
+    if (typeof val === 'string') {
+      return val.includes('admin_account_protected');
+    }
+    if (typeof val === 'object') {
+      const rec = val as Record<string, unknown>;
+      return (
+        rec.code === 'admin_account_protected' ||
+        rec.error === 'admin_account_protected' ||
+        (typeof rec.message === 'string' &&
+          rec.message.includes('admin_account_protected'))
+      );
+    }
+    return false;
+  };
+
+  if (checkRecord(data) || checkRecord(error)) {
+    return true;
+  }
+
+  if (error && typeof error === 'object' && 'context' in error) {
+    const ctx = (error as { context?: unknown }).context;
+    if (ctx && typeof ctx === 'object' && 'clone' in ctx) {
+      try {
+        const res = (ctx as Response).clone();
+        const text = await res.text();
+        if (text.includes('admin_account_protected')) {
+          return true;
+        }
+      } catch {
+        // ignore parse errors
+      }
+    }
+  }
+
+  return false;
+}
 
 export function AccountPage({ embedded = false }: { embedded?: boolean }) {
   const { user, profile, updateProfile, updatePassword, signOut } = useAuth();
@@ -29,6 +73,13 @@ export function AccountPage({ embedded = false }: { embedded?: boolean }) {
   } | null>(null);
   const [savingPassword, setSavingPassword] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+
+  const [deleteConfirmInput, setDeleteConfirmInput] = useState('');
+  const [deletingAccount, setDeletingAccount] = useState(false);
+  const [deleteError, setDeleteError] = useState<{
+    message: string;
+    retryable: boolean;
+  } | null>(null);
 
   useEffect(() => {
     if (profile?.full_name !== undefined) {
@@ -136,6 +187,78 @@ export function AccountPage({ embedded = false }: { embedded?: boolean }) {
       navigate('/', { replace: true });
     } finally {
       setSigningOut(false);
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    if (deleteConfirmInput !== 'DELETE' || deletingAccount) return;
+
+    if (!supabase) {
+      setDeleteError({
+        message: 'Account deletion is not available right now. Please try again.',
+        retryable: true,
+      });
+      return;
+    }
+
+    setDeleteError(null);
+    setDeletingAccount(true);
+
+    try {
+      const { data, error } = await supabase.functions.invoke('delete-account', {
+        body: { confirm: 'DELETE' },
+      });
+
+      const hasErrorPayload =
+        Boolean(error) ||
+        Boolean(
+          data &&
+            typeof data === 'object' &&
+            ('error' in (data as Record<string, unknown>) ||
+              (data as Record<string, unknown>).ok === false)
+        );
+
+      if (hasErrorPayload) {
+        const isProtectedAdmin = await containsAdminProtectedCode(data, error);
+        if (isProtectedAdmin) {
+          setDeleteError({
+            message:
+              'This is an administrator account and cannot be deleted from the app. Please contact support.',
+            retryable: false,
+          });
+        } else {
+          setDeleteError({
+            message:
+              'Unable to delete your account right now. Please check your connection and try again.',
+            retryable: true,
+          });
+        }
+        return;
+      }
+
+      setFullName('');
+      setNewPassword('');
+      setConfirmPassword('');
+      setDeleteConfirmInput('');
+      setProfileStatus(null);
+      setPasswordStatus(null);
+
+      try {
+        sessionStorage.removeItem('fol_mentorship_cooldown_until');
+      } catch {
+        // ignore storage errors
+      }
+
+      await signOut();
+      navigate('/', { replace: true, state: { accountDeleted: true } });
+    } catch {
+      setDeleteError({
+        message:
+          'Unable to delete your account right now. Please check your connection and try again.',
+        retryable: true,
+      });
+    } finally {
+      setDeletingAccount(false);
     }
   };
 
@@ -307,7 +430,7 @@ export function AccountPage({ embedded = false }: { embedded?: boolean }) {
             variant="outline"
             size="md"
             onClick={handleSignOut}
-            disabled={signingOut}
+            disabled={signingOut || deletingAccount}
             className={`${
               embedded ? 'w-full md:w-auto' : 'w-full sm:w-auto'
             } hover:[&_svg]:translate-x-0 disabled:cursor-not-allowed disabled:opacity-60`}
@@ -325,6 +448,97 @@ export function AccountPage({ embedded = false }: { embedded?: boolean }) {
             )}
           </Button>
         </div>
+
+        {/* Danger Zone: Delete account */}
+        <section
+          aria-labelledby="delete-account-heading"
+          className="rounded-[16px] border border-red-300 bg-red-50/70 p-5"
+        >
+          <div className="flex items-start gap-2.5">
+            <AlertTriangle
+              className="mt-0.5 h-5 w-5 shrink-0 stroke-[2] text-red-700"
+              aria-hidden="true"
+            />
+            <div className="min-w-0">
+              <h2
+                id="delete-account-heading"
+                className="font-heading text-[18px] font-bold text-red-900"
+              >
+                Delete account
+              </h2>
+              <p className="mt-1.5 font-sans text-[14px] leading-[1.6] text-red-900/85">
+                Deleting your account permanently removes your profile, saved
+                titles, reading and listening activity, quiz results, points,
+                badges and journal notes. This cannot be undone.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-4 space-y-3">
+            {deleteError && (
+              <div
+                role="alert"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-red-300 bg-[var(--white)] px-3.5 py-2.5 font-sans text-[13px] font-semibold text-red-700"
+              >
+                <span>{deleteError.message}</span>
+                {deleteError.retryable && (
+                  <button
+                    type="button"
+                    disabled={deletingAccount}
+                    onClick={() => void handleDeleteAccount()}
+                    className="font-heading text-[13px] font-bold text-red-800 underline underline-offset-4 hover:opacity-80 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+                  >
+                    Retry
+                  </button>
+                )}
+              </div>
+            )}
+
+            <div>
+              <label
+                htmlFor="delete-account-confirm"
+                className="block font-heading text-[13px] font-semibold text-red-950"
+              >
+                Type <span className="font-bold">DELETE</span> to confirm
+              </label>
+              <input
+                id="delete-account-confirm"
+                type="text"
+                value={deleteConfirmInput}
+                onChange={(e) => setDeleteConfirmInput(e.target.value)}
+                placeholder="DELETE"
+                autoComplete="off"
+                spellCheck={false}
+                disabled={deletingAccount}
+                className="mt-1.5 min-h-[44px] w-full rounded-[12px] border border-red-300 bg-[var(--white)] px-3.5 py-2 font-sans text-[15px] text-[var(--ink)] placeholder:text-[color-mix(in_srgb,var(--ink)_40%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+              />
+            </div>
+
+            <button
+              type="button"
+              disabled={deleteConfirmInput !== 'DELETE' || deletingAccount}
+              onClick={() => void handleDeleteAccount()}
+              className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-red-700 px-5 py-2.5 font-heading text-[14px] font-bold text-[var(--white)] transition-colors duration-[var(--dur-fast)] hover:bg-red-800 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-red-700 ${
+                embedded ? 'w-full md:w-auto' : 'w-full sm:w-auto'
+              }`}
+            >
+              {deletingAccount ? (
+                <>
+                  <Loader2
+                    className="h-4 w-4 animate-spin motion-reduce:animate-none"
+                    aria-hidden="true"
+                  />
+                  <span>Deleting account...</span>
+                </>
+              ) : (
+                <>
+                  <Trash2 className="h-4 w-4 stroke-[2]" aria-hidden="true" />
+                  <span>Delete my account</span>
+                </>
+              )}
+            </button>
+          </div>
+        </section>
     </div>
   );
 

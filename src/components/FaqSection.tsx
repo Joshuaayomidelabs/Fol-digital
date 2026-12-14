@@ -37,19 +37,19 @@ const FAQ_ITEMS: FaqItem[] = [
     id: 'use-on-phone',
     question: 'Can I use it on my phone?',
     answer:
-      'Yes. The library is designed to work on phones, tablets and computers.',
+      'Yes. The website works on phones, tablets and computers, and an Android app is on the way.',
   },
   {
     id: 'need-account',
     question: 'Do I need an account?',
     answer:
-      'You can browse freely. An account lets you save your place, bookmark titles and keep a journal.',
+      'You can browse freely. An account lets you save your place, bookmark titles, keep a journal and track your learning progress with short quizzes and levels.',
   },
   {
     id: 'is-it-free',
     question: 'Is it free to use?',
     answer:
-      'You can start for free. The library has both free and paid books, and subscriptions and memberships are also available.',
+      'Many titles are free. Some titles are marked paid or for members and will be available later.',
   },
   {
     id: 'mentorship',
@@ -68,6 +68,21 @@ const FAQ_ITEMS: FaqItem[] = [
       prefix: 'Email us at ',
       email: 'Support@foldigital.org',
       suffix: '.',
+    },
+  },
+  {
+    id: 'delete-account',
+    question: 'How do I delete my account?',
+    answer:
+      'Sign in, open Account and choose Delete account. If you cannot sign in, email Support@foldigital.org.',
+    mailto: {
+      prefix: 'Sign in, open Account and choose Delete account. If you cannot sign in, email ',
+      email: 'Support@foldigital.org',
+      suffix: '.',
+    },
+    link: {
+      label: 'Account deletion steps →',
+      to: '/delete-account',
     },
   },
   {
@@ -259,6 +274,18 @@ export function FaqSection() {
                                   {item.mailto.email}
                                 </a>
                                 {item.mailto.suffix}
+                                {item.link && (
+                                  <>
+                                    {' '}
+                                    <Link
+                                      to={item.link.to}
+                                      tabIndex={isOpen ? undefined : -1}
+                                      className="inline-flex items-center font-semibold text-[var(--mint-deep)] underline underline-offset-4 transition-opacity duration-[var(--dur-fast)] hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ink)]"
+                                    >
+                                      {item.link.label}
+                                    </Link>
+                                  </>
+                                )}
                               </p>
                             ) : (
                               <p>

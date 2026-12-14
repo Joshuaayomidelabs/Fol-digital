@@ -35,8 +35,9 @@ export function ContinueCard({
 
   return (
     <section
+      id="continue-reading"
       aria-labelledby="continue-card-heading"
-      className="flex h-full flex-col justify-between rounded-[20px] border border-[var(--border-ink)] bg-[var(--white)] p-4 md:p-6 shadow-[0_8px_24px_color-mix(in_srgb,var(--ink)_6%,transparent)]"
+      className="scroll-mt-[calc(var(--nav-height)+16px)] flex h-full flex-col justify-between rounded-[20px] border border-[var(--border-ink)] bg-[var(--white)] p-4 md:p-6 shadow-[0_8px_24px_color-mix(in_srgb,var(--ink)_6%,transparent)]"
     >
       <div className="flex items-center gap-2.5">
         <BookOpen
@@ -269,7 +270,7 @@ export function YourLibraryCard({
   );
 }
 
-export function StudyJournalCard() {
+export function StudyJournalCard({ notesCount = 0 }: { notesCount?: number }) {
   return (
     <section
       aria-labelledby="study-journal-heading"
@@ -298,21 +299,34 @@ export function StudyJournalCard() {
           </div>
         </div>
 
-        {/* Copy + non-clickable Coming soon badge */}
+        {/* Copy + Open Study Journal link */}
         <div className="min-w-0 flex-1">
-          <h2
-            id="study-journal-heading"
-            className="font-heading text-[18px] md:text-[20px] font-bold tracking-[-0.02em] text-[var(--ink)]"
-          >
-            Study Journal
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2
+              id="study-journal-heading"
+              className="font-heading text-[18px] md:text-[20px] font-bold tracking-[-0.02em] text-[var(--ink)]"
+            >
+              Study Journal
+            </h2>
+            {notesCount > 0 && (
+              <span className="font-sans text-[12px] font-bold text-[var(--mint-deep)] tabular-nums">
+                {notesCount} {notesCount === 1 ? 'note' : 'notes'}
+              </span>
+            )}
+          </div>
           <p className="mt-1.5 font-sans text-[14px] sm:text-[15px] leading-[1.55] text-[color-mix(in_srgb,var(--ink)_82%,transparent)]">
             A private space for your notes, reflections and key takeaways.
           </p>
           <div className="mt-3.5 md:mt-4">
-            <span className="inline-flex items-center rounded-full border border-[var(--border-ink)] bg-[var(--white)] px-3.5 py-1.5 font-heading text-[12px] font-bold uppercase tracking-[0.12em] text-[var(--ink)] select-none">
-              Coming soon
-            </span>
+            <Button
+              variant="secondary"
+              size="md"
+              to="/dashboard/journal"
+              className="w-full md:w-auto bg-[var(--white)]"
+            >
+              <span>Open Study Journal</span>
+              <ArrowRight className="h-4 w-4 stroke-[2]" aria-hidden="true" />
+            </Button>
           </div>
         </div>
       </div>

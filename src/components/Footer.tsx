@@ -404,6 +404,11 @@ export function Footer() {
                     Email support
                   </a>
                 </li>
+                <li>
+                  <Link to="/delete-account" className={linkClassName}>
+                    Delete account
+                  </Link>
+                </li>
               </ul>
             </div>
           </nav>
@@ -431,6 +436,12 @@ export function Footer() {
               className="transition-colors duration-200 hover:text-[var(--mint)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mint)]"
             >
               Privacy Policy
+            </Link>
+            <Link
+              to="/delete-account"
+              className="transition-colors duration-200 hover:text-[var(--mint)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mint)]"
+            >
+              Delete account
             </Link>
           </div>
         </div>

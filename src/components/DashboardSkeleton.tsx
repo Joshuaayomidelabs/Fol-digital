@@ -78,6 +78,7 @@ export function DashboardSkeleton() {
                       className="h-24 rounded-[14px] bg-[var(--mint-surface)] animate-pulse motion-reduce:animate-none"
                     />
                   ))}
+                  <div className="col-span-2 h-16 rounded-[14px] bg-[var(--mint-surface)] animate-pulse motion-reduce:animate-none" />
                 </div>
                 <div className="mt-5 h-20 rounded-[14px] bg-[var(--mint-surface)] animate-pulse motion-reduce:animate-none" />
                 <div className="mt-5 h-36 rounded-[14px] bg-[var(--mint-surface)] animate-pulse motion-reduce:animate-none" />
@@ -122,11 +123,11 @@ export function DashboardSkeleton() {
         className="fixed bottom-0 inset-x-0 z-40 border-t border-[var(--border-ink)] bg-[var(--white)] md:hidden"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
-        <div className="grid h-16 grid-cols-4 items-center px-3">
-          {[0, 1, 2, 3].map((idx) => (
+        <div className="grid h-16 grid-cols-5 items-center px-2">
+          {[0, 1, 2, 3, 4].map((idx) => (
             <div key={idx} className="flex flex-col items-center gap-1.5">
-              <div className="h-6 w-10 rounded-full bg-[var(--mint-surface)] animate-pulse motion-reduce:animate-none" />
-              <div className="h-2.5 w-10 rounded bg-[var(--mint-surface)] animate-pulse motion-reduce:animate-none" />
+              <div className="h-6 w-9 rounded-full bg-[var(--mint-surface)] animate-pulse motion-reduce:animate-none" />
+              <div className="h-2.5 w-9 rounded bg-[var(--mint-surface)] animate-pulse motion-reduce:animate-none" />
             </div>
           ))}
         </div>

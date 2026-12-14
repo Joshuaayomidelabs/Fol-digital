@@ -27,6 +27,7 @@ export interface DashboardStats {
   savedResources: number;
   titlesOpened: number;
   audioSessions: number;
+  notesCount: number;
   activeDaysThisWeek: number;
   weeklyActivity: WeeklyActivityDay[];
 }
@@ -92,6 +93,7 @@ function emptyStats(): DashboardStats {
     savedResources: 0,
     titlesOpened: 0,
     audioSessions: 0,
+    notesCount: 0,
     activeDaysThisWeek: 0,
     weeklyActivity: buildLastSevenDays(new Date()),
   };
@@ -329,7 +331,7 @@ export async function fetchDashboardStats(
   }
 
   try {
-    const [savedRes, activityRes] = await Promise.all([
+    const [savedRes, activityRes, notesRes] = await Promise.all([
       supabase
         .from('saved_items')
         .select('item_id', { count: 'exact', head: true })
@@ -337,6 +339,10 @@ export async function fetchDashboardStats(
       supabase
         .from('activity_events')
         .select('item_id, kind, created_at')
+        .eq('user_id', userId),
+      supabase
+        .from('journal_notes')
+        .select('id', { count: 'exact', head: true })
         .eq('user_id', userId),
     ]);
 
@@ -400,6 +406,7 @@ export async function fetchDashboardStats(
         savedResources: savedRes.error ? 0 : (savedRes.count ?? 0),
         titlesOpened: distinctOpenedIds.size,
         audioSessions,
+        notesCount: notesRes.error ? 0 : (notesRes.count ?? 0),
         activeDaysThisWeek,
         weeklyActivity,
       },

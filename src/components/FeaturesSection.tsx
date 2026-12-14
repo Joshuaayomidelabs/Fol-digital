@@ -1,6 +1,7 @@
 import {
   ArrowLeft,
   ArrowRight,
+  Award,
   Bookmark,
   BookOpen,
   ChevronLeft,
@@ -12,14 +13,14 @@ import {
   PenLine,
   PlayCircle,
   Search,
-  ShieldCheck,
   User,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import coverBeNotConformed from '../assets/covers/cover-be-not-conformed.webp';
 import coverLeadershipWithPurpose from '../assets/covers/cover-leadership-with-purpose.webp';
 import coverWordOfFaith from '../assets/covers/cover-word-of-faith.webp';
-import folLogo from '../assets/fol-logo-transparent.png';
+import folDarkLogo from '../assets/fol-logo-dark-transparent.png';
+import { useAuth } from '../context/AuthContext';
 import { useInViewOnce } from '../hooks/useInViewOnce';
 import { PhoneFrame } from './PhoneFrame';
 
@@ -27,7 +28,7 @@ interface FeatureItem {
   title: string;
   description: string;
   icon: typeof BookOpen;
-  soon: boolean;
+  to: string;
 }
 
 const FEATURES_LIST: FeatureItem[] = [
@@ -35,25 +36,25 @@ const FEATURES_LIST: FeatureItem[] = [
     title: 'Continue Reading',
     description: 'Pick up from where you last stopped.',
     icon: BookOpen,
-    soon: true,
+    to: '/dashboard#continue-reading',
   },
   {
     title: 'Save Favorites',
     description: 'Keep your favourite resources close.',
     icon: Heart,
-    soon: true,
+    to: '/dashboard/saved',
   },
   {
     title: 'Study Journal',
     description: 'Capture reflections and key insights.',
     icon: PenLine,
-    soon: true,
+    to: '/dashboard/journal',
   },
   {
-    title: 'Your Account',
-    description: 'Manage your personal library and preferences.',
-    icon: ShieldCheck,
-    soon: false,
+    title: 'Growth Journey',
+    description: 'Take short quizzes, earn points and rise from Learner to Mentor.',
+    icon: Award,
+    to: '/dashboard#learning-journey',
   },
 ];
 
@@ -84,6 +85,7 @@ const READER_SKELETON_LINES = [
 
 export function FeaturesSection() {
   const [sectionRef, isVisible] = useInViewOnce<HTMLElement>(0.15);
+  const { user } = useAuth();
 
   return (
     <section
@@ -190,12 +192,12 @@ export function FeaturesSection() {
                       {/* Header: Official FOL Logo + Circular Mint Avatar */}
                       <div className="flex items-center justify-between px-3.5 pt-2.5">
                         <img
-                          src={folLogo}
+                          src={folDarkLogo}
                           alt=""
                           width={844}
                           height={445}
                           loading="lazy"
-                          className="h-auto w-[56px] brightness-0"
+                          className="h-auto w-[56px]"
                         />
                         <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--mint)] text-[var(--ink)]">
                           <User className="h-3.5 w-3.5 stroke-[2]" />
@@ -330,43 +332,53 @@ export function FeaturesSection() {
             </p>
 
             {/* 2x2 Feature Cards */}
-            <div className="mt-8 grid grid-cols-1 gap-4 min-[480px]:grid-cols-2">
-              {FEATURES_LIST.map(({ title, description, icon: Icon, soon }, index) => (
-                <div
-                  key={title}
-                  className={`reveal-fade-up-16 ${
-                    isVisible
-                      ? 'translate-y-0 opacity-100'
-                      : 'translate-y-4 opacity-0'
-                  }`}
-                  style={{
-                    transitionDelay: isVisible ? `${index * 80}ms` : '0ms',
-                  }}
-                >
-                  <div className="features-showcase-card relative flex h-full flex-col rounded-[18px] border border-[rgba(14,13,28,0.06)] bg-[var(--white)] p-[20px] shadow-[0_8px_24px_rgba(14,13,28,0.05)]">
-                    {soon && (
-                      <span className="absolute top-[16px] right-[16px] rounded-full bg-[var(--mint-tint)] px-2.5 py-0.5 font-heading text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--mint-deep)]">
-                        Soon
-                      </span>
-                    )}
+            <div className="mt-8 grid auto-rows-fr grid-cols-1 gap-4 min-[480px]:grid-cols-2">
+              {FEATURES_LIST.map(({ title, description, icon: Icon, to }, index) => {
+                const target = user
+                  ? to
+                  : `/login?redirect=${encodeURIComponent(to)}`;
+                const linkState = user ? undefined : { from: to };
 
-                    <span
-                      aria-hidden="true"
-                      className="features-showcase-icon inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-[12px] bg-[var(--mint-tint)] text-[var(--mint-deep)]"
+                return (
+                  <div
+                    key={title}
+                    className={`reveal-fade-up-16 h-full ${
+                      isVisible
+                        ? 'translate-y-0 opacity-100'
+                        : 'translate-y-4 opacity-0'
+                    }`}
+                    style={{
+                      transitionDelay: isVisible ? `${index * 80}ms` : '0ms',
+                    }}
+                  >
+                    <Link
+                      to={target}
+                      state={linkState}
+                      className="group features-showcase-card relative flex h-full flex-col rounded-[18px] border border-[rgba(14,13,28,0.06)] bg-[var(--white)] p-[20px] shadow-[0_8px_24px_rgba(14,13,28,0.05)] hover:border-[color-mix(in_srgb,var(--mint-deep)_28%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--mint-deep)]"
                     >
-                      <Icon className="h-5 w-5 stroke-[1.85]" />
-                    </span>
+                      <ArrowRight
+                        aria-hidden="true"
+                        className="absolute top-[20px] right-[20px] h-4 w-4 stroke-[2] text-[var(--mint-deep)] opacity-0 -translate-x-1 transition-[opacity,transform] duration-200 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 motion-reduce:transform-none"
+                      />
 
-                    <h3 className="mt-4 font-heading text-[1.0625rem] font-bold leading-snug tracking-[-0.015em] text-[var(--ink)]">
-                      {title}
-                    </h3>
+                      <span
+                        aria-hidden="true"
+                        className="features-showcase-icon inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-[12px] bg-[var(--mint-tint)] text-[var(--mint-deep)]"
+                      >
+                        <Icon className="h-5 w-5 stroke-[1.85]" />
+                      </span>
 
-                    <p className="mt-1 font-sans text-[0.9375rem] leading-[1.5] text-[rgba(14,13,28,0.68)]">
-                      {description}
-                    </p>
+                      <h3 className="mt-4 pr-6 font-heading text-[1.0625rem] font-bold leading-snug tracking-[-0.015em] text-[var(--ink)]">
+                        {title}
+                      </h3>
+
+                      <p className="mt-1 font-sans text-[0.9375rem] leading-[1.5] text-[rgba(14,13,28,0.68)]">
+                        {description}
+                      </p>
+                    </Link>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
 
             {/* CTA */}

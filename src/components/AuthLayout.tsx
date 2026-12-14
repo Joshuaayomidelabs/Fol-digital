@@ -1,7 +1,7 @@
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
-import folLogo from '../assets/fol-logo-transparent.png';
+import folDarkLogo from '../assets/fol-logo-dark-transparent.png';
 import { Container } from './Container';
 
 interface AuthLayoutProps {
@@ -55,12 +55,12 @@ export function AuthLayout({
               className="inline-flex min-h-[44px] items-center rounded-lg px-2 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ink)]"
             >
               <img
-                src={folLogo}
+                src={folDarkLogo}
                 alt="FOL Digital Library"
                 width={844}
                 height={445}
                 loading="lazy"
-                className="h-[40px] w-auto object-contain brightness-0 select-none"
+                className="h-[40px] w-auto object-contain select-none"
                 referrerPolicy="no-referrer"
               />
             </Link>

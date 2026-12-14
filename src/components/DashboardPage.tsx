@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowUpRight, HelpCircle, NotebookPen } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, ArrowUpRight, HelpCircle, NotebookPen } from 'lucide-react';
 import { SUPPORT_EMAIL } from '../config/site';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -65,6 +66,7 @@ function buildInitialEmptyStats(): DashboardStats {
     savedResources: 0,
     titlesOpened: 0,
     audioSessions: 0,
+    notesCount: 0,
     activeDaysThisWeek: 0,
     weeklyActivity,
   };
@@ -320,26 +322,28 @@ export function DashboardPage() {
 
         {/* F. Study Journal */}
         <div className="order-5 xl:order-none xl:col-span-5 xl:col-start-8 xl:row-start-3">
-          <StudyJournalCard />
+          <StudyJournalCard notesCount={stats.notesCount} />
         </div>
       </div>
 
       {/* Mobile-only compact utility rows for Study Journal & Help & Support */}
       <div className="overflow-hidden rounded-[20px] border border-[var(--border-ink)] bg-[var(--white)] divide-y divide-[var(--border-ink)] shadow-[0_8px_24px_color-mix(in_srgb,var(--ink)_6%,transparent)] md:hidden">
-        <div className="flex min-h-[48px] items-center justify-between gap-3 px-4 py-3 text-[var(--ink-soft)]">
+        <Link
+          to="/dashboard/journal"
+          className="flex min-h-[48px] items-center justify-between gap-3 px-4 py-3 font-sans text-[14px] font-semibold text-[var(--ink)] transition-colors duration-[var(--dur-fast)] hover:bg-[var(--mint-surface)] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[var(--ink)]"
+        >
           <span className="flex items-center gap-3 min-w-0">
             <NotebookPen
               className="h-[18px] w-[18px] shrink-0 stroke-[1.75] text-[var(--mint-deep)]"
               aria-hidden="true"
             />
-            <span className="font-sans text-[14px] font-semibold text-[var(--ink)]">
-              Study Journal
-            </span>
+            <span>Study Journal</span>
           </span>
-          <span className="inline-flex shrink-0 items-center rounded-full border border-[var(--border-ink)] bg-[var(--mint-surface)] px-2.5 py-0.5 font-heading text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--ink-soft)]">
-            Soon
-          </span>
-        </div>
+          <ArrowRight
+            className="h-4 w-4 shrink-0 stroke-[2] text-[var(--mint-deep)]"
+            aria-hidden="true"
+          />
+        </Link>
 
         <a
           href={`mailto:${SUPPORT_EMAIL}`}

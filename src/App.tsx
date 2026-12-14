@@ -1,6 +1,6 @@
-import { lazy, Suspense, useEffect } from 'react';
-import { Loader2 } from 'lucide-react';
-import { Route, Routes, useLocation } from 'react-router-dom';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { CheckCircle2, Loader2, X } from 'lucide-react';
+import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { AppPreviewSection } from './components/AppPreviewSection';
 import { CinematicHero } from './components/CinematicHero';
 import { ComingSoonPage } from './components/ComingSoonPage';
@@ -40,6 +40,11 @@ const MentorshipPage = lazy(() =>
 const LegalPage = lazy(() =>
   import('./components/LegalPage').then((m) => ({ default: m.LegalPage }))
 );
+const DeleteAccountPage = lazy(() =>
+  import('./components/DeleteAccountPage').then((m) => ({
+    default: m.DeleteAccountPage,
+  }))
+);
 const SignInPage = lazy(() =>
   import('./components/SignInPage').then((m) => ({ default: m.SignInPage }))
 );
@@ -71,6 +76,11 @@ const SavedPage = lazy(() =>
     default: m.SavedPage,
   }))
 );
+const JournalPage = lazy(() =>
+  import('./components/dashboard/JournalPage').then((m) => ({
+    default: m.JournalPage,
+  }))
+);
 const AccountPage = lazy(() =>
   import('./components/AccountPage').then((m) => ({ default: m.AccountPage }))
 );
@@ -86,11 +96,40 @@ const AdminTitleFormPage = lazy(() =>
 const HOME_TITLE = 'FOL Digital Library — Timeless Wisdom for the Modern Mind';
 
 function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
 
   useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-  }, [pathname]);
+    if (!hash) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+      return;
+    }
+
+    const targetId = hash.slice(1);
+    const tryScroll = () => {
+      const el = document.getElementById(targetId);
+      if (!el) return false;
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return true;
+    };
+
+    if (tryScroll()) return;
+
+    const observer = new MutationObserver(() => {
+      if (tryScroll()) {
+        observer.disconnect();
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+
+    const timeout = window.setTimeout(() => {
+      observer.disconnect();
+    }, 2500);
+
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(timeout);
+    };
+  }, [pathname, hash]);
 
   return null;
 }
@@ -138,7 +177,16 @@ function HomePage() {
 
 export default function App() {
   const location = useLocation();
+  const navigate = useNavigate();
   const isHome = location.pathname === '/';
+  const [accountDeletedNotice, setAccountDeletedNotice] = useState(false);
+
+  useEffect(() => {
+    const state = location.state as { accountDeleted?: boolean } | null;
+    if (!state?.accountDeleted) return;
+    setAccountDeletedNotice(true);
+    navigate(location.pathname, { replace: true, state: null });
+  }, [location.pathname, location.state, navigate]);
 
   return (
     <div
@@ -147,6 +195,29 @@ export default function App() {
     >
       <ScrollToTop />
       <NavBar variant={isHome ? 'hero' : 'solid'} />
+
+      {accountDeletedNotice && (
+        <div
+          role="status"
+          className="fixed left-1/2 top-[calc(var(--nav-height)+12px)] z-50 flex w-[min(420px,calc(100vw-2rem))] -translate-x-1/2 items-center justify-between gap-3 rounded-full border border-[var(--mint-deep)] bg-[var(--white)] py-2.5 pl-4 pr-2.5 text-[var(--ink)] shadow-[0_12px_32px_color-mix(in_srgb,var(--ink)_18%,transparent)]"
+        >
+          <span className="flex items-center gap-2 font-sans text-[14px] font-semibold">
+            <CheckCircle2
+              className="h-4 w-4 shrink-0 stroke-[2.2] text-[var(--mint-deep)]"
+              aria-hidden="true"
+            />
+            <span>Your account has been deleted.</span>
+          </span>
+          <button
+            type="button"
+            onClick={() => setAccountDeletedNotice(false)}
+            aria-label="Dismiss notification"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--ink-soft)] hover:bg-[var(--mint-surface)] hover:text-[var(--ink)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]"
+          >
+            <X className="h-4 w-4 stroke-[2]" aria-hidden="true" />
+          </button>
+        </div>
+      )}
 
       <main className={`flex-1 ${isHome ? '' : 'pt-[var(--nav-height)]'}`}>
         <div
@@ -221,6 +292,7 @@ export default function App() {
                   />
                 }
               />
+              <Route path="/delete-account" element={<DeleteAccountPage />} />
               <Route path="/login" element={<SignInPage />} />
               <Route path="/signup" element={<SignUpPage />} />
               <Route path="/forgot-password" element={<ForgotPasswordPage />} />
@@ -273,6 +345,7 @@ export default function App() {
                   }
                 />
                 <Route path="saved" element={<SavedPage />} />
+                <Route path="journal" element={<JournalPage />} />
                 <Route path="account" element={<AccountPage embedded />} />
               </Route>
               <Route

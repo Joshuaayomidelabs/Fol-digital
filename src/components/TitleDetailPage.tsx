@@ -11,6 +11,7 @@ import {
   Headphones,
   Loader2,
   Lock,
+  NotebookPen,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useGrowth } from '../context/GrowthContext';
@@ -30,6 +31,8 @@ import { supabase } from '../lib/supabase';
 import { Button } from './Button';
 import { Container } from './Container';
 import { TitleQuizModal } from './growth/TitleQuizModal';
+import { JournalNoteEditor } from './journal/JournalNoteEditor';
+import type { JournalLinkedItem } from '../lib/journal';
 
 const ACCESS_LABELS: Record<AccessLevel, string> = {
   free: 'Free',
@@ -177,6 +180,7 @@ export function TitleDetailPage({ embedded = false }: { embedded?: boolean }) {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [quizQuestions, setQuizQuestions] = useState<QuizQuestionPublic[]>([]);
   const [quizModalOpen, setQuizModalOpen] = useState(false);
+  const [noteEditorOpen, setNoteEditorOpen] = useState(false);
   const fallbackTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -192,6 +196,7 @@ export function TitleDetailPage({ embedded = false }: { embedded?: boolean }) {
       setSaveError(null);
       setQuizQuestions([]);
       setQuizModalOpen(false);
+      setNoteEditorOpen(false);
 
       const [itemResult, categoriesResult] = await Promise.all([
         fetchBySlug(slug),
@@ -329,6 +334,16 @@ export function TitleDetailPage({ embedded = false }: { embedded?: boolean }) {
     const found = categories.find((cat) => cat.id === item.category_id);
     return found?.name ?? null;
   }, [categories, item?.category_id]);
+
+  const linkedItemPayload = useMemo<JournalLinkedItem | null>(() => {
+    if (!item) return null;
+    return {
+      id: item.id,
+      title: item.title,
+      slug: item.slug,
+      type: item.type,
+    };
+  }, [item]);
 
   const handleCreateSignedFileAction = async (
     mode: 'open' | 'listen' | 'download'
@@ -770,6 +785,19 @@ export function TitleDetailPage({ embedded = false }: { embedded?: boolean }) {
                       />
                       <span>{isSaved ? 'Saved' : 'Save'}</span>
                     </Button>
+
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="lg"
+                      onClick={() => setNoteEditorOpen(true)}
+                      className={`hover:[&_svg]:translate-x-0 ${
+                        isEmbedded ? 'w-full md:w-auto' : ''
+                      }`}
+                    >
+                      <NotebookPen className="h-4 w-4 stroke-[2]" aria-hidden="true" />
+                      <span>Take a note</span>
+                    </Button>
                   </div>
 
                   {fallbackOpenUrl && (
@@ -808,29 +836,50 @@ export function TitleDetailPage({ embedded = false }: { embedded?: boolean }) {
               {(isPaidOrMembers || !item.file_path) && !authLoading && (
                 <div>
                   {user ? (
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      size="lg"
-                      aria-pressed={isSaved}
-                      disabled={saveBusy}
-                      onClick={handleToggleSave}
-                      className={`disabled:cursor-not-allowed disabled:opacity-60 hover:[&_svg]:translate-x-0 ${
-                        isEmbedded ? 'w-full md:w-auto ' : ''
-                      }${
-                        isSaved
-                          ? 'bg-[var(--mint-tint)] border-[var(--mint-deep)] text-[var(--ink)]'
-                          : ''
-                      }`}
+                    <div
+                      className={
+                        isEmbedded
+                          ? 'flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center'
+                          : 'flex flex-wrap items-center gap-3'
+                      }
                     >
-                      <Bookmark
-                        className={`h-4 w-4 stroke-[2] ${
-                          isSaved ? 'fill-current text-[var(--mint-deep)]' : ''
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="lg"
+                        aria-pressed={isSaved}
+                        disabled={saveBusy}
+                        onClick={handleToggleSave}
+                        className={`disabled:cursor-not-allowed disabled:opacity-60 hover:[&_svg]:translate-x-0 ${
+                          isEmbedded ? 'w-full md:w-auto ' : ''
+                        }${
+                          isSaved
+                            ? 'bg-[var(--mint-tint)] border-[var(--mint-deep)] text-[var(--ink)]'
+                            : ''
                         }`}
-                        aria-hidden="true"
-                      />
-                      <span>{isSaved ? 'Saved' : 'Save'}</span>
-                    </Button>
+                      >
+                        <Bookmark
+                          className={`h-4 w-4 stroke-[2] ${
+                            isSaved ? 'fill-current text-[var(--mint-deep)]' : ''
+                          }`}
+                          aria-hidden="true"
+                        />
+                        <span>{isSaved ? 'Saved' : 'Save'}</span>
+                      </Button>
+
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="lg"
+                        onClick={() => setNoteEditorOpen(true)}
+                        className={`hover:[&_svg]:translate-x-0 ${
+                          isEmbedded ? 'w-full md:w-auto' : ''
+                        }`}
+                      >
+                        <NotebookPen className="h-4 w-4 stroke-[2]" aria-hidden="true" />
+                        <span>Take a note</span>
+                      </Button>
+                    </div>
                   ) : (
                     <Button
                       variant="secondary"
@@ -949,6 +998,18 @@ export function TitleDetailPage({ embedded = false }: { embedded?: boolean }) {
           onClose={() => setQuizModalOpen(false)}
           onSubmitted={async () => {
             await refreshProgress();
+          }}
+        />
+      )}
+
+      {user && (
+        <JournalNoteEditor
+          open={noteEditorOpen}
+          note={null}
+          initialLinkedItem={linkedItemPayload}
+          onClose={() => setNoteEditorOpen(false)}
+          onSaved={() => {
+            // Editor keeps savedNoteRef internally while open
           }}
         />
       )}

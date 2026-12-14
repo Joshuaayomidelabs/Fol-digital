@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import guidePortrait from '../assets/guide-cutout-new.webp';
+import guidePortrait from '../assets/guide-cutout-praying.webp';
 import { GUIDE_NAME } from '../config/site';
 import { useInViewOnce } from '../hooks/useInViewOnce';
 
@@ -41,38 +41,38 @@ export function MeetTheGuideSection({
       <div className="relative z-10 grid w-full grid-cols-1 md:grid-cols-[40%_60%] lg:grid-cols-[42%_58%]">
         {/* Left Panel: Full-bleed dark gradient arch panel clipping its contents */}
         <div
-          className="relative h-[420px] self-stretch overflow-hidden rounded-b-[40px] md:h-auto md:rounded-b-none md:rounded-tr-[28%_100%]"
+          className="relative flex items-end justify-center self-stretch overflow-hidden rounded-b-[40px] pt-16 sm:pt-20 md:rounded-b-none md:rounded-tr-[28%_100%] md:pt-14"
           style={{
             background:
               'linear-gradient(160deg, color-mix(in srgb, var(--mint-deep) 70%, var(--ink)) 0%, color-mix(in srgb, var(--mint-deep) 35%, var(--ink)) 100%)',
           }}
         >
-          {/* Shared portrait-sized anchor box: keeps ring and glow centred on the head behind the portrait */}
-          <div className="pointer-events-none absolute bottom-0 left-1/2 z-10 aspect-[900/1128] h-full w-auto -translate-x-1/2 md:h-[min(92%,calc((40vw+44px)*1.16))] md:-translate-x-[46%] lg:h-[min(92%,calc((42vw+56px)*1.16))]">
-            {/* Soft --mint radial glow (15% opacity) + thin ring (70% of portrait width) behind head */}
+          {/* Shared portrait-sized anchor box (825x726): keeps ring and glow centred on head/face */}
+          <div className="pointer-events-none relative z-10 aspect-[825/726] w-full lg:absolute lg:bottom-0 lg:left-1/2 lg:h-[85%] lg:w-auto lg:max-w-none lg:-translate-x-1/2">
+            {/* Soft --mint radial glow (15% opacity) + thin ring centred behind head/face */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 z-0"
             >
               <div
-                className="absolute left-1/2 top-[27%] aspect-square w-[95%] -translate-x-1/2 -translate-y-1/2 rounded-full md:top-[23%]"
+                className="absolute left-[52.5%] top-[24%] aspect-square w-[78%] -translate-x-1/2 -translate-y-1/2 rounded-full lg:top-[26%] lg:w-[68%]"
                 style={{
                   background:
                     'radial-gradient(circle, color-mix(in srgb, var(--mint) 15%, transparent) 0%, transparent 70%)',
                 }}
               />
-              <div className="absolute left-1/2 top-[27%] aspect-square w-[70%] -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-[color-mix(in_srgb,var(--mint)_60%,transparent)] md:top-[23%]" />
+              <div className="absolute left-[52.5%] top-[24%] aspect-square w-[54%] -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-[color-mix(in_srgb,var(--mint)_60%,transparent)] lg:top-[26%] lg:w-[42%]" />
             </div>
 
-            {/* Portrait: fills anchor box, bottom-anchored, no stretching or upscaling */}
+            {/* Portrait: fills anchor box, bottom-anchored, centred horizontally, no head cropping */}
             <img
               src={guidePortrait}
-              alt={`Portrait of ${GUIDE_NAME}`}
-              width={900}
-              height={1128}
+              alt="Farouq Olusola Lawson"
+              width={825}
+              height={726}
               loading="lazy"
               decoding="async"
-              className={`relative z-10 block h-full w-full select-none object-contain object-bottom ${revealItemClass(
+              className={`relative z-10 block h-full w-full lg:w-auto lg:max-w-none select-none object-contain object-bottom ${revealItemClass(
                 isVisible
               )}`}
               style={{

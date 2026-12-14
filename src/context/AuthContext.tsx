@@ -332,16 +332,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return { error: null };
     }
     const { error } = await supabase.auth.signOut();
-    if (!error) {
-      resetLoadedState();
-      setIsRecoverySession(false);
-      setProfile(null);
-      setRole('member');
-      setRoleLoading(false);
-      setSession(null);
-      setUser(null);
+    if (error) {
+      await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined);
     }
-    return { error };
+    resetLoadedState();
+    setIsRecoverySession(false);
+    setProfile(null);
+    setRole('member');
+    setRoleLoading(false);
+    setSession(null);
+    setUser(null);
+    return { error: null };
   }, [resetLoadedState]);
 
   const resetPassword = useCallback(

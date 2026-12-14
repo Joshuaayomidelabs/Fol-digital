@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight, ChevronDown, Menu, User, X } from 'lucide-react';
+import folDarkLogo from '../assets/fol-logo-dark-transparent.png';
 import folLogo from '../assets/fol-logo-transparent.png';
 import { useAuth } from '../context/AuthContext';
 import { Button } from './Button';
@@ -229,15 +230,12 @@ export function NavBar({ variant = 'solid' }: NavBarProps) {
                 : 'focus-visible:outline-[var(--ink)]'
             }`}
           >
-            {/* TODO: Replace brightness-0 filter with dedicated dark logo asset when available */}
             <img
-              src={folLogo}
+              src={isOverHero ? folLogo : folDarkLogo}
               alt="FOL Digital Library"
               width={844}
               height={445}
-              className={`h-[40px] md:h-[52px] w-auto object-contain select-none ${
-                isOverHero ? '' : 'brightness-0'
-              }`}
+              className="h-[40px] md:h-[52px] w-auto object-contain select-none"
               referrerPolicy="no-referrer"
             />
           </Link>
@@ -436,12 +434,12 @@ export function NavBar({ variant = 'solid' }: NavBarProps) {
                 className="inline-flex min-h-[44px] shrink-0 items-center focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ink)]"
               >
                 <img
-                  src={folLogo}
+                  src={folDarkLogo}
                   alt="FOL Digital Library"
                   width={844}
                   height={445}
                   loading="lazy"
-                  className="h-[40px] w-auto object-contain brightness-0 select-none"
+                  className="h-[40px] w-auto object-contain select-none"
                   referrerPolicy="no-referrer"
                 />
               </Link>
@@ -516,6 +514,19 @@ export function NavBar({ variant = 'solid' }: NavBarProps) {
                     className="w-full"
                   >
                     <span>Saved</span>
+                  </Button>
+                  <Button
+                    variant={
+                      pathname.startsWith('/dashboard/journal')
+                        ? 'primary'
+                        : 'secondary'
+                    }
+                    size="lg"
+                    to="/dashboard/journal"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full"
+                  >
+                    <span>Journal</span>
                   </Button>
                   <Button
                     variant={
