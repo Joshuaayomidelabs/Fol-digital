@@ -147,6 +147,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     heading: '2. Information we collect',
     listItems: [
       'Account: your email address, password (stored in protected form by our sign-in provider) and your full name.',
+      'Profile photo (optional): if you choose to upload a photo, we store it privately so that only you can see it in your account. You can remove it at any time, and it is deleted when you delete your account.',
       'Mentorship requests: your full name, email address, phone number, your message and your consent.',
       'Learning activity: titles you save, titles you open, listen to or download, quiz attempts and results, points, badges and level.',
       'Journal notes: notes you write in your Study Journal (private to you; not visible to other users or administrators through the app).',

@@ -1,10 +1,25 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AlertTriangle, ArrowLeft, Loader2, LogOut, Trash2 } from 'lucide-react';
+import {
+  AlertTriangle,
+  ArrowLeft,
+  Camera,
+  Loader2,
+  LogOut,
+  Trash2,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { removeAvatar, uploadAvatar } from '../lib/avatar';
 import { supabase } from '../lib/supabase';
 import { AuthLayout, PasswordField } from './AuthLayout';
 import { Button } from './Button';
+import { UserAvatar } from './UserAvatar';
 
 async function containsAdminProtectedCode(
   data: unknown,
@@ -50,8 +65,25 @@ async function containsAdminProtectedCode(
 }
 
 export function AccountPage({ embedded = false }: { embedded?: boolean }) {
-  const { user, profile, updateProfile, updatePassword, signOut } = useAuth();
+  const {
+    user,
+    profile,
+    avatarUrl,
+    updateProfile,
+    updatePassword,
+    refreshProfile,
+    signOut,
+  } = useAuth();
   const navigate = useNavigate();
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [removingPhoto, setRemovingPhoto] = useState(false);
+  const [confirmRemovePhoto, setConfirmRemovePhoto] = useState(false);
+  const [photoStatus, setPhotoStatus] = useState<{
+    type: 'success' | 'error';
+    message: string;
+  } | null>(null);
 
   const [fullName, setFullName] = useState(profile?.full_name ?? '');
   const [nameError, setNameError] = useState<string | undefined>(undefined);
@@ -97,6 +129,62 @@ export function AccountPage({ embedded = false }: { embedded?: boolean }) {
       robotsMeta.remove();
     }
   }, [embedded]);
+
+  const handlePhotoFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file || !user) return;
+
+    setPhotoStatus(null);
+    setConfirmRemovePhoto(false);
+    setUploadingPhoto(true);
+    try {
+      await uploadAvatar(user.id, file);
+      await refreshProfile();
+      setPhotoStatus({
+        type: 'success',
+        message: 'Photo updated',
+      });
+    } catch (err) {
+      const message =
+        err instanceof Error && err.message
+          ? err.message
+          : 'Unable to upload your photo right now. Please try again.';
+      setPhotoStatus({
+        type: 'error',
+        message,
+      });
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
+
+  const handleRemovePhoto = async () => {
+    if (!user || removingPhoto) return;
+
+    setPhotoStatus(null);
+    setRemovingPhoto(true);
+    try {
+      await removeAvatar(user.id, profile?.avatar_path);
+      await refreshProfile();
+      setConfirmRemovePhoto(false);
+      setPhotoStatus({
+        type: 'success',
+        message: 'Photo removed.',
+      });
+    } catch (err) {
+      const message =
+        err instanceof Error && err.message
+          ? err.message
+          : 'Unable to remove your photo right now. Please try again.';
+      setPhotoStatus({
+        type: 'error',
+        message,
+      });
+    } finally {
+      setRemovingPhoto(false);
+    }
+  };
 
   const handleProfileSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -273,6 +361,145 @@ export function AccountPage({ embedded = false }: { embedded?: boolean }) {
             <span>Back to dashboard</span>
           </Link>
         </div>
+
+        {/* Profile Photo */}
+        <section
+          aria-labelledby="profile-photo-heading"
+          className="border-b border-[var(--border-ink)] pb-6"
+        >
+          <h2
+            id="profile-photo-heading"
+            className="font-heading text-[16px] font-bold text-[var(--ink)]"
+          >
+            Profile photo
+          </h2>
+
+          <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
+            <UserAvatar
+              src={avatarUrl}
+              name={
+                profile?.full_name ||
+                (typeof user?.user_metadata?.full_name === 'string'
+                  ? user.user_metadata.full_name
+                  : '')
+              }
+              email={user?.email}
+              size={96}
+              alt="Your profile photo"
+              className="ring-1 ring-[var(--border-ink)]"
+            />
+
+            <div className="min-w-0 flex-1 space-y-2.5">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                aria-label="Choose a profile photo"
+                disabled={uploadingPhoto || removingPhoto || deletingAccount}
+                onChange={handlePhotoFileChange}
+                className="sr-only"
+              />
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="md"
+                  disabled={uploadingPhoto || removingPhoto || deletingAccount}
+                  aria-label={
+                    profile?.avatar_path
+                      ? 'Change profile photo'
+                      : 'Upload profile photo'
+                  }
+                  onClick={() => fileInputRef.current?.click()}
+                  className="min-h-[44px] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+                >
+                  {uploadingPhoto ? (
+                    <>
+                      <Loader2
+                        className="h-4 w-4 animate-spin motion-reduce:animate-none"
+                        aria-hidden="true"
+                      />
+                      <span>Uploading...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Camera className="h-4 w-4 stroke-[2]" aria-hidden="true" />
+                      <span>
+                        {profile?.avatar_path ? 'Change photo' : 'Upload photo'}
+                      </span>
+                    </>
+                  )}
+                </Button>
+
+                {profile?.avatar_path && !confirmRemovePhoto && (
+                  <button
+                    type="button"
+                    disabled={uploadingPhoto || removingPhoto || deletingAccount}
+                    aria-label="Remove profile photo"
+                    onClick={() => {
+                      setPhotoStatus(null);
+                      setConfirmRemovePhoto(true);
+                    }}
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-full px-3.5 py-2 font-heading text-[13px] font-semibold text-[var(--ink-soft)] transition-colors duration-[var(--dur-fast)] hover:bg-[var(--mint-surface)] hover:text-[var(--ink)] cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ink)]"
+                  >
+                    Remove photo
+                  </button>
+                )}
+              </div>
+
+              {confirmRemovePhoto && profile?.avatar_path && (
+                <div
+                  role="region"
+                  aria-label="Confirm photo removal"
+                  className="flex flex-wrap items-center gap-2 rounded-[12px] border border-[var(--border-ink)] bg-[var(--mint-surface)] px-3.5 py-2"
+                >
+                  <span className="font-sans text-[13px] font-semibold text-[var(--ink)]">
+                    Remove your profile photo?
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={removingPhoto}
+                      aria-label="Confirm removing profile photo"
+                      onClick={() => void handleRemovePhoto()}
+                      className="inline-flex min-h-[44px] items-center justify-center rounded-full px-3 py-1.5 font-heading text-[13px] font-bold text-red-700 hover:bg-red-50 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]"
+                    >
+                      {removingPhoto ? 'Removing...' : 'Yes, remove'}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={removingPhoto}
+                      aria-label="Cancel removing profile photo"
+                      onClick={() => setConfirmRemovePhoto(false)}
+                      className="inline-flex min-h-[44px] items-center justify-center rounded-full px-3 py-1.5 font-heading text-[13px] font-semibold text-[var(--ink-soft)] hover:bg-[var(--white)] hover:text-[var(--ink)] cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              <p className="font-sans text-[13px] leading-[1.5] text-[var(--ink-soft)]">
+                JPG, PNG or WebP up to 10 MB. We resize it for you. Only you can
+                see your photo.
+              </p>
+            </div>
+          </div>
+
+          {photoStatus && (
+            <div
+              role={photoStatus.type === 'error' ? 'alert' : 'status'}
+              className={`mt-4 rounded-[12px] border px-4 py-3 font-sans text-[14px] font-semibold ${
+                photoStatus.type === 'error'
+                  ? 'border-red-200 bg-red-50 text-red-700'
+                  : 'border-[var(--mint)] bg-[var(--mint-tint)] text-[var(--ink)]'
+              }`}
+            >
+              {photoStatus.message}
+            </div>
+          )}
+        </section>
 
         {/* Profile Details */}
         <form onSubmit={handleProfileSubmit} noValidate className="space-y-4">
@@ -467,9 +694,10 @@ export function AccountPage({ embedded = false }: { embedded?: boolean }) {
                 Delete account
               </h2>
               <p className="mt-1.5 font-sans text-[14px] leading-[1.6] text-red-900/85">
-                Deleting your account permanently removes your profile, saved
-                titles, reading and listening activity, quiz results, points,
-                badges and journal notes. This cannot be undone.
+                Deleting your account permanently removes your profile, your
+                profile photo, saved titles, reading and listening activity,
+                quiz results, points, badges and journal notes. This cannot be
+                undone.
               </p>
             </div>
           </div>

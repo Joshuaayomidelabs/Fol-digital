@@ -21,6 +21,7 @@ const WEBSITE_STEPS = [
 
 const DELETED_ITEMS = [
   'Your profile and account credentials',
+  'Your profile photo',
   'Saved titles in Your Library',
   'Reading and listening activity history',
   'Quiz attempts, results, Growth Points and badges',

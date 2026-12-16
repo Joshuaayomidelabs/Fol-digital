@@ -10,12 +10,15 @@ import {
 } from 'react';
 import type { AuthError, Session, User } from '@supabase/supabase-js';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import { clearAvatarCache, getAvatarUrl } from '../lib/avatar';
 
 export type UserRole = 'member' | 'admin';
 
 export interface UserProfile {
   id: string;
   full_name: string;
+  avatar_path: string | null;
+  updated_at?: string | null;
 }
 
 interface SignUpResult {
@@ -36,6 +39,7 @@ interface AuthContextValue {
   user: User | null;
   session: Session | null;
   profile: UserProfile | null;
+  avatarUrl: string | null;
   role: UserRole;
   isAdmin: boolean;
   loading: boolean;
@@ -52,6 +56,7 @@ interface AuthContextValue {
   resetPassword: (email: string) => Promise<AuthActionResult>;
   updatePassword: (newPassword: string) => Promise<AuthActionResult>;
   updateProfile: (fullName: string) => Promise<{ error: Error | null }>;
+  refreshProfile: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -65,6 +70,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [role, setRole] = useState<UserRole>('member');
   const [loading, setLoading] = useState<boolean>(isSupabaseConfigured);
   const [roleLoading, setRoleLoading] = useState<boolean>(isSupabaseConfigured);
@@ -74,6 +80,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const profileLoadedRef = useRef<boolean>(false);
   const roleLoadedRef = useRef<boolean>(false);
   const inflightUserIdRef = useRef<string | null>(null);
+  const profilesHasUpdatedAtRef = useRef<boolean>(true);
+  const activeUserIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    activeUserIdRef.current = user?.id ?? null;
+  }, [user]);
 
   const resetLoadedState = useCallback(() => {
     loadedUserIdRef.current = null;
@@ -82,11 +94,109 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     inflightUserIdRef.current = null;
   }, []);
 
+  const fetchUserProfile = useCallback(
+    async (activeUser: User): Promise<UserProfile> => {
+      const fallbackName = getMetadataFullName(activeUser);
+      const client = supabase;
+      if (!client) {
+        return {
+          id: activeUser.id,
+          full_name: fallbackName,
+          avatar_path: null,
+          updated_at: null,
+        };
+      }
+
+      try {
+        if (profilesHasUpdatedAtRef.current) {
+          const { data, error } = await client
+            .from('profiles')
+            .select('id, full_name, avatar_path, updated_at')
+            .eq('id', activeUser.id)
+            .maybeSingle();
+
+          if (!error) {
+            if (!data) {
+              return {
+                id: activeUser.id,
+                full_name: fallbackName,
+                avatar_path: null,
+                updated_at: null,
+              };
+            }
+            return {
+              id: data.id,
+              full_name:
+                typeof data.full_name === 'string' ? data.full_name : fallbackName,
+              avatar_path:
+                typeof data.avatar_path === 'string' && data.avatar_path
+                  ? data.avatar_path
+                  : null,
+              updated_at:
+                typeof data.updated_at === 'string' ? data.updated_at : null,
+            };
+          }
+
+          const msg = error.message?.toLowerCase() ?? '';
+          if (
+            msg.includes('updated_at') ||
+            error.code === '42703' ||
+            error.code === 'PGRST204'
+          ) {
+            profilesHasUpdatedAtRef.current = false;
+          } else {
+            return {
+              id: activeUser.id,
+              full_name: fallbackName,
+              avatar_path: null,
+              updated_at: null,
+            };
+          }
+        }
+
+        const { data, error } = await client
+          .from('profiles')
+          .select('id, full_name, avatar_path')
+          .eq('id', activeUser.id)
+          .maybeSingle();
+
+        if (error || !data) {
+          return {
+            id: activeUser.id,
+            full_name: fallbackName,
+            avatar_path: null,
+            updated_at: null,
+          };
+        }
+
+        return {
+          id: data.id,
+          full_name:
+            typeof data.full_name === 'string' ? data.full_name : fallbackName,
+          avatar_path:
+            typeof data.avatar_path === 'string' && data.avatar_path
+              ? data.avatar_path
+              : null,
+          updated_at: null,
+        };
+      } catch {
+        return {
+          id: activeUser.id,
+          full_name: fallbackName,
+          avatar_path: null,
+          updated_at: null,
+        };
+      }
+    },
+    []
+  );
+
   const loadProfileAndRole = useCallback(
     async (activeUser: User | null) => {
       if (!activeUser || !supabase) {
         resetLoadedState();
         setProfile(null);
+        setAvatarUrl(null);
         setRole('member');
         setRoleLoading(false);
         return;
@@ -108,33 +218,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       inflightUserIdRef.current = activeUser.id;
       setRoleLoading(true);
 
-      const fallbackName = getMetadataFullName(activeUser);
+      const profilePromise = fetchUserProfile(activeUser);
 
-      const profilePromise = (async (): Promise<UserProfile> => {
-        try {
-          const { data, error } = await supabase
-            .from('profiles')
-            .select('id, full_name')
-            .eq('id', activeUser.id)
-            .maybeSingle();
-
-          if (error || !data) {
-            return { id: activeUser.id, full_name: fallbackName };
-          }
-
-          return {
-            id: data.id,
-            full_name:
-              typeof data.full_name === 'string' ? data.full_name : fallbackName,
-          };
-        } catch {
-          return { id: activeUser.id, full_name: fallbackName };
-        }
-      })();
-
+      const client = supabase;
       const rolePromise = (async (): Promise<UserRole> => {
         try {
-          const { data, error } = await supabase
+          const { data, error } = await client
             .from('user_roles')
             .select('role')
             .eq('user_id', activeUser.id)
@@ -168,8 +257,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setRole(resolvedRole);
       setRoleLoading(false);
     },
-    [resetLoadedState]
+    [fetchUserProfile, resetLoadedState]
   );
+
+  useEffect(() => {
+    const avatarPath = profile?.avatar_path ?? null;
+    const updatedAt = profile?.updated_at ?? null;
+
+    if (!user || !avatarPath) {
+      setAvatarUrl(null);
+      return;
+    }
+
+    let cancelled = false;
+    void getAvatarUrl(avatarPath, updatedAt).then((resolved) => {
+      if (!cancelled) {
+        setAvatarUrl(resolved);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user, profile?.avatar_path, profile?.updated_at]);
 
   useEffect(() => {
     if (!supabase) {
@@ -335,9 +445,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (error) {
       await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined);
     }
+    clearAvatarCache();
     resetLoadedState();
     setIsRecoverySession(false);
     setProfile(null);
+    setAvatarUrl(null);
     setRole('member');
     setRoleLoading(false);
     setSession(null);
@@ -395,17 +507,53 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return { error: new Error(error.message) };
       }
 
-      setProfile({ id: user.id, full_name: trimmedName });
+      setProfile((prev) => ({
+        id: user.id,
+        full_name: trimmedName,
+        avatar_path: prev?.avatar_path ?? null,
+        updated_at: prev?.updated_at ?? null,
+      }));
       return { error: null };
     },
     [user]
   );
+
+  const refreshProfile = useCallback(async (): Promise<void> => {
+    if (!supabase || !user) {
+      setProfile(null);
+      setAvatarUrl(null);
+      return;
+    }
+
+    const targetUserId = user.id;
+    const latestProfile = await fetchUserProfile(user);
+    if (activeUserIdRef.current !== targetUserId) {
+      return;
+    }
+
+    loadedUserIdRef.current = targetUserId;
+    profileLoadedRef.current = true;
+    setProfile(latestProfile);
+
+    if (latestProfile.avatar_path) {
+      const nextUrl = await getAvatarUrl(
+        latestProfile.avatar_path,
+        latestProfile.updated_at
+      );
+      if (activeUserIdRef.current === targetUserId) {
+        setAvatarUrl(nextUrl);
+      }
+    } else {
+      setAvatarUrl(null);
+    }
+  }, [fetchUserProfile, user]);
 
   const value = useMemo<AuthContextValue>(
     () => ({
       user,
       session,
       profile,
+      avatarUrl,
       role,
       isAdmin: role === 'admin',
       loading,
@@ -418,11 +566,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       resetPassword,
       updatePassword,
       updateProfile,
+      refreshProfile,
     }),
     [
       user,
       session,
       profile,
+      avatarUrl,
       role,
       loading,
       roleLoading,
@@ -433,6 +583,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       resetPassword,
       updatePassword,
       updateProfile,
+      refreshProfile,
     ]
   );
 

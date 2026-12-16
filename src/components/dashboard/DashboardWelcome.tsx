@@ -9,6 +9,7 @@ import {
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Loader2, Search, X } from 'lucide-react';
 import guidePortrait from '../../assets/guide-cutout-new.webp';
+import { useAuth } from '../../context/AuthContext';
 import { useGrowth } from '../../context/GrowthContext';
 import { useLibraryBase } from '../../hooks/useLibraryBase';
 import {
@@ -16,6 +17,7 @@ import {
   getTypeLabel,
   type ContentItem,
 } from '../../lib/content';
+import { UserAvatar } from '../UserAvatar';
 import { LevelBadge } from '../growth/LevelBadge';
 import { DashboardCover } from './DashboardCover';
 
@@ -26,6 +28,7 @@ interface DashboardWelcomeProps {
 export function DashboardWelcome({ firstName }: DashboardWelcomeProps) {
   const navigate = useNavigate();
   const libraryBase = useLibraryBase();
+  const { user, profile, avatarUrl } = useAuth();
   const { progress, loading: growthLoading } = useGrowth();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<ContentItem[]>([]);
@@ -204,19 +207,34 @@ export function DashboardWelcome({ firstName }: DashboardWelcomeProps) {
           </p>
 
           <div className="mt-2 md:mt-2.5 flex flex-col items-start gap-2.5 md:flex-row md:flex-wrap md:items-center md:gap-4">
-            <h1
-              id="dashboard-heading"
-              className="font-heading text-[1.75rem] leading-[1.12] md:text-[2.35rem] md:leading-[1.1] lg:text-[2.65rem] font-bold tracking-[-0.025em] text-[var(--ink)] text-balance"
-            >
-              {firstName ? (
-                <>
-                  Welcome back,{' '}
-                  <span className="text-[var(--mint-deep)]">{firstName}</span>.
-                </>
-              ) : (
-                'Welcome back.'
-              )}
-            </h1>
+            <div className="flex items-center gap-3.5 md:gap-4 min-w-0">
+              <UserAvatar
+                src={avatarUrl}
+                name={
+                  profile?.full_name ||
+                  (typeof user?.user_metadata?.full_name === 'string'
+                    ? user.user_metadata.full_name
+                    : firstName)
+                }
+                email={user?.email}
+                size={56}
+                alt="Your profile photo"
+                className="ring-1 ring-[var(--border-ink)]"
+              />
+              <h1
+                id="dashboard-heading"
+                className="font-heading text-[1.75rem] leading-[1.12] md:text-[2.35rem] md:leading-[1.1] lg:text-[2.65rem] font-bold tracking-[-0.025em] text-[var(--ink)] text-balance"
+              >
+                {firstName ? (
+                  <>
+                    Welcome back,{' '}
+                    <span className="text-[var(--mint-deep)]">{firstName}</span>.
+                  </>
+                ) : (
+                  'Welcome back.'
+                )}
+              </h1>
+            </div>
 
             {progress ? (
               <LevelBadge level={progress.level} size="sm" />

@@ -1,11 +1,12 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowRight, ChevronDown, Menu, User, X } from 'lucide-react';
+import { ArrowRight, ChevronDown, Menu, X } from 'lucide-react';
 import folDarkLogo from '../assets/fol-logo-dark-transparent.png';
 import folLogo from '../assets/fol-logo-transparent.png';
 import { useAuth } from '../context/AuthContext';
 import { Button } from './Button';
 import { Container } from './Container';
+import { UserAvatar } from './UserAvatar';
 
 export interface NavItem {
   label: string;
@@ -39,7 +40,7 @@ export interface NavBarProps {
 export function NavBar({ variant = 'solid' }: NavBarProps) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const { user, isAdmin, loading, signOut } = useAuth();
+  const { user, profile, avatarUrl, isAdmin, loading, signOut } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -299,13 +300,29 @@ export function NavBar({ variant = 'solid' }: NavBarProps) {
                     aria-controls={accountMenuId}
                     onClick={() => setAccountMenuOpen((prev) => !prev)}
                     onKeyDown={handleAccountTriggerKeyDown}
-                    className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border px-4 py-2 font-heading text-[13px] font-semibold tracking-[0.02em] whitespace-nowrap shrink-0 transition-[transform,background-color,border-color,color] duration-200 ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:transform-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-3 ${
+                    className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border pl-1.5 pr-3.5 py-1.5 font-heading text-[13px] font-semibold tracking-[0.02em] whitespace-nowrap shrink-0 transition-[transform,background-color,border-color,color] duration-200 ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:transform-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-3 ${
                       isOverHero
                         ? 'border-[var(--white)] bg-transparent text-[var(--white)] hover:bg-[color-mix(in_srgb,var(--white)_12%,transparent)] focus-visible:outline-[var(--white)]'
                         : 'border-[var(--ink)] bg-transparent text-[var(--ink)] hover:bg-[var(--mint-tint)] focus-visible:outline-[var(--ink)]'
                     }`}
                   >
-                    <User className="h-3.5 w-3.5 stroke-[2]" aria-hidden="true" />
+                    <UserAvatar
+                      src={avatarUrl}
+                      name={
+                        profile?.full_name ||
+                        (typeof user.user_metadata?.full_name === 'string'
+                          ? user.user_metadata.full_name
+                          : '')
+                      }
+                      email={user.email}
+                      size={32}
+                      decorative
+                      className={
+                        isOverHero
+                          ? 'ring-1 ring-[rgba(255,255,255,0.45)]'
+                          : 'ring-1 ring-[var(--border-ink)]'
+                      }
+                    />
                     <span>Account</span>
                     <ChevronDown
                       className={`h-3.5 w-3.5 stroke-[2.25] transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)] motion-reduce:transition-none ${
